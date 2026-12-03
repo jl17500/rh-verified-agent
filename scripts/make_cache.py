@@ -31,7 +31,7 @@ from matching import load_courses, load_order  # noqa: E402
 
 API = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
-PROMPT_VERSION = 2  # 2: errors must be visible in the table; extraction per candidate id
+PROMPT_VERSION = 3  # 3: currency columns; the intercompany error is a visible currency mismatch
 TRIES = 3
 DANIELLE = "C-1042"
 SKILL = "AI-assisted reconciliation"
@@ -150,18 +150,18 @@ The errors are all different kinds (never the same kind twice), each on its own 
 Every error must be visible from the table alone, by comparing cells: for example the GL and
 matched amounts differ, the matched reference belongs to a different vendor or entity than the
 description names, the same matched_to appears on two rows, or the date falls outside November 2026.
-An intercompany error shows a GL entry between two named entities matched to an item for a
-different entity or a different amount. Correct rows must look clearly correct.
+Every row has a currency on each side. On every row except the intercompany error,
+gl_currency equals matched_currency. Correct rows must look clearly correct.
 Use dates in November 2026 and entity names like "Halvorsen US" and "Halvorsen CA".
 Course weeks (assign each error the week that covers it): {weeks}
 
 Columns: "line" (1..{n_rows}), "date" (YYYY-MM-DD), "gl_entry" (short reference), "description",
-"gl_amount" (e.g. "12,400.00"), "matched_to" (reference of the matched item),
-"matched_amount", "status" (always "Auto-matched").
+"gl_amount" (e.g. "12,400.00"), "gl_currency" (e.g. "USD"), "matched_to" (reference of the
+matched item), "matched_amount", "matched_currency", "status" (always "Auto-matched").
 
 Return JSON:
 {{"title": "...", "instructions": "one sentence telling the candidate to find what the matching got wrong",
-  "columns": ["line","date","gl_entry","description","gl_amount","matched_to","matched_amount","status"],
+  "columns": ["line","date","gl_entry","description","gl_amount","gl_currency","matched_to","matched_amount","matched_currency","status"],
   "rows": [{{"line": 1, ...}}],
   "answer_key": [{{"id": "E1", "line": <row number>, "kind": "short name, e.g. duplicate match",
                    "description": "one sentence on what is wrong",
@@ -227,9 +227,14 @@ def _task(n_rows, n_errors, kind_rule, required_kind, temperature=0.4) -> dict:
                lambda out: validate_worksample(out, n_errors, (n_rows, n_rows), {1, 2}, required_kind)), user
 
 
+IC_RULE = ('The intercompany error has kind exactly "intercompany mismatch": an intercompany entry '
+           '(the description names both entities, e.g. "Halvorsen US to Halvorsen CA") matched to the '
+           'counterparty item with the SAME amount figure but a DIFFERENT currency (for example '
+           '15,000.00 USD matched to 15,000.00 CAD). It belongs in week 1.')
+
+
 def worksample() -> None:
-    ws, user = _task(8, 4, "Exactly one of the errors is an intercompany mismatch (kind must contain "
-                           "the word \"intercompany\"); it belongs in week 1.", "intercompany")
+    ws, user = _task(8, 4, "Exactly one of the errors is the intercompany error. " + IC_RULE, "intercompany")
     save("worksample.json", {"skill": SKILL, **meta(user), **ws})
 
 
@@ -254,10 +259,9 @@ def retest_task() -> None:
     missed = graded["result"]["missed"]
     if len(missed) != 1:
         sys.exit(f"Expected one missed item, got {len(missed)}.")
-    kind, week = missed[0]["kind"], missed[0]["week"]
-    task, user = _task(4, 1, f"The one error is a new example of: {kind} (kind must contain "
-                             f"\"{kind.split()[0].lower()}\"); it belongs in week {week}.",
-                       kind.split()[0].lower())
+    if "intercompany" not in missed[0]["kind"]:
+        sys.exit(f"Expected the intercompany item to be missed, got {missed[0]['kind']!r}.")
+    task, user = _task(4, 1, "The one error is a new example of the same kind. " + IC_RULE, "intercompany")
     save("retest.json", {"skill": SKILL, "retests": missed[0]["id"], **meta(user), **task})
 
 

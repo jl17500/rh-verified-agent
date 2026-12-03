@@ -1,10 +1,10 @@
 {
   "candidate_id": "C-1042",
   "model": "openai/gpt-oss-120b",
-  "prompt_version": 2,
+  "prompt_version": 3,
   "created": "2026-12-03",
-  "input_sha256": "7f526ca12367e6124dd3369c23ab8ff1614b5d11378d46a516ae7bba36034eaa",
-  "answer": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match.\nLine 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed.\nLine 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense.\nThe other lines look correct.",
+  "input_sha256": "dbee443f2effe83b0f0d0e27bdd3cca2d19089e7524ae1b1e52a2dfda98b5294",
+  "answer": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference.\nLine 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match.\nLine 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item.\nThe other lines look correct.",
   "judgements": [
     {
       "id": "E1",
@@ -14,17 +14,17 @@
     {
       "id": "E2",
       "found": true,
-      "quote": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match."
+      "quote": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference."
     },
     {
       "id": "E3",
       "found": true,
-      "quote": "Line 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed."
+      "quote": "Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match."
     },
     {
       "id": "E4",
       "found": true,
-      "quote": "Line 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense."
+      "quote": "Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item."
     }
   ],
   "result": {
@@ -36,30 +36,30 @@
         "line": 4,
         "kind": "amount mismatch",
         "week": 2,
-        "quote": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match."
+        "quote": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference."
       },
       {
         "id": "E3",
-        "line": 6,
-        "kind": "sign mismatch",
+        "line": 5,
+        "kind": "duplicate match",
         "week": 2,
-        "quote": "Line 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed."
+        "quote": "Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match."
       },
       {
         "id": "E4",
-        "line": 8,
-        "kind": "vendor reference mismatch",
-        "week": 2,
-        "quote": "Line 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense."
+        "line": 7,
+        "kind": "vendor mismatch",
+        "week": 1,
+        "quote": "Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item."
       }
     ],
     "missed": [
       {
         "id": "E1",
-        "line": 2,
+        "line": 3,
         "kind": "intercompany mismatch",
         "week": 1,
-        "description": "The intercompany GL entry is matched to an item for a different entity",
+        "description": "Currency differs between GL (USD) and matched item (CAD) for intercompany transfer",
         "unverified": false
       }
     ],

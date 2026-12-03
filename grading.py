@@ -79,7 +79,27 @@ def validate_worksample(ws: dict, n_errors: int, lines: tuple[int, int], weeks: 
     if required_kind:
         hits = [k for k in key if required_kind in normalize(k["kind"])]
         _need(len(hits) == 1, f"need exactly one {required_kind} error, got {len(hits)}")
+    _check_currency(ws)
     return ws
+
+
+def _amount(text) -> str:
+    return re.sub(r"[^0-9.\-]", "", str(text))
+
+
+def _check_currency(ws: dict) -> None:
+    """The intercompany error must be visible: equal-looking amounts in different currencies.
+    Every other row keeps one currency on both sides, so the mismatch points at one row only."""
+    _need({"gl_currency", "matched_currency"} <= set(ws["columns"]), "currency columns missing")
+    ic_lines = {k["line"] for k in ws["answer_key"] if "intercompany" in normalize(k["kind"])}
+    for r in ws["rows"]:
+        differs = normalize(r["gl_currency"]) != normalize(r["matched_currency"])
+        if r["line"] in ic_lines:
+            _need(differs, f"intercompany row {r['line']} has one currency on both sides")
+            _need(_amount(r["gl_amount"]) == _amount(r["matched_amount"]),
+                  f"intercompany row {r['line']} amounts differ; the mismatch must be the currency")
+        else:
+            _need(not differs, f"row {r['line']} changes currency but is not the intercompany error")
 
 
 def validate_judgements(out: dict, key: list[dict]) -> list[dict]:

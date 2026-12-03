@@ -59,7 +59,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Layout ---------- */
 .layout {
-  flex: 1; min-height: 0; display: grid; grid-template-columns: 500px minmax(0, 1fr);
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 464px minmax(0, 1fr);
   gap: 32px; padding: 20px 40px 8px;
 }
 .left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -173,14 +173,15 @@ h1, h2, h3, p { margin: 0; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th {
   text-align: left; font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: var(--ink-3);
-  padding: 7px 10px; background: var(--rail); border-bottom: 1px solid var(--line); white-space: nowrap;
+  padding: 7px 8px; background: var(--rail); border-bottom: 1px solid var(--line); white-space: nowrap;
 }
-td { padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background .35s; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background .35s; }
 tr:last-child td { border-bottom: 0; }
-td.num { font-family: var(--mono); font-size: 12.5px; text-align: right; }
-td.ref { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
-td.desc { white-space: normal; min-width: 180px; }
-td.mark { width: 118px; font-size: 12.5px; font-weight: 600; }
+td.num { font-family: var(--mono); font-size: 12px; text-align: right; }
+td.ref { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+td .cur { font-weight: 500; color: var(--ink); margin-left: 2px; }
+td.desc { white-space: nowrap; }
+td.mark { width: 112px; font-size: 12.5px; font-weight: 600; }
 .mark-in { display: inline-flex; align-items: center; gap: 6px; animation: rise .35s ease-out both; }
 tr.found td { background: var(--green-bg); }
 tr.found td.mark { color: var(--green); }

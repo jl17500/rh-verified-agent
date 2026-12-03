@@ -1,4 +1,4 @@
-Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match.
-Line 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed.
-Line 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense.
+Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference.
+Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match.
+Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item.
 The other lines look correct.

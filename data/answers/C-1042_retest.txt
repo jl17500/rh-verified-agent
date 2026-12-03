@@ -1,1 +1,1 @@
-Line 2: intercompany payable IC-2026-002 is 20,500.00 but was matched to IC-PAY-CA-002 for 20,000.00, so the US and CA sides do not agree and the match should be rejected.
+Line 1: intercompany entry GL1001 is 15,000.00 USD but was matched to MT1001 for 15,000.00 CAD; the figures look equal but the currencies differ, so the US and CA sides do not agree and the match should be rejected.

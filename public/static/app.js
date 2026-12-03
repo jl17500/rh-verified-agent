@@ -152,7 +152,11 @@
       const mark = !m ? "" : m.status === "found"
         ? `<span class="mark-in">${ICON.check(16)}Found</span>`
         : `<span class="mark-in">${ICON.warn(15)}Missed · week ${m.week}</span>`;
-      return `<tr class="${m ? m.status : ""}">${COLS.map(([k]) => `<td class="${cls[k]}">${esc(r[k])}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
+      const cell = (k) => {
+        const cur = { gl_amount: r.gl_currency, matched_amount: r.matched_currency }[k];
+        return cur ? `${esc(r[k])} <span class="cur">${esc(cur)}</span>` : esc(r[k]);
+      };
+      return `<tr class="${m ? m.status : ""}">${COLS.map(([k]) => `<td class="${cls[k]}">${cell(k)}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
     }).join("");
     return `<div class="table-wrap"><table>
       <thead><tr>${COLS.map(([, h]) => `<th>${h}</th>`).join("")}<th></th></tr></thead>

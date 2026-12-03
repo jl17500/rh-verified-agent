@@ -59,6 +59,35 @@ def test_cached_extraction_matches_the_current_resume_text():
         validate_extraction({"skills": cached["skills"]}, resume)
 
 
+def _ic_row(task):
+    [k] = [k for k in task["answer_key"] if "intercompany" in k["kind"]]
+    return next(r for r in task["rows"] if r["line"] == k["line"])
+
+
+def test_the_intercompany_error_is_a_visible_currency_mismatch_with_equal_amounts():
+    for task in (WORKSAMPLE, RETEST):
+        row = _ic_row(task)
+        assert row["gl_currency"] != row["matched_currency"]
+        assert row["gl_amount"] == row["matched_amount"]
+        others = [r for r in task["rows"] if r is not row]
+        assert all(r["gl_currency"] == r["matched_currency"] for r in others)
+
+
+def test_the_retest_is_the_same_kind_of_error_she_missed():
+    [missed] = GRADE["result"]["missed"]
+    [retest_item] = RETEST["answer_key"]
+    assert retest_item["kind"] == missed["kind"] == "intercompany mismatch"
+
+
+def test_a_work_sample_whose_intercompany_error_is_only_an_amount_gap_is_rejected():
+    rows = [dict(r) for r in WORKSAMPLE["rows"]]
+    ic = next(r for r in rows if r["line"] == _ic_row(WORKSAMPLE)["line"])
+    ic["matched_currency"] = ic["gl_currency"]
+    ic["matched_amount"] = "1.00"
+    with pytest.raises(InvalidOutput):
+        validate_worksample({**WORKSAMPLE, "rows": rows}, 4, (8, 8), {1, 2}, "intercompany")
+
+
 # --- The code decides, not the LLM ---------------------------------------------------------------
 
 def _all_found(quote):
