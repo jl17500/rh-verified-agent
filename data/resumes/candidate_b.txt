@@ -1,0 +1,32 @@
+MARCUS DELGADO, CPA
+Hoboken, NJ | marcus.delgado@example.com | (201) 555-0187
+
+SUMMARY
+Accountant with eight years in mid-size operating companies. Comfortable with
+month-end close, accounts payable and system migrations, including a
+QuickBooks-to-SAP move.
+
+EXPERIENCE
+
+Senior Staff Accountant | Tri-County Builders Supply, Paramus, NJ | 2023 – Present
+- Close the books monthly in QuickBooks Online for a 6-location building materials distributor.
+- Reconcile 9 bank and credit card accounts; prepare sales tax filings for NJ and NY.
+
+Accountant | Pinecrest Foods Inc., Secaucus, NJ | 2020 – 2023
+- Handled accounts payable and month-end accruals for a regional food distributor.
+- Supported the 2022 migration from QuickBooks to SAP S/4HANA: mapped the chart of
+  accounts, tested vendor master data, and ran the first three closes in SAP.
+
+Accounting Clerk | Riverside Medical Group, Hackensack, NJ | 2018 – 2020
+- Processed 400+ vendor invoices a month in Sage Intacct.
+- Matched purchase orders and resolved vendor statement discrepancies.
+
+EDUCATION
+B.S. Accounting, Montclair State University, 2018
+
+CERTIFICATIONS
+Certified Public Accountant, New Jersey, License No. 20CC04417700
+
+SKILLS
+SAP S/4HANA, QuickBooks Online, Sage Intacct, month-end close, accounts payable,
+accruals, bank reconciliation, Excel

@@ -1,0 +1,13 @@
+{
+  "name": "Marcus Delgado",
+  "jobs": [
+    {"company": "Tri-County Builders Supply", "title": "Senior Staff Accountant", "start_year": 2023, "end_year": null, "is_current": true,
+     "skills_used": ["QuickBooks Online", "month-end close", "bank reconciliation"]},
+    {"company": "Pinecrest Foods Inc.", "title": "Accountant", "start_year": 2020, "end_year": 2023, "is_current": false,
+     "skills_used": ["SAP S/4HANA", "QuickBooks", "accounts payable", "month-end close"]},
+    {"company": "Riverside Medical Group", "title": "Accounting Clerk", "start_year": 2018, "end_year": 2020, "is_current": false,
+     "skills_used": ["Sage Intacct", "accounts payable"]}
+  ],
+  "certifications": [{"type": "CPA", "number": "20CC04417700", "state": "NJ"}],
+  "years_experience": 8
+}

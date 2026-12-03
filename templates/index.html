@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verified Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="rail">
+    <div class="product">Verified Agent</div>
+
+    <section class="job" aria-label="Job order">
+      <div class="meta-label">Job order</div>
+      <div class="job-title" id="job-title"></div>
+      <div class="job-terms" id="job-terms"></div>
+      <div class="job-must" id="job-must"></div>
+    </section>
+
+    <section class="cands" aria-label="Candidates">
+      <div class="meta-label">Candidates · 3</div>
+      <ul id="cand-list"></ul>
+    </section>
+
+    <div class="demo-note">Class project concept · not affiliated with Robert Half · sample data.</div>
+  </aside>
+
+  <main class="main" id="main"></main>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Résumé">
+    <div class="drawer-bar">
+      <span class="meta-label">Résumé as submitted</span>
+      <button class="icon-btn" id="drawer-close" aria-label="Close résumé">
+        <svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <article class="resume" id="resume"></article>
+  </aside>
+
+  <script id="page-data" type="application/json">{{ data_json|safe }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
