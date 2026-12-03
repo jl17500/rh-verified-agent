@@ -26,9 +26,10 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    order at risk".
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
    2 extensions, 2 rehire requests, has 5 of 6 skills, missing "AI-assisted reconciliation".
-   Evidence line under her: "14 contractors moved from manual close to SAP automation;
-   N rated 4.0+ afterwards · trained on sample placements", with N counted from
-   transitions.csv (not set by hand).
+   Evidence line under her: "Of the N contractors rated 4.0+ who moved from manual close to
+   SAP automation, M were rated 4.0+ afterwards · trained on sample placements". It counts
+   only contractors who met the record bar before the move (avg_rating_before >= 4.0); N and
+   M are read from transitions.csv (not set by hand).
 3. 14-22s. "Test the gap". An AI-generated work sample appears: an auto-matched
    reconciliation with 4 planted errors, "find what the matching got wrong". Her answer is
    already filled in. Graded result: "3 of 4. Missed the intercompany mismatch, covered in
@@ -72,7 +73,8 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
   fixed seed and committed; every outcome is drawn from one fixed rule, none set by hand): contractor_id, from_skill, added_skill, avg_rating_before,
   years_experience, had_adjacent_skill, weeks_to_learn, rated_4_plus_after (0/1).
   The adjacent pair used in the demo is "manual close in SAP" -> "SAP automation" (exactly
-  14 rows by design; how many rated 4.0+ afterwards is read from the file).
+  14 rows by design; how many met the bar before and were rated 4.0+ afterwards is read from
+  the file).
 - data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
   intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
 - data/cache/: saved LLM outputs for the demo (section 5).

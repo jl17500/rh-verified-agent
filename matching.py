@@ -169,8 +169,10 @@ def certify_rule(record_summary: dict | None, score: int | None, course_complete
     ok, reason = meets_record_bar(record_summary)
     if not ok:
         return False, reason
-    if score is None or score < PASS_SCORE:
-        return False, f"Work sample scored {score or 0} of {SAMPLE_ITEMS} (needs {PASS_SCORE})"
+    if score is None:
+        return False, "Work sample not taken yet"
+    if score < PASS_SCORE:
+        return False, f"Work sample scored {score} of {SAMPLE_ITEMS} (needs {PASS_SCORE})"
     if not course_completed:
         return False, "Course not completed"
     if not retest_passed:

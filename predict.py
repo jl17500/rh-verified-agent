@@ -10,6 +10,7 @@ import math
 
 import pandas as pd
 
+from record import RECORD_BAR_RATING
 from skills import DATA_DIR, REFERENCE_YEAR
 
 LIKELY, POSSIBLE = 0.70, 0.40  # label thresholds, fixed before the data was generated
@@ -43,13 +44,16 @@ def readiness(features: dict, model: dict | None = None) -> dict:
 
 
 def evidence(gap: dict, transitions: pd.DataFrame | None = None) -> dict:
-    """Every transitions row for the gap's exact (from_skill, added_skill) pair, counted."""
+    """Transitions rows for the gap's exact (from_skill, added_skill) pair, counting only
+    contractors who met the record bar before the move (avg_rating_before >= 4.0)."""
     df = load_transitions() if transitions is None else transitions
-    rows = df[(df["from_skill"] == gap["from_skill"]) & (df["added_skill"] == gap["added_skill"])]
+    pair = df[(df["from_skill"] == gap["from_skill"]) & (df["added_skill"] == gap["added_skill"])]
+    rows = pair[pair["avg_rating_before"] >= RECORD_BAR_RATING]
     total, good = len(rows), int(rows["rated_4_plus_after"].sum())
-    line = (f"{total} contractors moved from {gap['from_label']} to {gap['added_skill']}; "
-            f"{good} rated 4.0+ afterwards · {TRAINED_ON}")
-    return {"total": total, "rated_4_plus": good, "line": line}
+    line = (f"Of the {total} contractors rated {RECORD_BAR_RATING:.1f}+ who moved from "
+            f"{gap['from_label']} to {gap['added_skill']}, {good} were rated "
+            f"{RECORD_BAR_RATING:.1f}+ afterwards · {TRAINED_ON}")
+    return {"total": total, "rated_4_plus": good, "pair_rows": len(pair), "line": line}
 
 
 def years_experience(jobs: list[dict]) -> int | None:

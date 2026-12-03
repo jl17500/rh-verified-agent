@@ -6,8 +6,9 @@ import pytest
 from conftest import DANIELLE, JESSICA, MARCUS
 from matching import (NEW_TO_RH_NOTE, certify_rule, find, first_record_entry, load_candidates,
                       missing_skills, load_order)
-from predict import readiness
+from predict import evidence, readiness
 from record import work_record
+from skills import GAPS
 
 AI = "AI-assisted reconciliation"
 
@@ -41,7 +42,7 @@ def test_danielle_label_is_the_models_own_output(result):
     [danielle] = result["one_skill_away"]
     assert danielle["readiness"] == readiness(danielle["features"])
     assert danielle["readiness"]["label"] != "Unlikely"
-    assert danielle["evidence"]["total"] == 14
+    assert danielle["evidence"] == evidence(GAPS[AI])
 
 
 def test_jessica_is_not_proven_with_the_reason(result):
@@ -114,12 +115,17 @@ def test_certify_accepts_danielle_with_everything_done(records):
 @pytest.mark.parametrize("score, course, retest, why", [
     (3, False, True, "Course not completed"),
     (2, True, True, "Work sample scored 2 of 4"),
-    (None, True, True, "Work sample scored 0 of 4"),
     (3, True, False, "Retest on the missed item not passed"),
 ])
 def test_certify_refuses_danielle_until_all_four_hold(records, score, course, retest, why):
     ok, reason = certify_rule(records[DANIELLE], score, course, retest)
     assert ok is False and reason.startswith(why)
+
+
+def test_certify_says_the_work_sample_is_not_taken_when_there_is_no_score(records):
+    ok, reason = certify_rule(records[DANIELLE], None, True, True)
+    assert (ok, reason) == (False, "Work sample not taken yet")
+    assert certify_rule(records[DANIELLE], 0, True, True)[1].startswith("Work sample scored 0 of 4")
 
 
 def test_certify_refuses_jessica_on_her_record(records):
