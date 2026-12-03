@@ -1,13 +1,30 @@
 {
   "candidate_id": "C-1042",
-  "source": "hand-written placeholder; replaced by the cached LLM extraction in step 2",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 2,
+  "created": "2026-12-03",
+  "input_sha256": "10cc3de9594d0cc75de463d06feef225f680d3a44de1b7b6d75608336c061095",
   "skills": [
-    {"skill": "SAP S/4HANA", "line": "Ran the manual month-end close in SAP S/4HANA for a regional freight carrier."},
-    {"skill": "month-end close", "line": "Ran month-end close for three US entities in SAP S/4HANA."},
-    {"skill": "account reconciliation", "line": "Closed the AP and AR subledgers and reconciled balance sheet accounts in Oracle NetSuite."},
-    {"skill": "intercompany reconciliation", "line": "Prepared intercompany reconciliations for 14 trading partners."},
-    {"skill": "variance analysis", "line": "Prepared monthly variance analysis for the controller."},
-    {"skill": "Oracle NetSuite", "line": "Closed the AP and AR subledgers and reconciled balance sheet accounts in Oracle NetSuite."},
-    {"skill": "CaseWare", "line": "Tested balances for healthcare and nonprofit clients in CaseWare."}
+    {
+      "skill": "SAP",
+      "line": "Ran the manual month-end close in SAP S/4HANA for a regional freight carrier."
+    },
+    {
+      "skill": "month-end close",
+      "line": "Ran the manual month-end close in SAP S/4HANA for a regional freight carrier."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "SAP S/4HANA, Oracle NetSuite, CaseWare, month-end close, intercompany reconciliation, account reconciliation, variance analysis, Excel"
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Handled intercompany accounting for 14 trading partners, including monthly intercompany reconciliations."
+    },
+    {
+      "skill": "variance analysis",
+      "line": "Prepared monthly variance analysis for the controller."
+    }
   ]
 }

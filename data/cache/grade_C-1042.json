@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-1042",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 2,
+  "created": "2026-12-03",
+  "input_sha256": "7f526ca12367e6124dd3369c23ab8ff1614b5d11378d46a516ae7bba36034eaa",
+  "answer": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match.\nLine 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed.\nLine 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense.\nThe other lines look correct.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match."
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Line 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed."
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Line 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E2",
+        "line": 4,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 4: GL-1004 is 8,500.00 but was matched to PAY-4001 for 8,000.00, a 500.00 difference that should not auto-match."
+      },
+      {
+        "id": "E3",
+        "line": 6,
+        "kind": "sign mismatch",
+        "week": 2,
+        "quote": "Line 6: INV-3002 is matched at -3,200.00 against a 3,200.00 invoice, so the sign is reversed."
+      },
+      {
+        "id": "E4",
+        "line": 8,
+        "kind": "vendor reference mismatch",
+        "week": 2,
+        "quote": "Line 8: a Halvorsen US expense was matched to vendor item VEND-6001, which is not this expense."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E1",
+        "line": 2,
+        "kind": "intercompany mismatch",
+        "week": 1,
+        "description": "The intercompany GL entry is matched to an item for a different entity",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the intercompany mismatch, covered in week 1 of the course."
+  }
+}

@@ -1,14 +1,34 @@
 {
   "candidate_id": "C-1077",
-  "source": "hand-written placeholder; replaced by the cached LLM extraction in step 2",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 1,
+  "created": "2026-12-03",
+  "input_sha256": "70fae3c4ca91818b4601c3465da31b12ad22f81d613cd6535bfca4ff39236540",
   "skills": [
-    {"skill": "SAP S/4HANA", "line": "Led month-end close at Brightline Logistics in SAP S/4HANA across four entities."},
-    {"skill": "month-end close", "line": "Own month-end close in Oracle NetSuite for 7 fund entities."},
-    {"skill": "account reconciliation", "line": "Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items."},
-    {"skill": "intercompany reconciliation", "line": "Managed intercompany reconciliations and eliminations for three carriers."},
-    {"skill": "variance analysis", "line": "Deliver monthly variance analysis to the CFO and fund controllers."},
-    {"skill": "reviewing auto-matched reconciliations", "line": "Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close."},
-    {"skill": "ASC 842", "line": "Drove ASC 842 lease accounting adoption across 120 leases."},
-    {"skill": "Oracle NetSuite", "line": "Own month-end close in Oracle NetSuite for 7 fund entities."}
+    {
+      "skill": "SAP",
+      "line": "Led SAP S/4HANA month-end close for a multi-entity logistics business and brings hands-on ASC 842, intercompany and variance analysis experience to every engagement."
+    },
+    {
+      "skill": "month-end close",
+      "line": "Own month-end close in Oracle NetSuite for 7 fund entities."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items."
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Managed intercompany reconciliations and eliminations for three carriers."
+    },
+    {
+      "skill": "variance analysis",
+      "line": "Deliver monthly variance analysis to the CFO and fund controllers."
+    },
+    {
+      "skill": "AI-assisted reconciliation",
+      "line": "Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close."
+    }
   ]
 }

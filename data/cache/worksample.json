@@ -1,0 +1,151 @@
+{
+  "skill": "AI-assisted reconciliation",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 2,
+  "created": "2026-12-03",
+  "input_sha256": "11bdc683ba8b8f79eafa10d68d38b31c8136052161b496258c6a1a8166caa22c",
+  "title": "AI‑Assisted Reconciliation – Auto‑matched Review",
+  "instructions": "Identify the rows where the auto‑matching is incorrect.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "matched_to",
+    "matched_amount",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "GL-1001",
+      "description": "Halvorsen US cash receipt",
+      "gl_amount": "12,400.00",
+      "matched_to": "BR-2001",
+      "matched_amount": "12,400.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-04",
+      "gl_entry": "IC-1002",
+      "description": "Halvorsen US to Halvorsen CA intercompany payment",
+      "gl_amount": "15,000.00",
+      "matched_to": "IC-2003",
+      "matched_amount": "15,000.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-05",
+      "gl_entry": "GL-1003",
+      "description": "Vendor A invoice 12345",
+      "gl_amount": "5,000.00",
+      "matched_to": "INV-3001",
+      "matched_amount": "5,000.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-06",
+      "gl_entry": "GL-1004",
+      "description": "Vendor B payment",
+      "gl_amount": "8,500.00",
+      "matched_to": "PAY-4001",
+      "matched_amount": "8,000.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 5,
+      "date": "2026-11-07",
+      "gl_entry": "GL-1005",
+      "description": "Halvorsen CA expense",
+      "gl_amount": "2,300.00",
+      "matched_to": "EXP-5001",
+      "matched_amount": "2,300.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 6,
+      "date": "2026-11-08",
+      "gl_entry": "GL-1006",
+      "description": "Vendor C invoice 67890",
+      "gl_amount": "3,200.00",
+      "matched_to": "INV-3002",
+      "matched_amount": "-3,200.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 7,
+      "date": "2026-11-10",
+      "gl_entry": "GL-1007",
+      "description": "Vendor E invoice 22222",
+      "gl_amount": "1,500.00",
+      "matched_to": "INV-3003",
+      "matched_amount": "1,500.00",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 8,
+      "date": "2026-11-11",
+      "gl_entry": "GL-1008",
+      "description": "Halvorsen US expense",
+      "gl_amount": "4,750.00",
+      "matched_to": "VEND-6001",
+      "matched_amount": "4,750.00",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 2,
+      "kind": "intercompany mismatch",
+      "description": "The intercompany GL entry is matched to an item for a different entity",
+      "evidence_terms": [
+        "IC-1002",
+        "Halvorsen US to Halvorsen CA",
+        "IC-2003"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E2",
+      "line": 4,
+      "kind": "amount mismatch",
+      "description": "GL amount differs from the matched amount",
+      "evidence_terms": [
+        "8,500.00",
+        "8,000.00",
+        "PAY-4001"
+      ],
+      "week": 2
+    },
+    {
+      "id": "E3",
+      "line": 6,
+      "kind": "sign mismatch",
+      "description": "Matched amount has opposite sign to the GL amount",
+      "evidence_terms": [
+        "3,200.00",
+        "-3,200.00",
+        "INV-3002"
+      ],
+      "week": 2
+    },
+    {
+      "id": "E4",
+      "line": 8,
+      "kind": "vendor reference mismatch",
+      "description": "Description references Halvorsen US but the matched item is a vendor code",
+      "evidence_terms": [
+        "Halvorsen US expense",
+        "VEND-6001",
+        "4,750.00"
+      ],
+      "week": 2
+    }
+  ]
+}

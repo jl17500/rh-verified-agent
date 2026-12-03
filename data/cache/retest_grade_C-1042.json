@@ -1,0 +1,31 @@
+{
+  "candidate_id": "C-1042",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 2,
+  "created": "2026-12-03",
+  "input_sha256": "e663c302dceebfd844add78c24bfa53ed00b440eeeca1174fcf740dbdcb3650b",
+  "answer": "Line 2: intercompany payable IC-2026-002 is 20,500.00 but was matched to IC-PAY-CA-002 for 20,000.00, so the US and CA sides do not agree and the match should be rejected.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 2: intercompany payable IC-2026-002 is 20,500.00 but was matched to IC-PAY-CA-002 for 20,000.00, so the US and CA sides do not agree and the match should be rejected."
+    }
+  ],
+  "result": {
+    "score": 1,
+    "out_of": 1,
+    "found": [
+      {
+        "id": "E1",
+        "line": 2,
+        "kind": "intercompany mismatch",
+        "week": 1,
+        "quote": "Line 2: intercompany payable IC-2026-002 is 20,500.00 but was matched to IC-PAY-CA-002 for 20,000.00, so the US and CA sides do not agree and the match should be rejected."
+      }
+    ],
+    "missed": [],
+    "summary": "1 of 1."
+  },
+  "passed": true
+}

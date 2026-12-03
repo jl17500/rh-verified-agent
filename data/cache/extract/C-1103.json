@@ -1,13 +1,30 @@
 {
   "candidate_id": "C-1103",
-  "source": "hand-written placeholder; replaced by the cached LLM extraction in step 2",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 2,
+  "created": "2026-12-03",
+  "input_sha256": "70ca97a31d8a48d701f4f73589c4e3d334c7ac8bd0ffd2a34c97d6e0dea91337",
   "skills": [
-    {"skill": "SAP S/4HANA", "line": "Supported the 2022 migration from QuickBooks to SAP S/4HANA: mapped the chart of"},
-    {"skill": "month-end close", "line": "Close the books monthly in QuickBooks Online for a 6-location building materials distributor."},
-    {"skill": "bank reconciliation", "line": "Reconcile 9 bank and credit card accounts; prepare sales tax filings for NJ and NY."},
-    {"skill": "variance analysis", "line": "Prepare monthly variance analysis by location for the owners."},
-    {"skill": "intercompany reconciliation", "line": "Reconcile intercompany balances between the two operating entities each month."},
-    {"skill": "QuickBooks Online", "line": "Close the books monthly in QuickBooks Online for a 6-location building materials distributor."},
-    {"skill": "Sage Intacct", "line": "Processed 400+ vendor invoices a month in Sage Intacct."}
+    {
+      "skill": "SAP",
+      "line": "Supported the 2022 migration from QuickBooks to SAP S/4HANA: mapped the chart of accounts, tested vendor master data, and ran the first three closes in SAP."
+    },
+    {
+      "skill": "month-end close",
+      "line": "Comfortable with month-end close, accounts payable and system migrations, including a QuickBooks-to-SAP move."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Perform account reconciliation for 9 bank and credit card accounts; prepare sales tax filings for NJ and NY."
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Handle intercompany accounting between the two operating entities, reconciling their balances each month."
+    },
+    {
+      "skill": "variance analysis",
+      "line": "Prepare monthly variance analysis by location for the owners."
+    }
   ]
 }

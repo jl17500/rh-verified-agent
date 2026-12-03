@@ -50,9 +50,9 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
 - **One skill away:** missing exactly one must-know skill, the same record bar, and the
   missing skill has a course in courses.csv.
 - **New to Robert Half:** no placements. Never scored or ranked. If one skill short (with a
-  course), they take the same work sample; a pass (>= 3 of 4) becomes their first record entry,
-  returned with the grade (the server stores nothing). Not certifiable until a first Robert
-  Half placement.
+  course), they take the same work sample; a pass (>= 3 of 4) becomes their first record entry.
+  The demo shows this path on Marcus's card but does not grade him. Not certifiable until a
+  first Robert Half placement.
 - **Certify** needs all four: record bar met, work sample score >= 3 of 4, course
   completed, and a retest passed on the item the work sample missed. The server rechecks all
   four on every request (see section 6).
@@ -64,7 +64,7 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
 - data/job_order.json: title, terms, location, rate, must_know list (6 skills above).
 - data/resumes/C-1042.txt (Danielle), C-1077.txt (Jessica), C-1103.txt (Marcus).
   Danielle's résumé dates must agree with her placement rows (contract jobs via Robert Half
-  marked as such; a current non-Robert Half job fills 2023 to Present). Jessica's claims
+  marked as such; a non-Robert Half job fills 2023 to 2026, so she is available now). Jessica's claims
   all 6 skills. Marcus has 5 of 6 skills (missing AI-assisted reconciliation) and no Robert Half history.
 - data/placements.csv: keep the current schema (candidate_id, client, role,
   years_experience, start_year, contract_months, months_worked, client_rating, extended,
@@ -77,7 +77,8 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
   the file).
 - data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
   intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
-- data/cache/: saved LLM outputs for the demo (section 5).
+- data/cache/: saved LLM outputs for the demo (section 5). data/answers/: Danielle's
+  hand-written work-sample and retest answers.
 
 ## 5. AI pieces
 
@@ -88,30 +89,28 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
    and the evidence count from similar rows, with "trained on sample placements" on the
    same line. Never show an accuracy figure.
 2. **LLM: skill extraction.** Résumé text + order -> JSON list of skills with the line that
-   supports each. Cached per résumé.
+   supports each (copied word for word from the résumé). One run per résumé, cached.
 3. **LLM: work sample.** Order + missing skill -> a short task: an auto-matched
-   reconciliation table (about 8 lines) with exactly 4 planted errors and an answer key.
-   One of the 4 is an intercompany mismatch. Cached.
-4. **LLM: grading.** Task + answer key + candidate answer -> JSON {score, found[], missed[],
-   each missed item mapped to a course week}. Danielle's pre-written answer must grade 3 of
-   4, missing the intercompany mismatch. Cached.
+   reconciliation table (8 lines) with exactly 4 planted errors of different kinds, each
+   visible from the table, and an answer key. One of the 4 is an intercompany mismatch. Cached.
+4. **LLM: grading.** For each answer-key item the LLM says found or not and quotes the
+   answer. Code decides: a judgement counts only if the quote is in the answer word for word
+   and names that error's line or evidence; the score is the count, and each missed item maps
+   to its course week from the key. Danielle's pre-written answer must grade 3 of 4, missing
+   the intercompany mismatch. Cached.
+5. **LLM: retest.** A one-item task on the kind she missed, plus her pre-written retest
+   answer graded the same way. Cached.
 
-LLM rules:
-- Provider: Groq (free tier, no card; over the limit it returns 429, never a bill). Use its
-  OpenAI-compatible endpoint https://api.groq.com/openai/v1/chat/completions with JSON mode
-  (response_format {"type": "json_object"}). Key in a Vercel environment variable
-  (GROQ_API_KEY); model name in LLM_MODEL, default "openai/gpt-oss-120b" (check it is still
-  listed at console.groq.com before step 2; any JSON-mode model works). Call it with the
-  standard library (urllib), so nothing new is deployed. Treat a 429 like the cap: serve
-  the cache and show the paused message.
-- Use temperature 0 for grading so the same answer gets the same grade.
-- Cached answers are served whenever the input matches the cache. A live call happens only
-  when a visitor edits the answer and submits. Cap it: answers up to 1,500 characters,
-  3 live grades per IP per hour, 30 per hour in total. Over the cap, or without a key, show
-  "Live grading is paused for the demo; showing the saved result."
-- Every LLM output is validated against its JSON shape before use; invalid output falls
-  back to the cache.
-- Tests never call the network (mock the client).
+LLM rules (the demo is a 30-second recording, so the LLM runs once and the site replays):
+- The LLM runs once per output, from scripts/make_cache.py on a dev machine: Groq's
+  OpenAI-compatible endpoint with JSON mode, model "openai/gpt-oss-120b", the standard library
+  (urllib), and GROQ_API_KEY read from the local, gitignored .env (never printed or logged).
+- Every output is validated before it is saved; invalid output is retried (up to 3 times)
+  and never saved. Generated files are read by a person before they are committed.
+- The site only replays data/cache. It makes no LLM calls, takes no visitor answers, and needs
+  no API key. There are no live grades, caps or rate limits.
+- Grading uses temperature 0.
+- Tests never call the network.
 
 ## 6. Endpoints (stateless: the server stores nothing between requests)
 
@@ -120,10 +119,11 @@ LLM rules:
   readiness label, evidence line), not_proven (Jessica, with the reason), new_to_rh (Marcus).
 - GET /candidate/<id> -> record rows, extracted skills with supporting lines, résumé text.
 - GET /worksample/<candidate_id> -> the task for that candidate's missing skill (cached).
-- POST /grade/<candidate_id> {answer} -> grading JSON (cache or capped live call).
-- POST /certify/<candidate_id> {answer, course_completed: true} -> the server re-grades the
-  answer (cache or live), rechecks the record bar, and returns the badge or the reason it
-  refused. "Two weeks later" is a demo control on the page that sets course_completed; label
+- GET /grade/<candidate_id> -> the cached grade of the candidate's saved answer.
+- GET /retest/<candidate_id> -> the cached retest and its grade.
+- POST /certify/<candidate_id> {course_completed: true} -> the server rechecks the record bar,
+  the cached work-sample score, the course flag and the cached retest, and returns the badge
+  or the reason it refused. "Two weeks later" is a demo control on the page that sets course_completed; label
   it "Demo: skip ahead two weeks".
 - A page reload always starts from the beginning. Nothing is certified on load.
 
@@ -152,17 +152,18 @@ LLM rules:
   whatever label the model gives.
 - Cached work sample has exactly 4 planted errors, one intercompany; the cached grade for
   Danielle's answer is 3 of 4 with intercompany missed and mapped to week 1.
-- Invalid LLM JSON falls back to the cache; the rate cap blocks the 4th live call from one
-  IP within an hour; the length cap rejects 1,501 characters.
+- Invalid LLM output is rejected and never saved; a made-up quote, or one that does not name
+  the error's line or evidence, does not count; the score recomputed from the cached
+  judgements equals the saved score; the retest passed.
 - Certify refuses: no course, score 2 of 4, retest not passed, Jessica, Marcus. Certify accepts Danielle with
   the course done. A fresh GET never shows certified.
 
 ## 9. Build order (stop after each step and report pytest output)
 
 1. Data, transitions script, train script, model.json, matching rules, tests for them.
-2. LLM layer: client, cache, validation, caps, cached demo outputs, mocked tests. Generate
-   the cached outputs once with the Groq key (read from a local .env that is gitignored)
-   and commit them; read them before committing.
+2. LLM outputs: run the LLM once each for extraction, the work sample, Danielle's grade and
+   her retest; validate; save to data/cache; tests with no network. Read the outputs before
+   committing.
 3. Endpoints and the page; walk the 4 beats by hand at 1440x900 and check 375x812.
 4. Deploy check: list what changes for Vercel (env vars, file sizes). Do not deploy.
 
