@@ -1,285 +1,300 @@
-// Work Record — page logic. Rankings, records and certification all come from the server.
+// One Skill Away — page logic. Everything shown comes from the server, which replays cached data.
+// A reload always starts from the beginning: nothing here is stored.
 (() => {
   const data = JSON.parse(document.getElementById("page-data").textContent);
-  const rankings = {};          // "0" (résumé) / "1" (work record) -> /rank response
-  const details = {};           // candidate_id -> /candidate response
-  const certified = new Set();  // candidate ids certified in this session
-  let recordOn = false;
-  let selected = null;
+  const STEPS = ["Test the gap", "Close the gap", "Certify"];
+  const state = {
+    on: false,           // "One skill away" toggle
+    selected: null,      // candidate id in the right panel
+    stage: "idle",       // idle | profile | sample | later | certified
+    graded: false,
+    courseCompleted: false,
+    certified: null,     // certify response
+    fetched: {},         // url -> json
+  };
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
-  const getJSON = async (url, opts) => {
-    const res = await fetch(url, opts);
-    return { ok: res.ok, body: await res.json() };
-  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const get = async (url) => (state.fetched[url] ??= await (await fetch(url)).json());
 
   // ---------- Icons ----------
   const ICON = {
-    check: (s = 20) =>
+    check: (s = 18) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#E4EFE7"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#2E7650" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    warn: (s = 20) =>
+    solid: (s = 22) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2E7650"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    warn: (s = 16) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B8341E" stroke="#B8341E" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
-    neutral: (s = 20) =>
+    neutral: (s = 18) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="8.75" fill="none" stroke="#CFC6B8" stroke-width="1.5"/><path d="M6.5 10h7" stroke="#8C847A" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    doc:
-      '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 2.75h6.5L15.25 6.5v10.75H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.75V6.5h3.75M7.5 10h5M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     seal:
-      '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2E7650"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FCFBF8" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FCFBF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2E7650"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FCFBF8" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FCFBF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
-  // ---------- Job order ----------
-  function renderJob() {
-    $("#job-title").textContent = data.job.title;
-    $("#job-details").textContent = data.job.details.join(" · ");
-    $("#job-terms").innerHTML = data.job.terms.map((t) => `<li>${esc(t)}</li>`).join("");
+  const byId = (id) =>
+    [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh].find((c) => c.candidate_id === id);
+
+  // ---------- The order ----------
+  function renderOrder() {
+    const o = data.order;
+    $("#job-title").textContent = o.title;
+    $("#job-details").textContent = [o.terms, o.location, o.rate].join(" · ");
+    $("#must").innerHTML = o.must_know
+      .map((s) => {
+        const note = o.skill_notes?.[s];
+        return `<li${note ? ' class="new"' : ""} title="${esc(note || "")}">${esc(s)}</li>`;
+      })
+      .join("");
+    renderStatus();
   }
 
-  // ---------- Ranking ----------
-  const isWeak = (r) => r.ended_early || r.client_rating < 3.5;
-  // Weakest placement first, so the row that contradicts the résumé leads.
-  const byWeakness = (a, b) => isWeak(b) - isWeak(a) || a.client_rating - b.client_rating;
+  function renderStatus() {
+    const filled = Boolean(state.certified);
+    $("#status").dataset.state = filled ? "filled" : "risk";
+    $("#status-text").textContent = filled ? "Filled" : data.status;
+  }
 
-  function rowBody(e) {
-    if (!recordOn) {
-      const terms = e.matched.map((t) => `<span class="term">${esc(t)}</span>`)
-        .concat(e.missing.map((t) => `<span class="term missing">${esc(t)}</span>`));
-      return `<div class="row-body"><p class="reason">${esc(e.reasons[0])}</p><div class="terms">${terms.join("")}</div></div>`;
-    }
-    const ev = [...e.evidence].sort(byWeakness).map((r) => {
-      const weak = isWeak(r);
-      return `<div class="ev ${weak ? "weak" : ""}">${weak ? ICON.warn() : ICON.check()}
-        <span class="ev-client">${esc(r.client)}</span><span class="ev-record">${esc(r.record)}</span></div>`;
+  // ---------- Left column ----------
+  function osaCard(c) {
+    const s = c.summary;
+    const label = c.readiness.label;
+    const cert = state.certified && state.certified.candidate_id === c.candidate_id
+      ? `<span class="cert-mark">${ICON.check(16)}Certified</span>` : "";
+    return `
+      <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
+        <div class="card-head">
+          <div>
+            <div class="name">${esc(c.name)}${cert}</div>
+            <div class="sub">${esc(c.title)} · ${c.years_experience} years</div>
+          </div>
+        </div>
+        <p class="facts">Rated <b>${s.avg_rating}/5</b> · ${plural(s.extensions, "extension")} · ${plural(s.rehire_requests, "rehire request")} · ${plural(s.early_exits, "early exit")}</p>
+        <div class="gap-line">Has <b>${c.has} of ${c.of}</b> skills · missing <span class="chip-missing">${esc(c.missing[0])}</span></div>
+        <div class="ready"><span class="ready-label ${label.toLowerCase()}">${esc(label)}</span><span>${esc(c.readiness_reason)}</span></div>
+        ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
+      </li>`;
+  }
+
+  function quietCard(c, lines) {
+    return `<li class="card quiet"><div class="name">${esc(c.name)}</div>${lines}</li>`;
+  }
+
+  function renderLeft() {
+    $("#proven-count").textContent = data.proven.length;
+    $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
+    $("#not-proven").innerHTML = data.not_proven
+      .map((c) => quietCard(c, `
+        <p class="sub">${esc(c.title)} · ${c.years_experience} years · ${c.missing.length ? `has ${c.has} of ${c.of} skills` : `claims all ${c.of} skills on her résumé`}</p>
+        <p class="facts">${esc(c.reason)}</p>`))
+      .join("");
+    $("#new-rh").innerHTML = data.new_to_rh
+      .map((c) => quietCard(c, `
+        <p class="sub">${esc(c.title)} · ${c.years_experience} years · has ${c.has} of ${c.of} skills, missing ${esc(c.missing.join(", "))}</p>
+        <p class="note">${esc(c.note)}</p>`))
+      .join("");
+    document.querySelectorAll(".card.osa").forEach((el) => {
+      el.addEventListener("click", () => select(el.dataset.id));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(el.dataset.id); }
+      });
     });
-    return `<div class="row-body"><p class="reason">${esc(e.reasons.join(" · "))}</p><div class="evidence">${ev.join("")}</div></div>`;
   }
 
-  function rowHTML(e) {
-    const score = recordOn ? e.score.toFixed(1) : e.score;
-    const unit = recordOn ? "record score" : `of ${data.job.terms.length} terms`;
-    const mark = certified.has(e.candidate_id) ? `<span class="cert-mark">${ICON.check(16)}Certified</span>` : "";
-    return `<li class="row" tabindex="0" data-id="${e.candidate_id}" aria-selected="${e.candidate_id === selected}">
-      <div class="row-main">
-        <span class="rank-num">${e.rank}</span>
-        <div><div class="row-name">${esc(e.name)}${mark}</div><div class="row-title">${esc(e.title)} · ${e.years_experience} years</div></div>
-        <div class="row-score"><div class="score-num">${score}</div><div class="score-unit">${unit}</div></div>
+  // ---------- Right panel ----------
+  function stepsHTML() {
+    const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
+    const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
+    return `<ol class="steps">${STEPS.map((s, i) =>
+      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(14) : ""}${s}</li>`).join("")}</ol>`;
+  }
+
+  function head(c) {
+    return `<div class="p-head"><div><div class="p-name">${esc(c.name)}</div>
+      <div class="sub">${esc(c.title)} · ${c.years_experience} years</div></div>${stepsHTML()}</div>`;
+  }
+
+  function profileHTML(c, detail) {
+    const s = c.summary;
+    const must = data.order.must_know;
+    const had = (detail?.skills || []).filter((k) => must.includes(k.skill));
+    return `${head(c)}
+      <div class="stats">
+        <div class="stat"><div class="stat-num">${s.avg_rating}/5</div><div class="stat-label">avg client rating</div></div>
+        <div class="stat"><div class="stat-num">${s.extensions}</div><div class="stat-label">extensions</div></div>
+        <div class="stat"><div class="stat-num">${s.rehire_requests}</div><div class="stat-label">rehire requests</div></div>
+        <div class="stat"><div class="stat-num">${s.early_exits}</div><div class="stat-label">early exits</div></div>
       </div>
-      ${rowBody(e)}
-    </li>`;
+      <div class="gap-box">
+        <div class="block-label">Has ${c.has} of ${c.of} must-know skills (from her résumé)</div>
+        <ul class="skills-had">${had.map((k) => `<li title="${esc(k.line)}">${ICON.check(14)}${esc(k.skill)}</li>`).join("")}</ul>
+        <div class="gap-line">Missing <span class="chip-missing">${esc(c.missing[0])}</span>
+          <span class="sub">${esc(data.order.skill_notes?.[c.missing[0]] || "")}</span></div>
+      </div>
+      <div class="ready"><span class="ready-label ${c.readiness.label.toLowerCase()}">${esc(c.readiness.label)}</span><span>${esc(c.readiness_reason)}</span></div>
+      ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
+      <div class="actions near"><button class="btn" id="test-gap">Test the gap</button>
+        <span class="hint">An AI-generated work sample on ${esc(c.missing[0])}</span></div>`;
   }
 
-  function renderRanking(animate = false) {
-    const list = $("#rank-list");
-    const before = {};
-    if (animate) list.querySelectorAll(".row").forEach((r) => (before[r.dataset.id] = r.getBoundingClientRect().top));
+  const COLS = [
+    ["line", "#"], ["gl_entry", "GL entry"], ["description", "Description"], ["gl_amount", "GL amount"],
+    ["matched_to", "Matched to"], ["matched_amount", "Matched amount"],
+  ];
 
-    const result = rankings[recordOn ? "1" : "0"];
-    $("#rank-title").textContent = recordOn ? "Ranked by work record" : "Ranked by résumé";
-    $("#rank-sub").textContent = recordOn
-      ? "Client rating + extensions + rehire requests − early exits"
-      : "Job-order terms found on the résumé";
-    list.innerHTML = result.ranked.map(rowHTML).join("");
-    $("#new-list").innerHTML = result.new_to_rh.map(newRowHTML).join("");
-
-    if (!animate) return;
-    // FLIP: start each row where it was, then let it slide to its new place.
-    list.querySelectorAll(".row").forEach((r) => {
-      const dy = (before[r.dataset.id] ?? r.getBoundingClientRect().top) - r.getBoundingClientRect().top;
-      if (!dy) return;
-      r.style.transition = "none";
-      r.style.transform = `translateY(${dy}px)`;
-      r.style.zIndex = dy > 0 ? "2" : "1";
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        r.style.transition = "transform .7s cubic-bezier(.2, .8, .2, 1)";
-        r.style.transform = "";
-      }));
-      r.addEventListener("transitionend", () => { r.style.transition = ""; r.style.zIndex = ""; }, { once: true });
-    });
+  function tableHTML(task, marks) {
+    const byLine = Object.fromEntries((marks || []).map((m) => [m.line, m]));
+    const cls = { line: "ref", gl_entry: "ref", matched_to: "ref", gl_amount: "num", matched_amount: "num", description: "desc" };
+    const rows = task.rows.map((r) => {
+      const m = byLine[r.line];
+      const mark = !m ? "" : m.status === "found"
+        ? `<span class="mark-in">${ICON.check(16)}Found</span>`
+        : `<span class="mark-in">${ICON.warn(15)}Missed · week ${m.week}</span>`;
+      return `<tr class="${m ? m.status : ""}">${COLS.map(([k]) => `<td class="${cls[k]}">${esc(r[k])}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
+    }).join("");
+    return `<div class="table-wrap"><table>
+      <thead><tr>${COLS.map(([, h]) => `<th>${h}</th>`).join("")}<th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
   }
 
-  function newRowHTML(c) {
-    const est = c.estimate;
-    return `<li class="new-row" tabindex="0" data-id="${c.candidate_id}" aria-selected="${c.candidate_id === selected}">
-      <div><div class="row-name">${esc(c.name)}</div><div class="row-title">${esc(c.title)} · ${c.years_experience} years</div></div>
-      <div class="est"><div class="est-label">${esc(est.label)}</div>
-        <div class="est-level">${esc(est.level || "Not available")} retention</div>
-        <div class="est-basis">${esc(est.basis)}</div></div>
-    </li>`;
+  function courseHTML(c, missedWeek) {
+    const course = c.course;
+    const topics = course.week_topics.split(";").map((t) => t.trim());
+    const week = topics.find((t) => t.startsWith(`Week ${missedWeek}`)) || topics[0];
+    return `<div class="course">
+      <div><div class="meta-label">Recommended course</div><div class="course-name">${esc(course.course)}</div></div>
+      <div class="course-meta">${course.weeks} weeks · $${course.cost_usd}</div>
+      <div class="course-week">Covers what she missed: <mark>${esc(week)}</mark></div>
+    </div>`;
   }
 
-  async function loadRanking(on) {
-    const key = on ? "1" : "0";
-    if (!rankings[key]) rankings[key] = (await getJSON(`/rank?record=${key}`)).body;
-    rankings[key].ranked.forEach((e) => e.certified && certified.add(e.candidate_id));
-    return rankings[key];
+  function sampleHTML(c, task, grade) {
+    const result = grade && state.graded ? grade.result : null;
+    const missed = result?.missed?.[0];
+    return `${head(c)}
+      <div><div class="ws-title">Work sample · ${esc(task.skill)}</div>
+        <div class="ws-sub">${esc(task.instructions.replace(/\.?$/, "."))} Every row was auto-matched in SAP.</div></div>
+      ${tableHTML(task, result ? grade.marks : null)}
+      ${grade ? `<details class="answer"><summary>Danielle's answer (submitted)</summary><p>${esc(grade.answer)}</p></details>` : ""}
+      ${result
+        ? `<div class="result"><b>${result.score} of ${result.out_of}</b><span>${esc(result.summary.replace(/^\d+ of \d+\.\s*/, ""))}</span></div>
+           ${courseHTML(c, missed ? missed.week : 1)}
+           <div class="actions"><button class="btn ghost" id="skip">Demo: skip ahead two weeks</button></div>`
+        : `<p class="grading">Grading her answer against the answer key…</p>`}`;
   }
 
-  async function setRecord(on) {
-    const toggle = $("#record-toggle");
-    toggle.setAttribute("aria-checked", String(on));
-    await loadRanking(on);
-    recordOn = on;
-    setTimeout(() => renderRanking(true), 180); // let the switch land first
+  function laterHTML(c, grade, retest) {
+    const r = grade.result;
+    const missed = r.missed[0];
+    const certified = state.certified;
+    return `${head(c)}
+      <p class="sub">Rated ${c.summary.avg_rating}/5 · ${plural(c.summary.early_exits, "early exit")} · record bar met</p>
+      <div class="ticks">
+        <div class="tick">${ICON.solid()}<div>Work sample: ${r.score} of ${r.out_of}
+          <small>Missed the ${esc(missed.kind)}, covered in week ${missed.week} of the course.</small></div></div>
+        <div class="tick">${ICON.solid()}<div>Course complete · retest passed: ${esc(missed.kind)}
+          <small>${esc(c.course.course)}, ${c.course.weeks} weeks · retest ${retest.result.score} of ${retest.result.out_of}</small></div></div>
+      </div>
+      <div class="ws-sub">Retest on what she missed: ${esc(retest.task.instructions.replace(/\.?$/, "."))}</div>
+      ${tableHTML(retest.task, retest.marks)}
+      <div class="actions">${certified
+        ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
+             <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
+        : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note">Record, work sample, course and retest are rechecked by the server</span>`}</div>`;
   }
 
-  // ---------- Detail ----------
-  const STATUS = {
-    "matches record": { cls: "matches", icon: ICON.check, label: "Matches record" },
-    "weaker than claimed": { cls: "weaker", icon: ICON.warn, label: "Weaker than claimed" },
-    "no record": { cls: "none", icon: ICON.neutral, label: "Not a Robert Half placement" },
-  };
-
-  function claimHTML(c) {
-    const s = STATUS[c.status];
-    let status = s.label;
-    if (c.status === "matches record") {
-      const ratings = c.rows.map((r) => `${r.client_rating}/5`).join(", ");
-      status += ` · rated ${ratings}`;
-    }
-    // Only a claim the record contradicts shows the record line; the rest stay quiet.
-    const record = c.status === "weaker than claimed" ? `<div class="claim-record">${esc(c.record)}</div>` : "";
-    // A job outside Robert Half has nothing to compare, so it stays one quiet line.
-    const text = c.status === "no record" ? "" : `<div class="claim-text">“${esc(c.claim)}”</div>`;
-    return `<li class="claim ${s.cls}">${s.icon(20)}<div>
-      <div class="claim-top"><span class="claim-where">${esc(c.company)}</span><span class="claim-status">${esc(status)}</span></div>
-      ${text}${record}</div></li>`;
-  }
-
-  function actionHTML(d) {
-    if (certified.has(d.candidate_id)) {
-      const day = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      return `<div class="badge">${ICON.seal}<div><div class="badge-title">Robert Half Certified</div>
-        <div class="badge-sub">${esc(d.name)} · ${esc(day)}</div></div></div>`;
-    }
-    const note = d.certifiable ? "" : `<p class="certify-note">${esc(d.certify_reason)}</p>`;
-    return `<button class="btn btn-primary certify" id="certify-btn" ${d.certifiable ? "" : "disabled"}>Certify candidate</button>${note}`;
-  }
-
-  function renderDetail() {
-    const el = $("#detail");
-    const d = details[selected];
-    if (!d) {
-      el.className = "detail empty";
-      el.innerHTML = "<p>Select a candidate to compare their résumé<br>with their Robert Half work record.</p>";
+  async function renderPanel() {
+    const panel = $("#panel");
+    const c = state.selected && byId(state.selected);
+    if (!c || state.stage === "idle") {
+      panel.className = "panel empty";
+      panel.innerHTML = state.on
+        ? "<p>Select a contractor.</p>"
+        : "<p>No proven match has all 6 skills.<br>Turn on <b>One skill away</b> to look one skill short.</p>";
       return;
     }
-    el.className = "detail";
-    let body;
-    if (d.work_record) {
-      const s = d.work_record.summary;
-      body = `
-        <div class="stats">
-          <div class="stat"><div class="stat-num">${s.avg_rating}/5</div><div class="stat-label">avg rating</div></div>
-          <div class="stat"><div class="stat-num">${s.extensions}</div><div class="stat-label">${s.extensions === 1 ? "extension" : "extensions"}</div></div>
-          <div class="stat"><div class="stat-num">${s.rehire_requests}</div><div class="stat-label">rehire requests</div></div>
-          <div class="stat"><div class="stat-num ${s.early_exits ? "bad" : ""}">${s.early_exits}</div><div class="stat-label">early exits</div></div>
-        </div>
-        <div><h3 class="d-section-title">Résumé vs. work record</h3>
-          <ul class="claims">${d.claims_vs_record.map(claimHTML).join("")}</ul></div>`;
+    panel.className = "panel";
+    if (state.stage === "profile") {
+      panel.innerHTML = profileHTML(c, await get(`/candidate/${c.candidate_id}`));
+      $("#test-gap").addEventListener("click", testGap);
+    } else if (state.stage === "sample") {
+      const [task, grade] = await Promise.all([get(`/worksample/${c.candidate_id}`), get(`/grade/${c.candidate_id}`)]);
+      panel.innerHTML = sampleHTML(c, task, grade);
+      $("#skip")?.addEventListener("click", skipAhead);
     } else {
-      const e = d.estimate;
-      body = `
-        <div class="estimate"><div class="est-label">${esc(e.label)}</div>
-          <div class="est-level lvl-${(e.level || "").toLowerCase()}">${esc(e.level || "Not available")} retention</div>
-          <div class="est-basis">${esc(e.basis)}</div></div>
-        <p class="note">${esc(d.name.split(" ")[0])} has no Robert Half work record yet, so there is nothing to rank or certify against.</p>`;
+      const [grade, retest] = await Promise.all([get(`/grade/${c.candidate_id}`), get(`/retest/${c.candidate_id}`)]);
+      panel.innerHTML = laterHTML(c, grade, retest);
+      $("#certify")?.addEventListener("click", certify);
     }
-    el.innerHTML = `
-      <div class="d-head">
-        <div><h2 class="d-name">${esc(d.name)}</h2>
-          <div class="d-meta">${esc(d.title)} · ${d.years_experience} years · ${esc(d.location)}</div></div>
-        <button class="btn btn-ghost" id="resume-btn">${ICON.doc}View résumé</button>
-      </div>
-      ${body}
-      <div class="d-action">${actionHTML(d)}</div>`;
   }
 
-  async function select(id) {
-    selected = id;
-    document.querySelectorAll(".row, .new-row").forEach((r) => r.setAttribute("aria-selected", String(r.dataset.id === id)));
-    if (!details[id]) details[id] = (await getJSON(`/candidate/${encodeURIComponent(id)}`)).body;
-    if (details[id].certified) certified.add(id);
-    if (selected === id) renderDetail();
+  // ---------- Beats ----------
+  function setToggle(on) {
+    state.on = on;
+    $("#osa-toggle").setAttribute("aria-checked", String(on));
+    $("#proven-note").hidden = on;
+    if (on && data.one_skill_away.length) {
+      state.selected = data.one_skill_away[0].candidate_id;
+      state.stage = "profile";
+    } else {
+      Object.assign(state, { selected: null, stage: "idle", graded: false, courseCompleted: false, certified: null });
+    }
+    renderStatus();
+    renderLeft();
+    renderPanel();
+  }
+
+  function select(id) {
+    if (state.selected === id) return;
+    Object.assign(state, { selected: id, stage: "profile", graded: false, courseCompleted: false, certified: null });
+    renderStatus();
+    renderLeft();
+    renderPanel();
+  }
+
+  async function testGap() {
+    state.stage = "sample";
+    await renderPanel();
+    await wait(1200);
+    state.graded = true;
+    renderPanel();
+  }
+
+  async function skipAhead() {
+    const caption = $("#caption");
+    caption.hidden = false;
+    await wait(700);
+    state.courseCompleted = true;   // demo control: the course is done two weeks later
+    state.stage = "later";
+    await renderPanel();
+    await wait(900);
+    caption.hidden = true;
   }
 
   async function certify() {
-    const id = selected;
-    const btn = $("#certify-btn");
-    if (btn) btn.disabled = true;
-    const { ok, body } = await getJSON(`/certify/${encodeURIComponent(id)}`, { method: "POST" });
-    if (ok && body.certified) {
-      certified.add(id);
-      details[id].certified = true;
-    } else {
-      details[id].certifiable = false;
-      details[id].certify_reason = body.reason;
+    const btn = $("#certify");
+    btn.disabled = true;
+    const res = await fetch(`/certify/${state.selected}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ course_completed: state.courseCompleted }),
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      $("#certify-note").textContent = body.reason;
+      btn.disabled = false;
+      return;
     }
-    renderDetail();
-    renderRanking(false);
+    state.certified = body;
+    state.stage = "certified";
+    renderStatus();
+    renderLeft();
+    renderPanel();
   }
 
-  // ---------- Résumé drawer ----------
-  function resumeHTML(text) {
-    const lines = text.split(/\r?\n/);
-    const out = [`<h1>${esc(lines[0])}</h1>`, `<div class="contact">${esc(lines[1] || "")}</div>`];
-    let para = [];
-    let list = null;
-    const flushPara = () => { if (para.length) out.push(`<p>${esc(para.join(" "))}</p>`); para = []; };
-    const flushList = () => { if (list) out.push(`<ul>${list.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`); list = null; };
-    for (const raw of lines.slice(2)) {
-      const line = raw.trim();
-      if (!line) { flushPara(); flushList(); continue; }
-      if (/^[A-Z][A-Z &/]+$/.test(line)) { flushPara(); flushList(); out.push(`<h2>${esc(line)}</h2>`); continue; }
-      if (line.startsWith("- ")) { flushPara(); (list ||= []).push(line.slice(2)); continue; }
-      if (list && /^\s{2,}/.test(raw)) { list[list.length - 1] += " " + line; continue; }
-      if (line.includes(" | ")) {
-        flushPara(); flushList();
-        const [title, where, years] = line.split(" | ");
-        out.push(`<div class="r-job"><span><b>${esc(title)}</b> · <span class="r-where">${esc(where)}</span></span><span class="r-years">${esc(years || "")}</span></div>`);
-        continue;
-      }
-      para.push(line);
-    }
-    flushPara(); flushList();
-    return out.join("");
-  }
-
-  function openDrawer() {
-    $("#resume").innerHTML = resumeHTML(details[selected].resume);
-    $("#resume").scrollTop = 0;
-    const scrim = $("#scrim");
-    scrim.hidden = false;
-    requestAnimationFrame(() => scrim.classList.add("open"));
-    $("#drawer").classList.add("open");
-    $("#drawer").setAttribute("aria-hidden", "false");
-    $("#drawer-close").focus();
-  }
-
-  function closeDrawer() {
-    $("#scrim").classList.remove("open");
-    $("#drawer").classList.remove("open");
-    $("#drawer").setAttribute("aria-hidden", "true");
-    setTimeout(() => ($("#scrim").hidden = true), 250);
-  }
-
-  // ---------- Wiring ----------
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("#record-toggle")) return setRecord(!recordOn);
-    const row = e.target.closest(".row, .new-row");
-    if (row) return select(row.dataset.id);
-    if (e.target.closest("#certify-btn")) return certify();
-    if (e.target.closest("#resume-btn")) return openDrawer();
-    if (e.target.closest("#drawer-close") || e.target.id === "scrim") return closeDrawer();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return closeDrawer();
-    const row = e.target.closest?.(".row, .new-row");
-    if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(row.dataset.id); }
-  });
-
-  renderJob();
-  renderDetail();
-  loadRanking(false).then(() => renderRanking(false));
+  $("#osa-toggle").addEventListener("click", () => setToggle(!state.on));
+  renderOrder();
+  renderLeft();
+  renderPanel();
 })();

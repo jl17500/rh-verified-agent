@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Work Record</title>
+  <title>One Skill Away</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -11,53 +11,50 @@
 </head>
 <body>
   <header class="top">
-    <div class="product">Work Record</div>
-    <div class="job" aria-label="Job order">
-      <span class="meta-label">Job order</span>
-      <span class="job-title" id="job-title"></span>
-      <span class="job-details" id="job-details"></span>
+    <div class="top-row">
+      <div class="product">One Skill Away</div>
+      <div class="job" aria-label="Job order">
+        <span class="meta-label">Job order</span>
+        <span class="job-title" id="job-title"></span>
+        <span class="job-details" id="job-details"></span>
+      </div>
+      <div class="status" id="status" data-state="risk" aria-live="polite">
+        <span class="status-dot"></span><span id="status-text"></span>
+      </div>
     </div>
-    <ul class="job-terms" id="job-terms" aria-label="Must know"></ul>
+    <ul class="must" id="must" aria-label="Must know"></ul>
   </header>
 
   <main class="layout">
-    <section class="ranking" aria-label="Ranking">
-      <div class="rank-head">
-        <div>
-          <h1 class="rank-title" id="rank-title">Ranked by résumé</h1>
-          <p class="rank-sub" id="rank-sub"></p>
+    <section class="left" aria-label="Contractors">
+      <div class="left-head">
+        <div class="proven">
+          <span class="meta-label">Proven matches</span>
+          <span class="proven-count" id="proven-count">0</span>
         </div>
-        <button class="toggle" id="record-toggle" role="switch" aria-checked="false">
-          <span class="toggle-label">Work record</span>
+        <button class="toggle" id="osa-toggle" role="switch" aria-checked="false">
+          <span class="toggle-label">One skill away</span>
           <span class="toggle-track"><span class="toggle-knob"></span></span>
         </button>
       </div>
-      <ol class="rank-list" id="rank-list"></ol>
+      <p class="proven-note" id="proven-note">No contractor with a 4.0+ record and no early exits has all 6 skills.</p>
+      <ul class="osa-list" id="osa-list"></ul>
 
-      <section class="new-group" aria-label="New to Robert Half">
-        <div class="new-head">
-          <h2>New to Robert Half</h2>
-          <span>Not ranked · no Robert Half work record yet</span>
-        </div>
-        <ul id="new-list"></ul>
+      <section class="group" aria-label="Not a proven match">
+        <h2>Not a proven match</h2>
+        <ul id="not-proven"></ul>
+      </section>
+      <section class="group" aria-label="New to Robert Half">
+        <h2>New to Robert Half</h2>
+        <ul id="new-rh"></ul>
       </section>
     </section>
 
-    <aside class="detail" id="detail" aria-live="polite"></aside>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
   </main>
 
-  <div class="demo-note">Demo: sample data.</div>
-
-  <div class="scrim" id="scrim" hidden></div>
-  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Résumé">
-    <div class="drawer-bar">
-      <span class="meta-label">Résumé as submitted</span>
-      <button class="icon-btn" id="drawer-close" aria-label="Close résumé">
-        <svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <article class="resume" id="resume"></article>
-  </aside>
+  <footer class="foot">Class project concept · not affiliated with Robert Half · sample data.</footer>
+  <div class="caption" id="caption" hidden>Two weeks later</div>
 
   <script id="page-data" type="application/json">{{ data_json|safe }}</script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

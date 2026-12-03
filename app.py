@@ -1,89 +1,141 @@
-"""Robert Half Work Record demo server.
+"""One Skill Away demo server. Stateless: it stores nothing between requests.
 
-GET  /                     the one-page UI
-GET  /rank?record=0|1      ranking by résumé (0) or by work record (1), plus the new_to_rh group
-GET  /candidate/<id>       work record, evidence rows and claims vs. record (or the estimate)
-POST /certify/<id>         certify a candidate whose work record supports their résumé
+GET  /                      the page (a reload always starts from the beginning)
+GET  /order                 the order, proven matches (none) and its status
+GET  /one-skill-away        one skill away, not proven, new to Robert Half
+GET  /candidate/<id>        record rows, extracted skills with supporting lines, résumé text
+GET  /worksample/<id>       the cached task for the candidate's missing skill (no answer key)
+GET  /grade/<id>            the cached grade of the candidate's saved answer
+GET  /retest/<id>           the cached retest on the missed item and its grade
+POST /certify/<id>          {course_completed} -> badge, or the reason it refused
 
-All logic is plain Python on the synthetic data in data/. No LLM calls.
+The site only replays data/cache: no LLM calls, no API key, no visitor answers.
 """
 
 import json
 
 from flask import Flask, abort, jsonify, render_template, request
 
-from predict import estimate, years_experience
-from ranking import current_title, job_order, load_candidates, rank_by_resume, rank_with_record
-from record import certify_check, claims_vs_record, load_placements, work_record
-from skills import DATA_DIR
+from grading import CACHE_DIR, load_cached
+from matching import certify_rule, find, load_candidates, load_order
+from record import work_record
 
 BADGE = "Robert Half Certified"
-CERTIFIED: set[str] = set()  # in memory: resets when the server restarts
+TASK_FIELDS = ("skill", "title", "instructions", "columns", "rows")
 
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 
 
-def _claims(candidate_id: str) -> dict:
-    for claims in load_candidates():
-        if claims["candidate_id"] == candidate_id:
-            return claims
+def _candidate(candidate_id: str) -> dict:
+    for c in load_candidates():
+        if c["candidate_id"] == candidate_id:
+            return c
     abort(404)
 
 
-def _resume(candidate_id: str) -> str:
-    path = DATA_DIR / "resumes" / f"{candidate_id}.txt"
-    return path.read_text(encoding="utf-8") if path.exists() else ""
+def _entry(candidate_id: str) -> dict:
+    """The candidate's entry from find(), whichever group it is in."""
+    result = find()
+    for group in ("proven", "one_skill_away", "not_proven", "new_to_rh"):
+        for e in result[group]:
+            if e["candidate_id"] == candidate_id:
+                return {**e, "group": group}
+    abort(404)
 
 
-def _location(resume: str) -> str:
-    lines = resume.splitlines()
-    return lines[1].split("|")[0].strip() if len(lines) > 1 else ""
+def _cached(name: str) -> dict:
+    if not (CACHE_DIR / name).exists():
+        abort(404)
+    return load_cached(name)
+
+
+def _task(data: dict) -> dict:
+    return {k: data[k] for k in TASK_FIELDS}
+
+
+def _graded(data: dict, key: list[dict]) -> dict:
+    """Grade plus the line each answer-key item sits on, so the page can mark the table."""
+    lines = {k["id"]: k["line"] for k in key}
+    return {"answer": data["answer"], "result": data["result"],
+            "marks": [{"line": lines[f["id"]], "status": "found", "kind": f["kind"], "week": f["week"]}
+                      for f in data["result"]["found"]]
+                     + [{"line": lines[m["id"]], "status": "missed", "kind": m["kind"], "week": m["week"]}
+                        for m in data["result"]["missed"]]}
+
+
+def _page_data() -> dict:
+    result = find()
+    return {"order": load_order(), "status": result["status"], **result}
 
 
 @app.get("/")
 def index():
-    candidates = [{"candidate_id": c["candidate_id"], "name": c["name"], "title": current_title(c)}
-                  for c in load_candidates()]
-    data = {"job": job_order(), "candidates": candidates}
-    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    data_json = json.dumps(_page_data(), ensure_ascii=False).replace("</", "<\\/")
     return render_template("index.html", data_json=data_json)
 
 
-@app.get("/rank")
-def rank():
-    with_record = request.args.get("record", "0") == "1"
-    result = rank_with_record() if with_record else rank_by_resume()
-    for entry in result["ranked"]:
-        entry["certified"] = entry["candidate_id"] in CERTIFIED
-    return jsonify(result)
+@app.get("/order")
+def order():
+    result = find()
+    return jsonify(order=load_order(), proven=result["proven"], status=result["status"])
+
+
+@app.get("/one-skill-away")
+def one_skill_away():
+    result = find()
+    return jsonify({k: result[k] for k in ("one_skill_away", "not_proven", "new_to_rh", "status")})
 
 
 @app.get("/candidate/<candidate_id>")
 def candidate(candidate_id: str):
-    claims = _claims(candidate_id)
-    placements = load_placements()
-    resume = _resume(candidate_id)
-    record = work_record(candidate_id, placements)
-    certifiable, certify_reason = certify_check(claims, placements)
-    return jsonify(
-        candidate_id=candidate_id, name=claims["name"], title=current_title(claims),
-        years_experience=years_experience(claims), location=_location(resume), resume=resume,
-        work_record=record,
-        claims_vs_record=claims_vs_record(claims, record["rows"]) if record else [],
-        estimate=None if record else estimate(claims, placements),
-        certifiable=certifiable, certify_reason=certify_reason,
-        certified=candidate_id in CERTIFIED,
-    )
+    c = _candidate(candidate_id)
+    record = work_record(candidate_id)
+    return jsonify(candidate_id=candidate_id, name=c["name"], title=c["title"],
+                   years_experience=c["years_experience"], resume=c["resume"],
+                   skills=c["extracted"], work_record=record, certified=False)
+
+
+@app.get("/worksample/<candidate_id>")
+def worksample(candidate_id: str):
+    entry = _entry(candidate_id)
+    task = _cached("worksample.json")
+    if entry["missing"] != [task["skill"]]:
+        abort(404)
+    return jsonify(candidate_id=candidate_id, **_task(task))
+
+
+@app.get("/grade/<candidate_id>")
+def grade(candidate_id: str):
+    _candidate(candidate_id)
+    key = _cached("worksample.json")["answer_key"]
+    return jsonify(candidate_id=candidate_id, **_graded(_cached(f"grade_{candidate_id}.json"), key))
+
+
+@app.get("/retest/<candidate_id>")
+def retest(candidate_id: str):
+    _candidate(candidate_id)
+    task = _cached("retest.json")
+    graded = _cached(f"retest_grade_{candidate_id}.json")
+    return jsonify(candidate_id=candidate_id, task=_task(task), passed=graded["passed"],
+                   **_graded(graded, task["answer_key"]))
 
 
 @app.post("/certify/<candidate_id>")
 def certify(candidate_id: str):
-    claims = _claims(candidate_id)
-    ok, reason = certify_check(claims)
+    """Rechecks everything on every request: record bar, cached score, course, cached retest."""
+    _candidate(candidate_id)
+    body = request.get_json(silent=True) or {}
+    record = work_record(candidate_id)
+    grade_file = CACHE_DIR / f"grade_{candidate_id}.json"
+    retest_file = CACHE_DIR / f"retest_grade_{candidate_id}.json"
+    score = load_cached(grade_file.name)["result"]["score"] if grade_file.exists() else None
+    retest_passed = retest_file.exists() and load_cached(retest_file.name)["passed"] is True
+    ok, reason = certify_rule(record["summary"] if record else None, score,
+                              body.get("course_completed") is True, retest_passed)
     if not ok:
         return jsonify(candidate_id=candidate_id, certified=False, reason=reason), 409
-    CERTIFIED.add(candidate_id)
-    return jsonify(candidate_id=candidate_id, certified=True, badge=BADGE, reason=reason)
+    return jsonify(candidate_id=candidate_id, certified=True, badge=BADGE, reason=reason,
+                   order_status="Filled")
 
 
 if __name__ == "__main__":

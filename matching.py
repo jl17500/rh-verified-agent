@@ -96,6 +96,13 @@ def _course(courses: pd.DataFrame, skill: str) -> dict | None:
             "cost_usd": int(r["cost_usd"]), "week_topics": r["week_topics"]}
 
 
+def readiness_reason(features: dict) -> str:
+    """A short reason beside the label, built from the same inputs the model scored."""
+    adjacent = "has the adjacent skill" if features["had_adjacent_skill"] else "no adjacent skill"
+    return (f"rated {features['avg_rating_before']:g} · {adjacent} · "
+            f"{features['weeks_to_learn']}-week course")
+
+
 def _base(c: dict, must_know: list[str], missing: list[str]) -> dict:
     return {"candidate_id": c["candidate_id"], "name": c["name"], "title": c["title"],
             "years_experience": c["years_experience"],
@@ -141,6 +148,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
             result["one_skill_away"].append({
                 **entry, "reason": reason, "course": course, "features": features,
                 "readiness": readiness(features, model),
+                "readiness_reason": readiness_reason(features),
                 "evidence": evidence(gap, transitions) if gap else None,
             })
         else:
