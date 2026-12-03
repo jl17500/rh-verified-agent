@@ -1,13 +1,15 @@
 {
+  "candidate_id": "C-1042",
   "name": "Danielle Okafor",
   "jobs": [
     {"company": "Halvorsen Logistics", "title": "Senior Accountant", "start_year": 2021, "end_year": null, "is_current": true,
+     "claim": "Runs month-end close for three US entities in SAP S/4HANA",
      "skills_used": ["SAP S/4HANA", "month-end close", "intercompany reconciliation"]},
     {"company": "Brightwater Health Partners", "title": "Staff Accountant", "start_year": 2018, "end_year": 2021, "is_current": false,
+     "claim": "Closed the AP and AR subledgers and reconciled balance sheet accounts",
      "skills_used": ["Oracle NetSuite", "account reconciliation"]},
     {"company": "Lindqvist & Moore LLP", "title": "Audit Associate", "start_year": 2016, "end_year": 2018, "is_current": false,
+     "claim": "Tested balances for healthcare and nonprofit clients",
      "skills_used": ["CaseWare", "audit sampling"]}
-  ],
-  "certifications": [{"type": "CPA", "number": "118452", "state": "NY"}],
-  "years_experience": 10
+  ]
 }

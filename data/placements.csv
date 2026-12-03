@@ -1,61 +1,64 @@
-name,role,years_experience,skills,client_rating,months_stayed
-Kevin Brannigan,Senior Accountant,6,SAP;month-end close;account reconciliation,3.9,6
-Olivia Martinez,Staff Accountant,3,QuickBooks;accounts payable;bank reconciliation,4.1,8
-Aisha Rahman,Senior Accountant,10,SAP;month-end close;intercompany reconciliation,4.7,15
-Gregory Hale,Controller,16,NetSuite;consolidation;FP&A,4.5,22
-Tomas Herrera,Senior Accountant,8,SAP;month-end close;fixed assets,4.0,7
-Priya Shah,Financial Analyst,4,Excel;budgeting;variance analysis,4.3,10
-Lauren Whitfield,Senior Accountant,9,Oracle EBS;month-end close;audit support,4.4,11
-Danielle Okafor,Senior Accountant,9,SAP;month-end close;intercompany reconciliation,4.8,14
-Marcus Jennings,Accounts Payable Specialist,5,SAP;accounts payable;vendor management,3.8,9
-Samuel Osei,Senior Accountant,4,NetSuite;month-end close,3.5,3
-Emily Carver,Payroll Specialist,6,ADP;payroll tax;multi-state payroll,4.6,18
-Megan Kowalski,Senior Accountant,7,SAP;accruals;month-end close,3.6,4
-Daniel Wu,Tax Senior,7,CCH Axcess;corporate tax;provision,4.2,12
-Raj Patel,Senior Accountant,11,SAP;consolidation;month-end close,4.6,16
-Sophie Laurent,Staff Accountant,2,NetSuite;account reconciliation,3.7,5
-Christine Yu,Senior Accountant,10,SAP;month-end close;revenue recognition,4.5,13
-Andre Williams,Accounting Manager,12,NetSuite;close management;team leadership,4.4,20
-Brian Fitzgerald,Senior Accountant,8,NetSuite;month-end close;accruals,4.1,9
-Hannah Becker,Financial Analyst,6,Adaptive Planning;forecasting,4.0,11
-Natalie Brooks,Senior Accountant,12,SAP;month-end close;lease accounting,4.7,18
-Luis Ortega,Staff Accountant,4,Sage Intacct;month-end close,3.9,7
-Owen Gallagher,Senior Accountant,5,QuickBooks;month-end close,3.4,5
-Rachel Kim,Accounting Manager,10,SAP;close management;SOX,4.6,17
-Fatima Haddad,Senior Accountant,14,Oracle EBS;consolidation;month-end close,4.8,20
-Jason Mercer,Billing Specialist,3,NetSuite;billing;collections,3.6,6
-Derek Lindstrom,Senior Accountant,15,SAP;technical accounting,4.2,12
-Monica Alvarez,Payroll Specialist,4,Paychex;payroll,3.8,8
-Ethan Ross,Controller,18,SAP;consolidation;audit,4.7,26
-Grace Liang,Tax Senior,9,OneSource;tax provision,4.5,15
-Victor Petrov,Staff Accountant,5,SAP;account reconciliation;accruals,4.0,10
-Isabel Ferreira,Accounts Payable Specialist,7,Oracle EBS;accounts payable,4.2,13
-Nathan Cole,Financial Analyst,3,Excel;Power BI;variance analysis,3.5,4
-Zoe Mitchell,Bookkeeper,8,QuickBooks;bank reconciliation;payroll,4.4,16
-Kwame Asante,Accounting Manager,14,NetSuite;close management;audit,4.6,19
-Lily Nguyen,Staff Accountant,1,QuickBooks;accounts receivable,3.2,3
-Patrick Doyle,Accounts Payable Specialist,2,Sage Intacct;invoice processing,3.3,4
-Amara Eze,Financial Analyst,7,Anaplan;FP&A;forecasting,4.5,14
-Jordan Blake,Billing Specialist,5,Salesforce Billing;collections,3.9,9
-Teresa Nowak,Bookkeeper,11,QuickBooks;payroll;sales tax,4.3,21
-Wesley Grant,Tax Senior,5,CCH Axcess;partnership tax,3.7,6
-Chloe Simmons,Staff Accountant,3,NetSuite;fixed assets,4.0,8
-Hector Ramirez,Controller,20,Oracle EBS;consolidation;treasury,4.8,30
-Julia Steinberg,Accounting Manager,9,SAP;close management,4.1,12
-Arjun Mehta,Financial Analyst,5,SAP BPC;budgeting,4.2,10
-Bianca Rossi,Payroll Specialist,9,Workday;payroll;benefits,4.5,17
-Connor Walsh,Staff Accountant,6,SAP;intercompany reconciliation,3.8,7
-Deborah Ingram,Bookkeeper,15,QuickBooks;full-cycle bookkeeping,4.6,24
-Felix Andersen,Accounts Payable Specialist,4,NetSuite;3-way match,3.9,8
-Gabriela Santos,Billing Specialist,8,NetSuite;revenue recognition,4.3,13
-Henry Okonkwo,Tax Senior,11,OneSource;international tax,4.4,16
-Ines Moreau,Staff Accountant,7,Oracle EBS;month-end close,4.1,11
-Jamal Harris,Financial Analyst,9,Hyperion;FP&A,4.4,15
-Katherine Lowe,Controller,13,NetSuite;audit;close management,4.0,14
-Liam O'Connor,Payroll Specialist,2,ADP;payroll processing,3.4,5
-Maya Goldberg,Accounting Manager,16,SAP;SOX;close management,4.7,23
-Noah Fischer,Accounts Payable Specialist,9,SAP;vendor management;T&E,4.1,12
-Paula Reyes,Bookkeeper,5,Xero;bank reconciliation,3.8,9
-Quentin Adler,Staff Accountant,8,Sage Intacct;accruals,4.2,12
-Rosa Delacroix,Billing Specialist,2,QuickBooks;invoicing,3.1,3
-Simon Park,Tax Senior,3,CCH Axcess;individual tax,3.6,5
+candidate_id,client,role,years_experience,start_year,contract_months,months_worked,client_rating,extended,rehire_request
+H-001,Kessler Biotech,Senior Accountant,6,2019,6,6,3.9,no,no
+H-002,Lakeview Credit Union,Staff Accountant,3,2022,3,8,4.1,yes,no
+H-003,Stanton & Pike Media,Senior Accountant,10,2025,6,15,4.7,yes,yes
+H-004,Orchard Health Network,Controller,16,2021,12,22,4.5,yes,yes
+H-005,Alder Street Partners,Senior Accountant,8,2024,3,7,4.0,yes,no
+H-006,Tessaro Foods,Financial Analyst,4,2020,6,10,4.3,yes,no
+H-007,Hollis Manufacturing,Senior Accountant,9,2023,3,11,4.4,yes,yes
+H-008,Meridian Hotel Group,Accounts Payable Specialist,5,2019,6,9,3.8,yes,no
+H-009,Redline Apparel,Senior Accountant,4,2022,12,3,3.5,no,no
+H-010,Corbett Freight,Payroll Specialist,6,2025,3,18,4.6,yes,yes
+H-011,Summit Ridge Construction,Senior Accountant,7,2021,6,4,3.6,no,no
+H-012,Vantage Dental Group,Tax Senior,7,2024,3,12,4.2,yes,no
+H-013,Kessler Biotech,Senior Accountant,11,2020,6,16,4.6,yes,yes
+H-014,Lakeview Credit Union,Staff Accountant,2,2023,12,5,3.7,no,no
+H-015,Stanton & Pike Media,Senior Accountant,10,2019,3,13,4.5,yes,yes
+H-016,Orchard Health Network,Accounting Manager,12,2022,6,20,4.4,yes,yes
+H-017,Alder Street Partners,Senior Accountant,8,2025,3,9,4.1,yes,no
+H-018,Tessaro Foods,Financial Analyst,6,2021,6,11,4.0,yes,no
+H-019,Hollis Manufacturing,Senior Accountant,12,2024,12,18,4.7,yes,yes
+H-020,Meridian Hotel Group,Staff Accountant,4,2020,3,7,3.9,yes,no
+H-021,Redline Apparel,Senior Accountant,5,2023,6,5,3.4,no,no
+H-022,Corbett Freight,Accounting Manager,10,2019,3,17,4.6,yes,yes
+H-023,Summit Ridge Construction,Senior Accountant,14,2022,6,20,4.8,yes,yes
+H-024,Vantage Dental Group,Billing Specialist,3,2025,12,6,3.6,no,no
+H-025,Kessler Biotech,Senior Accountant,15,2021,3,12,4.2,yes,no
+H-026,Lakeview Credit Union,Payroll Specialist,4,2024,6,8,3.8,yes,no
+H-027,Stanton & Pike Media,Controller,18,2020,3,26,4.7,yes,yes
+H-028,Orchard Health Network,Tax Senior,9,2023,6,15,4.5,yes,yes
+H-029,Alder Street Partners,Staff Accountant,5,2019,12,10,4.0,no,no
+H-030,Tessaro Foods,Accounts Payable Specialist,7,2022,3,13,4.2,yes,no
+H-031,Hollis Manufacturing,Financial Analyst,3,2025,6,4,3.5,no,no
+H-032,Meridian Hotel Group,Bookkeeper,8,2021,3,16,4.4,yes,yes
+H-033,Redline Apparel,Accounting Manager,14,2024,6,19,4.6,yes,yes
+H-034,Corbett Freight,Staff Accountant,1,2020,12,3,3.2,no,no
+H-035,Summit Ridge Construction,Accounts Payable Specialist,2,2023,3,4,3.3,yes,no
+H-036,Vantage Dental Group,Financial Analyst,7,2019,6,14,4.5,yes,yes
+H-037,Kessler Biotech,Billing Specialist,5,2022,3,9,3.9,yes,no
+H-038,Lakeview Credit Union,Bookkeeper,11,2025,6,21,4.3,yes,no
+H-039,Stanton & Pike Media,Tax Senior,5,2021,12,6,3.7,no,no
+H-040,Orchard Health Network,Staff Accountant,3,2024,3,8,4.0,yes,no
+H-041,Alder Street Partners,Controller,20,2020,6,30,4.8,yes,yes
+H-042,Tessaro Foods,Accounting Manager,9,2023,3,12,4.1,yes,no
+H-043,Hollis Manufacturing,Financial Analyst,5,2019,6,10,4.2,yes,no
+H-044,Meridian Hotel Group,Payroll Specialist,9,2022,12,17,4.5,yes,yes
+H-045,Redline Apparel,Staff Accountant,6,2025,3,7,3.8,yes,no
+H-046,Corbett Freight,Bookkeeper,15,2021,6,24,4.6,yes,yes
+H-047,Summit Ridge Construction,Accounts Payable Specialist,4,2024,3,8,3.9,yes,no
+H-048,Vantage Dental Group,Billing Specialist,8,2020,6,13,4.3,yes,no
+H-049,Kessler Biotech,Tax Senior,11,2023,12,16,4.4,yes,yes
+H-050,Lakeview Credit Union,Staff Accountant,7,2019,3,11,4.1,yes,no
+H-051,Stanton & Pike Media,Financial Analyst,9,2022,6,15,4.4,yes,yes
+H-052,Orchard Health Network,Controller,13,2025,3,14,4.0,yes,no
+H-053,Alder Street Partners,Payroll Specialist,2,2021,6,5,3.4,no,no
+H-054,Tessaro Foods,Accounting Manager,16,2024,12,23,4.7,yes,yes
+H-055,Hollis Manufacturing,Accounts Payable Specialist,9,2020,3,12,4.1,yes,no
+H-056,Meridian Hotel Group,Bookkeeper,5,2023,6,9,3.8,yes,no
+H-057,Redline Apparel,Staff Accountant,8,2019,3,12,4.2,yes,no
+H-058,Corbett Freight,Billing Specialist,2,2022,6,3,3.1,no,no
+H-059,Summit Ridge Construction,Tax Senior,3,2025,12,5,3.6,no,no
+C-1077,Harbor Point Insurance,Senior Accountant,5,2020,6,4,3.3,no,no
+C-1077,Brightline Logistics,Senior Accountant,7,2022,6,3,2.9,no,no
+C-1042,Brightwater Health Partners,Staff Accountant,2,2018,6,14,4.7,yes,yes
+C-1042,Halvorsen Logistics,Senior Accountant,5,2021,6,18,4.9,yes,yes

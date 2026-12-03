@@ -1,0 +1,35 @@
+JESSICA THORNTON, CPA
+New York, NY | jessica.thornton@example.com | (646) 555-0119
+
+SUMMARY
+Senior accountant with eleven years in corporate accounting and close leadership.
+Led SAP S/4HANA month-end close for a multi-entity logistics business and brings
+hands-on ASC 842, intercompany and variance analysis experience to every engagement.
+
+EXPERIENCE
+
+Senior Accountant | Northgate Capital Advisors, New York, NY | 2023 – Present
+- Own month-end close in Oracle NetSuite for 7 fund entities.
+- Deliver monthly variance analysis to the CFO and fund controllers.
+
+Senior Accountant (Contract) | Brightline Logistics, Newark, NJ | 2022 – 2023
+- Led month-end close at Brightline Logistics in SAP S/4HANA across four entities.
+- Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items.
+
+Senior Accountant (Contract) | Harbor Point Insurance, Hartford, CT | 2020 – 2022
+- Drove ASC 842 lease accounting adoption across 120 leases.
+- Managed intercompany reconciliations and eliminations for three carriers.
+
+Staff Accountant | Bellmore Retail Group, Garden City, NY | 2015 – 2020
+- Reconciled inventory and cost of goods sold for 38 stores in Oracle E-Business Suite.
+- Prepared monthly flux analysis for regional finance leads.
+
+EDUCATION
+B.B.A. Accounting, Hofstra University, Frank G. Zarb School of Business, 2015
+
+CERTIFICATIONS
+Certified Public Accountant, New York
+
+SKILLS
+SAP S/4HANA, Oracle NetSuite, Oracle E-Business Suite, month-end close, ASC 842,
+intercompany reconciliation, account reconciliation, variance analysis

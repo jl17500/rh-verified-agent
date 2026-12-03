@@ -3,32 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verified Agent</title>
+  <title>Work Record</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <aside class="rail">
-    <div class="product">Verified Agent</div>
+  <header class="top">
+    <div class="product">Work Record</div>
+    <div class="job" aria-label="Job order">
+      <span class="meta-label">Job order</span>
+      <span class="job-title" id="job-title"></span>
+      <span class="job-details" id="job-details"></span>
+    </div>
+    <ul class="job-terms" id="job-terms" aria-label="Must know"></ul>
+  </header>
 
-    <section class="job" aria-label="Job order">
-      <div class="meta-label">Job order</div>
-      <div class="job-title" id="job-title"></div>
-      <div class="job-terms" id="job-terms"></div>
-      <div class="job-must" id="job-must"></div>
+  <main class="layout">
+    <section class="ranking" aria-label="Ranking">
+      <div class="rank-head">
+        <div>
+          <h1 class="rank-title" id="rank-title">Ranked by résumé</h1>
+          <p class="rank-sub" id="rank-sub"></p>
+        </div>
+        <button class="toggle" id="record-toggle" role="switch" aria-checked="false">
+          <span class="toggle-label">Work record</span>
+          <span class="toggle-track"><span class="toggle-knob"></span></span>
+        </button>
+      </div>
+      <ol class="rank-list" id="rank-list"></ol>
+
+      <section class="new-group" aria-label="New to Robert Half">
+        <div class="new-head">
+          <h2>New to Robert Half</h2>
+          <span>Not ranked · no Robert Half work record yet</span>
+        </div>
+        <ul id="new-list"></ul>
+      </section>
     </section>
 
-    <section class="cands" aria-label="Candidates">
-      <div class="meta-label">Candidates · 3</div>
-      <ul id="cand-list"></ul>
-    </section>
+    <aside class="detail" id="detail" aria-live="polite"></aside>
+  </main>
 
-    <div class="demo-note">Class project concept · not affiliated with Robert Half · sample data.</div>
-  </aside>
-
-  <main class="main" id="main"></main>
+  <div class="demo-note">Demo: sample data.</div>
 
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Résumé">

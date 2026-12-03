@@ -1,15 +1,13 @@
-"""Retention prediction from Robert Half's past placements. Plain Python, no LLM."""
+"""Retention estimate for candidates new to Robert Half, from similar past placements."""
 
 import pandas as pd
 
-from checks import DATA_DIR, REFERENCE_YEAR, has_flags, verify
+from record import load_placements
+from skills import REFERENCE_YEAR
 
 DEFAULT_ROLE = "Senior Accountant"  # the job order's role
 K_NEAREST = 3
-
-
-def load_placements(path=DATA_DIR / "placements.csv") -> pd.DataFrame:
-    return pd.read_csv(path)
+ESTIMATE_LABEL = "Estimate from similar placements"
 
 
 def years_experience(claims: dict) -> int | None:
@@ -24,12 +22,12 @@ def years_experience(claims: dict) -> int | None:
 
 
 def nearest_placements(placements: pd.DataFrame, role: str, years: int,
-                       exclude_name: str | None = None, k: int = K_NEAREST) -> pd.DataFrame:
+                       exclude_id: str | None = None, k: int = K_NEAREST) -> pd.DataFrame:
     """Same role, closest years of experience. Ties: smaller gap first, then file row order."""
     df = placements.reset_index(drop=True)
     df = df[df["role"].str.casefold() == role.casefold()]
-    if exclude_name:
-        df = df[df["name"].str.casefold() != exclude_name.casefold()]
+    if exclude_id:
+        df = df[df["candidate_id"] != exclude_id]
     df = df.assign(gap=(df["years_experience"] - years).abs())
     return df.sort_values("gap", kind="mergesort").head(k)  # mergesort is stable
 
@@ -42,45 +40,31 @@ def retention_level(avg_months: float) -> str:
     return "Low"
 
 
-def past_placement(placements: pd.DataFrame, name: str) -> dict | None:
-    match = placements[placements["name"].str.casefold() == (name or "").casefold()]
-    if match.empty:
-        return None
-    row = match.iloc[0].to_dict()
-    row["line"] = (f"Past Robert Half placement: rated {row['client_rating']}/5, "
-                   f"stayed {row['months_stayed']} months")
-    return row
-
-
-def predict(claims: dict, placements: pd.DataFrame | None = None, role: str = DEFAULT_ROLE,
-            verdicts: list[dict] | None = None) -> dict:
+def estimate(claims: dict, placements: pd.DataFrame | None = None, role: str = DEFAULT_ROLE) -> dict:
+    """Nearest-3 retention estimate. Used only for candidates with no work record."""
     placements = load_placements() if placements is None else placements
-    verdicts = verify(claims) if verdicts is None else verdicts
-    name = claims.get("name", "")
-    result = {"level": None, "avg_months": None, "basis": None, "neighbors": [],
-              "past_placement": past_placement(placements, name),
-              "years_experience": years_experience(claims)}
-
-    if has_flags(verdicts):
-        result["basis"] = "Not predicted: failed verification"
-        return result
-
-    years = result["years_experience"]
+    years = years_experience(claims)
+    result = {"label": ESTIMATE_LABEL, "level": None, "avg_months": None, "basis": None,
+              "years_experience": years, "neighbors": []}
     if years is None:
-        result["basis"] = "Not predicted: no dates to measure experience"
+        result["basis"] = "No dates to measure experience"
         return result
 
-    near = nearest_placements(placements, role, years, exclude_name=name)
+    near = nearest_placements(placements, role, years, exclude_id=claims.get("candidate_id"))
     if near.empty:
-        result["basis"] = f"Not predicted: no past {role} placements"
+        result["basis"] = f"No past {role} placements to compare with"
         return result
 
-    avg = float(near["months_stayed"].mean())
+    avg = float(near["months_worked"].mean())
     result.update(
         level=retention_level(avg),
-        avg_months=avg,
+        avg_months=round(avg, 2),
         basis=f"{len(near)} similar past placements averaged {avg:.0f} months",
-        neighbors=near[["name", "years_experience", "months_stayed", "client_rating", "gap"]]
-        .to_dict("records"),
+        neighbors=[
+            {"candidate_id": str(r["candidate_id"]), "client": str(r["client"]),
+             "years_experience": int(r["years_experience"]), "months_worked": int(r["months_worked"]),
+             "client_rating": float(r["client_rating"]), "gap": int(r["gap"])}
+            for r in near.to_dict("records")
+        ],
     )
     return result

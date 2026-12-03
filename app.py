@@ -1,182 +1,89 @@
-"""Verified Agent demo server.
+"""Robert Half Work Record demo server.
 
-GET  /                    the one-page UI
-POST /verify/<candidate>  runs the real checks and retention prediction, returns JSON
+GET  /                     the one-page UI
+GET  /rank?record=0|1      ranking by résumé (0) or by work record (1), plus the new_to_rh group
+GET  /candidate/<id>       work record, evidence rows and claims vs. record (or the estimate)
+POST /certify/<id>         certify a candidate whose work record supports their résumé
 
-Runs on the hand-written claim JSON in data/claims (no LLM yet).
+All logic is plain Python on the synthetic data in data/. No LLM calls.
 """
 
 import json
 
-from flask import Flask, abort, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template, request
 
-from checks import DATA_DIR, FLAG, NO_RECORD, PASS, WARN, verify
-from predict import predict, years_experience
+from predict import estimate, years_experience
+from ranking import current_title, job_order, load_candidates, rank_by_resume, rank_with_record
+from record import certify_check, claims_vs_record, load_placements, work_record
+from skills import DATA_DIR
 
-CANDIDATES = {"a": "candidate_a", "b": "candidate_b", "c": "candidate_c"}
-DEFAULT_CANDIDATE = "c"
+BADGE = "Robert Half Certified"
+CERTIFIED: set[str] = set()  # in memory: resets when the server restarts
 
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 
 
-# --- Loading ------------------------------------------------------------------
-
-def load_claims(key: str) -> dict:
-    return json.loads((DATA_DIR / "claims" / f"{key}.json").read_text(encoding="utf-8"))
-
-
-def load_resume(key: str) -> str:
-    return (DATA_DIR / "resumes" / f"{CANDIDATES[key]}.txt").read_text(encoding="utf-8")
+def _claims(candidate_id: str) -> dict:
+    for claims in load_candidates():
+        if claims["candidate_id"] == candidate_id:
+            return claims
+    abort(404)
 
 
-def job_order() -> dict:
-    # "Contract Senior Accountant, 3 months, NYC hybrid, must know SAP and month-end close, $55/hr."
-    text = (DATA_DIR / "job_order.txt").read_text(encoding="utf-8").strip().rstrip(".")
-    title, *details = [p.strip() for p in text.split(",")]
-    must = next((d for d in details if d.lower().startswith("must know")), None)
-    terms = [d for d in details if d is not must]
-    return {"title": title, "terms": terms, "must": must[0].upper() + must[1:] if must else None}
+def _resume(candidate_id: str) -> str:
+    path = DATA_DIR / "resumes" / f"{candidate_id}.txt"
+    return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
-def location(resume: str) -> str:
+def _location(resume: str) -> str:
     lines = resume.splitlines()
     return lines[1].split("|")[0].strip() if len(lines) > 1 else ""
 
 
-def current_title(claims: dict) -> str:
-    jobs = claims.get("jobs", [])
-    job = next((j for j in jobs if j.get("is_current")), jobs[0] if jobs else {})
-    return job.get("title", "")
-
-
-def span(job: dict) -> str:
-    start = job.get("start_year") or "?"
-    end = "present" if job.get("is_current") else (job.get("end_year") or "?")
-    return f"{start}–{end}"
-
-
-# --- Turning verdicts into a timeline ---------------------------------------------
-
-def _fact(source: str) -> tuple[str, str, int]:
-    """'company_facts: Acme Corp, SAP, 2024' -> ('Acme Corp', 'SAP', 2024)."""
-    company, software, year = source.split(": ", 1)[1].rsplit(", ", 2)
-    return company, software, int(year)
-
-
-def _node_status(statuses: list[str]) -> str:
-    if FLAG in statuses:
-        return FLAG
-    if PASS in statuses:
-        return PASS
-    return WARN if statuses else "none"
-
-
-def build_timeline(claims: dict, verdicts: list[dict] | None = None) -> list[dict]:
-    """One node per job, then one per license. Without verdicts, nodes are 'pending'.
-
-    check_skills emits one verdict per skill, job by job, and check_certs one per license,
-    so verdicts are consumed in that same order.
-    """
-    it = iter(verdicts) if verdicts is not None else None
-    nodes = []
-
-    for job in claims.get("jobs", []):
-        node = {"kind": "job", "title": job.get("company", ""), "role": job.get("title", ""),
-                "span": span(job), "skills": job.get("skills_used", []), "lines": [],
-                "no_record": [], "status": "pending"}
-        if it is not None:
-            statuses = []
-            for skill in node["skills"]:
-                v = next(it)
-                statuses.append(v["status"])
-                if v["status"] == WARN:
-                    node["no_record"].append(skill)
-                    continue
-                company, software, year = _fact(v["source"])
-                if v["status"] == FLAG:
-                    node["lines"].append({
-                        "status": FLAG, "text": f"{skill} used in this role",
-                        "record": f"{company} adopted {software} in {year} · source: company records"})
-                else:
-                    note = (f"in use since {year}" if year <= job["start_year"]
-                            else f"adopted {year}, during this role")
-                    node["lines"].append({"status": PASS, "text": f"{skill} · {note}"})
-            node["status"] = _node_status(statuses)
-        nodes.append(node)
-
-    for cert in claims.get("certifications", []):
-        ctype, number, state = cert.get("type", ""), cert.get("number") or "—", cert.get("state") or ""
-        node = {"kind": "license", "title": f"{ctype} license", "role": f"No. {number}",
-                "span": state, "skills": [], "lines": [], "no_record": [], "status": "pending"}
-        if it is not None:
-            v = next(it)
-            node["status"] = v["status"]
-            if v["status"] == PASS:
-                node["lines"].append({"status": PASS, "text": f"Found in the {state} license registry"})
-            elif v["status"] == FLAG:
-                node["lines"].append({
-                    "status": FLAG, "text": f"Licensed {ctype} in {state}",
-                    "record": f"No license {number} on file · source: license registry"})
-            else:
-                node["no_record"].append(f"{ctype} license")
-        nodes.append(node)
-
-    if it is not None and next(it, None) is not None:
-        raise ValueError("verdicts and claims are out of step")
-    return nodes
-
-
-# --- Routes ---------------------------------------------------------------------------
-
 @app.get("/")
 def index():
-    candidates = []
-    for key in CANDIDATES:
-        claims = load_claims(key)
-        resume = load_resume(key)
-        nodes = build_timeline(claims)
-        candidates.append({
-            "key": key, "name": claims["name"], "title": current_title(claims),
-            "years": years_experience(claims), "location": location(resume), "resume": resume,
-            "nodes": nodes,
-        })
-    data = {"default": DEFAULT_CANDIDATE, "job": job_order(), "candidates": candidates}
+    candidates = [{"candidate_id": c["candidate_id"], "name": c["name"], "title": current_title(c)}
+                  for c in load_candidates()]
+    data = {"job": job_order(), "candidates": candidates}
     data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return render_template("index.html", data_json=data_json)
 
 
-@app.post("/verify/<key>")
-def verify_candidate(key: str):
-    if key not in CANDIDATES:
-        abort(404)
-    claims = load_claims(key)
-    verdicts = verify(claims)
-    prediction = predict(claims, verdicts=verdicts)
+@app.get("/rank")
+def rank():
+    with_record = request.args.get("record", "0") == "1"
+    result = rank_with_record() if with_record else rank_by_resume()
+    for entry in result["ranked"]:
+        entry["certified"] = entry["candidate_id"] in CERTIFIED
+    return jsonify(result)
 
-    flags = sum(v["status"] == FLAG for v in verdicts)
-    passed = sum(v["status"] == PASS for v in verdicts)
-    warns = [v for v in verdicts if v["status"] == WARN]
-    nodes = build_timeline(claims, verdicts)
 
-    retention = None
-    if prediction["level"] is not None:
-        past = prediction["past_placement"]
-        evidence = (f"Placed by Robert Half · rated {past['client_rating']}/5 · "
-                    f"stayed {past['months_stayed']} months" if past
-                    else "No previous Robert Half placements")
-        retention = {"level": prediction["level"], "reason": prediction["basis"], "evidence": evidence}
-
+@app.get("/candidate/<candidate_id>")
+def candidate(candidate_id: str):
+    claims = _claims(candidate_id)
+    placements = load_placements()
+    resume = _resume(candidate_id)
+    record = work_record(candidate_id, placements)
+    certifiable, certify_reason = certify_check(claims, placements)
     return jsonify(
-        nodes=nodes,
-        summary={
-            "checked": passed + flags, "passed": passed, "flags": flags,
-            "no_record": [s for n in nodes for s in n["no_record"]],
-            "no_record_label": ("had no record to check" if all(v["reason"] == NO_RECORD for v in warns)
-                                else "could not be checked"),
-        },
-        retention=retention,
-        certifiable=flags == 0,
+        candidate_id=candidate_id, name=claims["name"], title=current_title(claims),
+        years_experience=years_experience(claims), location=_location(resume), resume=resume,
+        work_record=record,
+        claims_vs_record=claims_vs_record(claims, record["rows"]) if record else [],
+        estimate=None if record else estimate(claims, placements),
+        certifiable=certifiable, certify_reason=certify_reason,
+        certified=candidate_id in CERTIFIED,
     )
+
+
+@app.post("/certify/<candidate_id>")
+def certify(candidate_id: str):
+    claims = _claims(candidate_id)
+    ok, reason = certify_check(claims)
+    if not ok:
+        return jsonify(candidate_id=candidate_id, certified=False, reason=reason), 409
+    CERTIFIED.add(candidate_id)
+    return jsonify(candidate_id=candidate_id, certified=True, badge=BADGE, reason=reason)
 
 
 if __name__ == "__main__":

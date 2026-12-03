@@ -1,0 +1,32 @@
+DANIELLE OKAFOR, CPA
+Brooklyn, NY | danielle.okafor@example.com | (718) 555-0142
+
+SUMMARY
+Senior accountant with ten years in public accounting and corporate accounting.
+Runs month-end close in SAP for a logistics company. Careful with reconciliations
+and audit workpapers.
+
+EXPERIENCE
+
+Senior Accountant | Halvorsen Logistics, Jersey City, NJ | 2021 – Present
+- Run month-end close for three US entities in SAP S/4HANA.
+- Prepare intercompany reconciliations for 14 trading partners.
+- Pull together audit requests for the external auditors each year.
+
+Staff Accountant | Brightwater Health Partners, White Plains, NY | 2018 – 2021
+- Closed the AP and AR subledgers and reconciled balance sheet accounts in Oracle NetSuite.
+- Built a prepaid and accrual schedule to replace several spreadsheets.
+
+Audit Associate | Lindqvist & Moore LLP, New York, NY | 2016 – 2018
+- Tested balances for healthcare and nonprofit clients in CaseWare.
+- Wrote audit sampling memos.
+
+EDUCATION
+B.S. Accounting, Baruch College, Zicklin School of Business, 2016
+
+CERTIFICATIONS
+Certified Public Accountant, New York
+
+SKILLS
+SAP S/4HANA, Oracle NetSuite, CaseWare, month-end close, intercompany reconciliation,
+account reconciliation, Excel
