@@ -11,18 +11,11 @@
 </head>
 <body>
   <header class="top">
-    <div class="top-row">
-      <div class="product">One Skill Away</div>
-      <div class="job" aria-label="Job order">
-        <span class="meta-label">Job order</span>
-        <span class="job-title" id="job-title"></span>
-        <span class="job-details" id="job-details"></span>
-      </div>
-      <div class="status" id="status" data-state="risk" aria-live="polite">
-        <span class="status-dot"></span><span id="status-text"></span>
-      </div>
+    <h1 class="job-title" id="job-title"></h1>
+    <ul class="must" id="must" aria-label="Must-know skills"></ul>
+    <div class="status" id="status" data-state="risk" aria-live="polite">
+      <span class="status-dot"></span><span id="status-text"></span>
     </div>
-    <ul class="must" id="must" aria-label="Must know"></ul>
   </header>
 
   <main class="layout">
@@ -37,7 +30,6 @@
           <span class="toggle-track"><span class="toggle-knob"></span></span>
         </button>
       </div>
-      <p class="proven-note" id="proven-note">No contractor with a 4.0+ record and no early exits has all 6 skills.</p>
       <ul class="osa-list" id="osa-list"></ul>
 
       <section class="group" aria-label="Not a proven match">
@@ -54,7 +46,7 @@
   </main>
 
   <footer class="foot">Demo: sample data · Class project concept, not affiliated with Robert Half.</footer>
-  <div class="caption" id="caption" hidden>Two weeks later</div>
+  <div class="caption" id="caption" hidden><span>Two weeks later</span></div>
 
   <script id="page-data" type="application/json">{{ data_json|safe }}</script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>

@@ -43,17 +43,31 @@ def readiness(features: dict, model: dict | None = None) -> dict:
     return {"p": round(p, 4), "label": readiness_label(p)}
 
 
-def evidence(gap: dict, transitions: pd.DataFrame | None = None) -> dict:
+RATING_BAND = 0.3  # "like her": rated within 0.3 of her (4.8 -> 4.5+)
+
+
+def like_her(features: dict) -> dict:
+    """The filter behind the evidence line, built from the same inputs the model scored."""
+    return {"had_adjacent_skill": int(features["had_adjacent_skill"]),
+            "min_rating": round(float(features["avg_rating_before"]) - RATING_BAND, 1),
+            "max_weeks": int(features["weeks_to_learn"])}
+
+
+def evidence(gap: dict, features: dict, transitions: pd.DataFrame | None = None) -> dict:
     """Transitions rows for the gap's exact (from_skill, added_skill) pair, counting only
-    contractors who met the record bar before the move (avg_rating_before >= 4.0)."""
+    contractors like her: same adjacent-skill flag, rated at least min_rating before the move,
+    and a course no longer than hers. Counted straight from the file."""
     df = load_transitions() if transitions is None else transitions
+    f = like_her(features)
     pair = df[(df["from_skill"] == gap["from_skill"]) & (df["added_skill"] == gap["added_skill"])]
-    rows = pair[pair["avg_rating_before"] >= RECORD_BAR_RATING]
+    rows = pair[(pair["had_adjacent_skill"] == f["had_adjacent_skill"])
+                & (pair["avg_rating_before"] >= f["min_rating"])
+                & (pair["weeks_to_learn"] <= f["max_weeks"])]
     total, good = len(rows), int(rows["rated_4_plus_after"].sum())
-    line = (f"Of the {total} contractors rated {RECORD_BAR_RATING:.1f}+ who moved from "
-            f"{gap['from_label']} to {gap['added_skill']}, {good} were rated "
-            f"{RECORD_BAR_RATING:.1f}+ afterwards · {TRAINED_ON}")
-    return {"total": total, "rated_4_plus": good, "pair_rows": len(pair), "line": line}
+    who = "contractor" if total == 1 else "contractors"
+    line = (f"Of {total} {who} like her who moved from {gap['from_label']} to {gap['added_skill']}, "
+            f"{good} {'was' if good == 1 else 'were'} rated {RECORD_BAR_RATING:.1f}+ afterwards · {TRAINED_ON}")
+    return {"total": total, "rated_4_plus": good, "pair_rows": len(pair), "like_her": f, "line": line}
 
 
 def years_experience(jobs: list[dict]) -> int | None:

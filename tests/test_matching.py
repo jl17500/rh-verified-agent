@@ -42,7 +42,7 @@ def test_danielle_label_is_the_models_own_output(result):
     [danielle] = result["one_skill_away"]
     assert danielle["readiness"] == readiness(danielle["features"])
     assert danielle["readiness"]["label"] != "Unlikely"
-    assert danielle["evidence"] == evidence(GAPS[AI])
+    assert danielle["evidence"] == evidence(GAPS[AI], danielle["features"])
 
 
 def test_jessica_is_not_proven_with_the_reason(result):

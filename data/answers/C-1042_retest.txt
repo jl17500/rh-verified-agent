@@ -1,1 +1,1 @@
-Line 1: intercompany entry GL1001 is 15,000.00 USD but was matched to MT1001 for 15,000.00 CAD; the figures look equal but the currencies differ, so the US and CA sides do not agree and the match should be rejected.
+Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD.

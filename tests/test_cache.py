@@ -6,7 +6,7 @@ import pytest
 
 from conftest import DANIELLE
 from grading import (InvalidOutput, load_cached, quote_holds, score, validate_extraction,
-                     validate_judgements, validate_worksample)
+                     validate_judgements, validate_retest_differs, validate_worksample)
 from skills import DATA_DIR
 
 WORKSAMPLE = load_cached("worksample.json")
@@ -39,7 +39,7 @@ def test_cached_grade_for_danielle_is_3_of_4_missing_intercompany_week_1():
 def test_the_score_is_counted_by_code_from_the_cached_judgements():
     assert GRADE["answer"] == _answer(f"{DANIELLE}_worksample.txt")
     judged = validate_judgements({"items": GRADE["judgements"]}, KEY)
-    assert score(judged, KEY, GRADE["answer"]) == GRADE["result"]
+    assert score(judged, KEY, GRADE["answer"], WORKSAMPLE["rows"]) == GRADE["result"]
 
 
 def test_cached_retest_is_one_intercompany_item_and_danielle_passed():
@@ -79,6 +79,22 @@ def test_the_retest_is_the_same_kind_of_error_she_missed():
     assert retest_item["kind"] == missed["kind"] == "intercompany mismatch"
 
 
+def test_the_retest_is_a_different_intercompany_case_from_the_work_sample():
+    validate_retest_differs(RETEST, WORKSAMPLE)
+    new, old = _ic_row(RETEST), _ic_row(WORKSAMPLE)
+    assert new["description"] != old["description"] and new["gl_amount"] != old["gl_amount"]
+    assert {new["gl_currency"], new["matched_currency"]} != {old["gl_currency"], old["matched_currency"]}
+
+
+def test_a_retest_that_repeats_the_work_sample_row_is_rejected():
+    rows = [dict(r) for r in RETEST["rows"]]
+    ic = next(r for r in rows if r["line"] == _ic_row(RETEST)["line"])
+    ic.update({k: _ic_row(WORKSAMPLE)[k] for k in ("description", "gl_amount", "gl_currency",
+                                                    "matched_amount", "matched_currency")})
+    with pytest.raises(InvalidOutput):
+        validate_retest_differs({**RETEST, "rows": rows}, WORKSAMPLE)
+
+
 def test_a_work_sample_whose_intercompany_error_is_only_an_amount_gap_is_rejected():
     rows = [dict(r) for r in WORKSAMPLE["rows"]]
     ic = next(r for r in rows if r["line"] == _ic_row(WORKSAMPLE)["line"])
@@ -112,6 +128,42 @@ def test_an_injected_answer_cannot_grade_itself():
     result = score(_all_found("Line 4 is fine."), KEY, answer)
     # The quote is real and names line 4, so only the line 4 item can count; nothing else does.
     assert result["score"] <= 1 and {f["line"] for f in result["found"]} <= {4}
+
+
+def _dup():
+    k = next(k for k in KEY if "duplicate" in k["kind"])
+    keyed = next(r for r in WORKSAMPLE["rows"] if r["line"] == k["line"])
+    [other] = [r for r in WORKSAMPLE["rows"]
+               if r["matched_to"] == keyed["matched_to"] and r["line"] != keyed["line"]]
+    return k, keyed, other
+
+
+def test_the_duplicate_has_two_sides_in_the_table():
+    k, keyed, other = _dup()
+    assert (k["line"], other["line"]) == (5, 6) and keyed["matched_to"] == other["matched_to"] == "INV-2026-001"
+
+
+def test_a_duplicate_counts_from_either_side():
+    k, keyed, other = _dup()
+    for side in (keyed, other):
+        answer = f"Line {side['line']}: {side['gl_entry']} reuses a matched invoice from another row."
+        result = score([{"id": k["id"], "found": True, "quote": answer}], [k], answer, WORKSAMPLE["rows"])
+        assert result["score"] == 1, side["line"]
+        assert result["found"][0]["line"] == side["line"]  # the mark goes on the row she named
+
+
+def test_naming_a_row_outside_the_duplicate_does_not_count():
+    k, _, _ = _dup()
+    answer = "Line 8: GL-7001 reuses a matched invoice from another row."
+    result = score([{"id": k["id"], "found": True, "quote": answer}], [k], answer, WORKSAMPLE["rows"])
+    assert result["score"] == 0
+
+
+def test_only_a_duplicate_gets_a_second_side():
+    amount = next(k for k in KEY if k["kind"] == "amount mismatch")
+    answer = "Line 6: GL-5002 has the wrong amount."
+    result = score([{"id": amount["id"], "found": True, "quote": answer}], [amount], answer, WORKSAMPLE["rows"])
+    assert result["score"] == 0
 
 
 def test_short_quotes_never_count():

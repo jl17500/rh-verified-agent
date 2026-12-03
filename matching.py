@@ -149,7 +149,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
                 **entry, "reason": reason, "course": course, "features": features,
                 "readiness": readiness(features, model),
                 "readiness_reason": readiness_reason(features),
-                "evidence": evidence(gap, transitions) if gap else None,
+                "evidence": evidence(gap, features, transitions) if gap else None,
             })
         else:
             n = len(missing)

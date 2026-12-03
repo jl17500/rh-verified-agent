@@ -54,10 +54,11 @@ def _task(data: dict) -> dict:
 
 
 def _graded(data: dict, key: list[dict]) -> dict:
-    """Grade plus the line each answer-key item sits on, so the page can mark the table."""
+    """Grade plus the line to mark for each answer-key item: a found item on the line her answer
+    named (either side of a duplicate), a missed one on the keyed line."""
     lines = {k["id"]: k["line"] for k in key}
     return {"answer": data["answer"], "result": data["result"],
-            "marks": [{"line": lines[f["id"]], "status": "found", "kind": f["kind"], "week": f["week"]}
+            "marks": [{"line": f["line"], "status": "found", "kind": f["kind"], "week": f["week"]}
                       for f in data["result"]["found"]]
                      + [{"line": lines[m["id"]], "status": "missed", "kind": m["kind"], "week": m["week"]}
                         for m in data["result"]["missed"]]}

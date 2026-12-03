@@ -1,4 +1,4 @@
-from predict import (LIKELY, POSSIBLE, REFERENCE_YEAR, TRAINED_ON, evidence, load_transitions,
+from predict import (LIKELY, POSSIBLE, REFERENCE_YEAR, TRAINED_ON, evidence, like_her, load_transitions,
                      readiness, readiness_label, years_experience)
 from skills import GAPS
 
@@ -21,33 +21,49 @@ def _pair(t):
     return (t["from_skill"] == GAP["from_skill"]) & (t["added_skill"] == GAP["added_skill"])
 
 
+DANIELLE_FEATURES = {"avg_rating_before": 4.8, "years_experience": 10, "had_adjacent_skill": 1,
+                     "weeks_to_learn": 2}
+
+
+def _like_her(t):
+    return (_pair(t) & (t["had_adjacent_skill"] == 1) & (t["avg_rating_before"] >= 4.5)
+            & (t["weeks_to_learn"] <= 2))
+
+
+def test_like_her_is_built_from_her_model_inputs():
+    assert like_her(DANIELLE_FEATURES) == {"had_adjacent_skill": 1, "min_rating": 4.5, "max_weeks": 2}
+
+
 def test_evidence_line_is_counted_from_the_file():
     t = load_transitions()
-    pair = t[_pair(t)]
-    met_bar = pair[pair["avg_rating_before"] >= 4.0]
-    n, m = len(met_bar), int(met_bar["rated_4_plus_after"].sum())
-    ev = evidence(GAP, t)
-    assert (ev["total"], ev["rated_4_plus"], ev["pair_rows"]) == (n, m, len(pair))
-    assert ev["line"] == (f"Of the {n} contractors rated 4.0+ who moved from manual close to "
-                          f"SAP automation, {m} were rated 4.0+ afterwards · {TRAINED_ON}")
+    rows = t[_like_her(t)]
+    n, m = len(rows), int(rows["rated_4_plus_after"].sum())
+    ev = evidence(GAP, DANIELLE_FEATURES, t)
+    assert (ev["total"], ev["rated_4_plus"], ev["pair_rows"]) == (n, m, int(_pair(t).sum()))
+    who = "contractor" if n == 1 else "contractors"
+    verb = "was" if m == 1 else "were"
+    assert ev["line"] == (f"Of {n} {who} like her who moved from manual close to SAP automation, "
+                          f"{m} {verb} rated 4.0+ afterwards · {TRAINED_ON}")
 
 
-def test_evidence_counts_only_contractors_who_met_the_bar_before():
+def test_evidence_counts_only_contractors_like_her():
     t = load_transitions()
-    below_bar = _pair(t) & (t["avg_rating_before"] < 4.0)
-    assert below_bar.any()
+    unlike = _pair(t) & ~_like_her(t)
+    assert unlike.any()
     changed = t.copy()
-    changed.loc[below_bar, "rated_4_plus_after"] = 1  # rows below the bar never count
-    assert evidence(GAP, changed) == evidence(GAP, t)
-    changed.loc[below_bar, "avg_rating_before"] = 4.0  # lift them to the bar: now they count
-    assert evidence(GAP, changed)["total"] == _pair(t).sum()
+    changed.loc[unlike, "rated_4_plus_after"] = 1  # rows unlike her never count
+    assert evidence(GAP, DANIELLE_FEATURES, changed) == evidence(GAP, DANIELLE_FEATURES, t)
+    for col, value in (("avg_rating_before", 4.4), ("weeks_to_learn", 3), ("had_adjacent_skill", 0)):
+        moved = t.copy()
+        moved.loc[_like_her(t), col] = value  # one input off: the row stops counting
+        assert evidence(GAP, DANIELLE_FEATURES, moved)["total"] == 0, col
 
 
 def test_evidence_follows_the_rows():
     t = load_transitions()
     all_good = t.copy()
     all_good.loc[_pair(t), "rated_4_plus_after"] = 1
-    ev = evidence(GAP, all_good)
+    ev = evidence(GAP, DANIELLE_FEATURES, all_good)
     assert ev["rated_4_plus"] == ev["total"]
 
 

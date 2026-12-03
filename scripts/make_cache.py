@@ -25,13 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from grading import (CACHE_DIR, InvalidOutput, score, validate_extraction,  # noqa: E402
+from grading import (CACHE_DIR, InvalidOutput, score, validate_extraction, validate_retest_differs,  # noqa: E402
                      validate_judgements, validate_worksample)
 from matching import load_courses, load_order  # noqa: E402
 
 API = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
-PROMPT_VERSION = 3  # 3: currency columns; the intercompany error is a visible currency mismatch
+PROMPT_VERSION = 4  # 4: the retest is a new intercompany case (US/DE, USD/EUR); 3: currency columns
 TRIES = 3
 DANIELLE = "C-1042"
 SKILL = "AI-assisted reconciliation"
@@ -216,21 +216,33 @@ def _weeks_text(course: dict) -> str:
     return course["week_topics"]
 
 
-def _task(n_rows, n_errors, kind_rule, required_kind, temperature=0.4) -> dict:
+def _task(n_rows, n_errors, kind_rule, required_kind, temperature=0.4, extra=None) -> dict:
     order = load_order()
     course = _course()
     user = TASK_USER.format(skill=SKILL, note=order["skill_notes"][SKILL],
                             order=f"{order['title']}, {order['terms']}, {order['location']}",
                             n_rows=n_rows, n_errors=n_errors, kind_rule=kind_rule,
                             weeks=_weeks_text(course))
-    return run("work sample", TASK_SYSTEM, user, temperature,
-               lambda out: validate_worksample(out, n_errors, (n_rows, n_rows), {1, 2}, required_kind)), user
+
+    def check(out):
+        validate_worksample(out, n_errors, (n_rows, n_rows), {1, 2}, required_kind)
+        return extra(out) if extra else out
+    return run("work sample", TASK_SYSTEM, user, temperature, check), user
 
 
 IC_RULE = ('The intercompany error has kind exactly "intercompany mismatch": an intercompany entry '
            '(the description names both entities, e.g. "Halvorsen US to Halvorsen CA") matched to the '
            'counterparty item with the SAME amount figure but a DIFFERENT currency (for example '
            '15,000.00 USD matched to 15,000.00 CAD). It belongs in week 1.')
+
+# The retest is a new case of the same kind, not the work sample's row again.
+RETEST_IC_RULE = (
+    'The one error has kind exactly "intercompany mismatch" and belongs in week 1. It is a NEW case: '
+    'an intercompany entry between Halvorsen US and its German subsidiary Halvorsen DE (the '
+    'description names both, e.g. "Halvorsen DE to Halvorsen US"), matched to the counterparty item '
+    'with the SAME amount figure but a DIFFERENT currency: one side in USD, the other in EUR. Use an '
+    'amount other than 15,000.00. Do not use Halvorsen CA or CAD anywhere. The other three rows are '
+    'correct ordinary entries, each with one currency on both sides.')
 
 
 def worksample() -> None:
@@ -242,7 +254,7 @@ def _grade(task: dict, answer: str) -> tuple[list, dict]:
     user = GRADE_USER.format(rows=json.dumps(task["rows"], indent=1),
                              key=json.dumps(task["answer_key"], indent=1), answer=answer)
     judgements = run("grade", GRADE_SYSTEM, user, 0, lambda out: validate_judgements(out, task["answer_key"]))
-    return judgements, score(judgements, task["answer_key"], answer)
+    return judgements, score(judgements, task["answer_key"], answer, task["rows"])
 
 
 def grade() -> None:
@@ -261,8 +273,20 @@ def retest_task() -> None:
         sys.exit(f"Expected one missed item, got {len(missed)}.")
     if "intercompany" not in missed[0]["kind"]:
         sys.exit(f"Expected the intercompany item to be missed, got {missed[0]['kind']!r}.")
-    task, user = _task(4, 1, "The one error is a new example of the same kind. " + IC_RULE, "intercompany")
+    sample = json.loads((CACHE_DIR / "worksample.json").read_text(encoding="utf-8"))
+    task, user = _task(4, 1, RETEST_IC_RULE, "intercompany",
+                       extra=lambda out: validate_retest_differs(out, sample))
+    _show(task)
     save("retest.json", {"skill": SKILL, "retests": missed[0]["id"], **meta(user), **task})
+
+
+def _show(task: dict) -> None:
+    """Print the generated table and key so it is read before it is relied on."""
+    for r in task["rows"]:
+        print(f"  {r['line']} {r['gl_entry']} {r['description']} {r['gl_amount']} {r['gl_currency']}"
+              f" -> {r['matched_to']} {r['matched_amount']} {r['matched_currency']}")
+    for k in task["answer_key"]:
+        print(f"  key: line {k['line']} {k['kind']} (week {k['week']}): {k['description']}")
 
 
 def retest_grade() -> None:

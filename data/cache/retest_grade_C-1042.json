@@ -1,15 +1,15 @@
 {
   "candidate_id": "C-1042",
   "model": "openai/gpt-oss-120b",
-  "prompt_version": 3,
+  "prompt_version": 4,
   "created": "2026-12-03",
-  "input_sha256": "1bde8aef360c12632f5638a2809b8a91528ab2663d2223737e9412504b3aec44",
-  "answer": "Line 1: intercompany entry GL1001 is 15,000.00 USD but was matched to MT1001 for 15,000.00 CAD; the figures look equal but the currencies differ, so the US and CA sides do not agree and the match should be rejected.",
+  "input_sha256": "b5a81a550c95e8d41bce2553601a78c3161c619bc2d867a7adaf75fb60676d83",
+  "answer": "Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD.",
   "judgements": [
     {
       "id": "E1",
       "found": true,
-      "quote": "Line 1: intercompany entry GL1001 is 15,000.00 USD but was matched to MT1001 for 15,000.00 CAD; the figures look equal but the currencies differ, so the US and CA sides do not agree and the match should be rejected."
+      "quote": "Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD."
     }
   ],
   "result": {
@@ -21,7 +21,7 @@
         "line": 1,
         "kind": "intercompany mismatch",
         "week": 1,
-        "quote": "Line 1: intercompany entry GL1001 is 15,000.00 USD but was matched to MT1001 for 15,000.00 CAD; the figures look equal but the currencies differ, so the US and CA sides do not agree and the match should be rejected."
+        "quote": "Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD."
       }
     ],
     "missed": [],
