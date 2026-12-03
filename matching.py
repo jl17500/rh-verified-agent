@@ -1,0 +1,178 @@
+"""Who can fill the order: proven matches, one skill away, not proven, and new to Robert Half.
+
+Rules (SPEC.md section 3):
+- Proven match: every must-know skill AND the record bar (avg rating >= 4.0, 0 early exits).
+- One skill away: exactly one must-know skill missing, the record bar met, and a course for it.
+- Not proven: has a work record that misses the bar (or more than one skill short).
+- New to Robert Half: no placements. Never scored or ranked. If one skill short with a course,
+  they take the same work sample; a pass becomes their first record entry.
+- Certify: record bar, work sample >= 3 of 4, course completed, retest passed on the missed item.
+"""
+
+import json
+import re
+
+import pandas as pd
+
+from predict import evidence, load_model, load_transitions, readiness, years_experience
+from record import load_placements, meets_record_bar, work_record
+from skills import DATA_DIR, GAPS, canonical_skill
+
+PASS_SCORE, SAMPLE_ITEMS = 3, 4
+NEW_TO_RH_NOTE = "Same path: pass a work sample, and it becomes your first record entry."
+RH_MARKER = "via Robert Half"
+
+# "Title | Company, City, ST | 2019 – 2021" (en dash or hyphen; end may be Present)
+_JOB_LINE = re.compile(
+    r"^(?P<title>[^|\n]+?)\s*\|\s*(?P<company>[^,|\n]+),[^|\n]*\|\s*"
+    r"(?P<start>\d{4})\s*[–-]\s*(?P<end>\d{4}|Present)\s*$", re.MULTILINE)
+
+
+# --- Loading -------------------------------------------------------------------------------
+
+def load_order(path=DATA_DIR / "job_order.json") -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_courses(path=DATA_DIR / "courses.csv") -> pd.DataFrame:
+    return pd.read_csv(path)
+
+
+def parse_resume(text: str) -> dict:
+    """Name from the first line; jobs from the 'Title | Company, City | YYYY – YYYY' lines."""
+    name = text.strip().splitlines()[0].split(",")[0].strip().title()
+    jobs = []
+    for m in _JOB_LINE.finditer(text):
+        end = m["end"]
+        jobs.append({"title": m["title"].strip(), "company": m["company"].strip(),
+                     "start_year": int(m["start"]), "end_year": None if end == "Present" else int(end),
+                     "via_robert_half": RH_MARKER in m["title"]})
+    return {"name": name, "jobs": jobs}
+
+
+def load_extraction(candidate_id: str) -> dict:
+    return json.loads((DATA_DIR / "cache" / "extract" / f"{candidate_id}.json").read_text(encoding="utf-8"))
+
+
+def load_candidates() -> list[dict]:
+    """Every résumé in data/resumes, with skills from the cached extraction, sorted by id."""
+    candidates = []
+    for path in sorted((DATA_DIR / "resumes").glob("*.txt")):
+        candidate_id = path.stem
+        text = path.read_text(encoding="utf-8")
+        parsed = parse_resume(text)
+        extracted = load_extraction(candidate_id)["skills"]
+        candidates.append({
+            "candidate_id": candidate_id,
+            "name": parsed["name"],
+            "title": parsed["jobs"][0]["title"].split(" (")[0] if parsed["jobs"] else "",
+            "years_experience": years_experience(parsed["jobs"]),
+            "skills": sorted({canonical_skill(s["skill"]) for s in extracted}),
+            "extracted": extracted,
+            "jobs": parsed["jobs"],
+            "resume": text,
+        })
+    return candidates
+
+
+# --- Rules ---------------------------------------------------------------------------------
+
+def missing_skills(candidate: dict, must_know: list[str]) -> list[str]:
+    have = {s.casefold() for s in candidate["skills"]}
+    return [s for s in must_know if canonical_skill(s).casefold() not in have]
+
+
+def has_adjacent_skill(candidate: dict, gap: dict | None) -> bool:
+    have = {s.casefold() for s in candidate["skills"]}
+    return bool(gap) and all(canonical_skill(r).casefold() in have for r in gap["requires"])
+
+
+def _course(courses: pd.DataFrame, skill: str) -> dict | None:
+    match = courses[courses["skill"].str.casefold() == skill.casefold()]
+    if match.empty:
+        return None
+    r = match.iloc[0]
+    return {"skill": r["skill"], "course": r["course"], "weeks": int(r["weeks"]),
+            "cost_usd": int(r["cost_usd"]), "week_topics": r["week_topics"]}
+
+
+def _base(c: dict, must_know: list[str], missing: list[str]) -> dict:
+    return {"candidate_id": c["candidate_id"], "name": c["name"], "title": c["title"],
+            "years_experience": c["years_experience"],
+            "has": len(must_know) - len(missing), "of": len(must_know), "missing": missing}
+
+
+def find(order: dict | None = None, candidates: list[dict] | None = None,
+         placements: pd.DataFrame | None = None, courses: pd.DataFrame | None = None,
+         model: dict | None = None, transitions: pd.DataFrame | None = None) -> dict:
+    order = load_order() if order is None else order
+    candidates = load_candidates() if candidates is None else candidates
+    placements = load_placements() if placements is None else placements
+    courses = load_courses() if courses is None else courses
+    model = load_model() if model is None else model
+    transitions = load_transitions() if transitions is None else transitions
+    must_know = order["must_know"]
+
+    result = {"proven": [], "one_skill_away": [], "not_proven": [], "new_to_rh": []}
+    for c in sorted(candidates, key=lambda c: c["candidate_id"]):
+        missing = missing_skills(c, must_know)
+        course = _course(courses, missing[0]) if len(missing) == 1 else None
+        record = work_record(c["candidate_id"], placements)
+        entry = _base(c, must_know, missing)
+
+        if record is None:  # never scored or ranked
+            entry.update(path="work_sample" if course else None, course=course, note=NEW_TO_RH_NOTE)
+            result["new_to_rh"].append(entry)
+            continue
+
+        summary = record["summary"]
+        ok, reason = meets_record_bar(summary)
+        entry["summary"] = summary
+        if not ok:
+            result["not_proven"].append({**entry, "reason": reason})
+        elif not missing:
+            result["proven"].append({**entry, "reason": reason})
+        elif course:
+            gap = GAPS.get(missing[0])
+            features = {"avg_rating_before": summary["avg_rating"],
+                        "years_experience": c["years_experience"],
+                        "had_adjacent_skill": int(has_adjacent_skill(c, gap)),
+                        "weeks_to_learn": course["weeks"]}
+            result["one_skill_away"].append({
+                **entry, "reason": reason, "course": course, "features": features,
+                "readiness": readiness(features, model),
+                "evidence": evidence(gap, transitions) if gap else None,
+            })
+        else:
+            n = len(missing)
+            result["not_proven"].append({**entry, "reason": f"Missing {n} must-know skills" if n > 1
+                                         else f"No course for {missing[0]}"})
+
+    result["status"] = "Filled" if result["proven"] else f"Proven matches: {len(result['proven'])} · order at risk"
+    return result
+
+
+def first_record_entry(candidate_id: str, skill: str, score: int) -> dict | None:
+    """A passed work sample becomes a first record entry (returned, not stored: the server is stateless)."""
+    if score < PASS_SCORE:
+        return None
+    return {"candidate_id": candidate_id, "source": "work sample", "skill": skill,
+            "score": score, "out_of": SAMPLE_ITEMS,
+            "record": f"Work sample · {skill} · {score} of {SAMPLE_ITEMS}"}
+
+
+def certify_rule(record_summary: dict | None, score: int | None, course_completed: bool,
+                 retest_passed: bool) -> tuple[bool, str]:
+    """All four must hold. record_summary is None for someone with no Robert Half placement."""
+    if record_summary is None:
+        return False, "Not certifiable yet: needs a first Robert Half placement"
+    ok, reason = meets_record_bar(record_summary)
+    if not ok:
+        return False, reason
+    if score is None or score < PASS_SCORE:
+        return False, f"Work sample scored {score or 0} of {SAMPLE_ITEMS} (needs {PASS_SCORE})"
+    if not course_completed:
+        return False, "Course not completed"
+    if not retest_passed:
+        return False, "Retest on the missed item not passed"
+    return True, "Record, work sample, course and retest all check out"

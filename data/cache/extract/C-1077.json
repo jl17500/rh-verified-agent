@@ -1,0 +1,14 @@
+{
+  "candidate_id": "C-1077",
+  "source": "hand-written placeholder; replaced by the cached LLM extraction in step 2",
+  "skills": [
+    {"skill": "SAP S/4HANA", "line": "Led month-end close at Brightline Logistics in SAP S/4HANA across four entities."},
+    {"skill": "month-end close", "line": "Own month-end close in Oracle NetSuite for 7 fund entities."},
+    {"skill": "account reconciliation", "line": "Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items."},
+    {"skill": "intercompany reconciliation", "line": "Managed intercompany reconciliations and eliminations for three carriers."},
+    {"skill": "variance analysis", "line": "Deliver monthly variance analysis to the CFO and fund controllers."},
+    {"skill": "reviewing auto-matched reconciliations", "line": "Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close."},
+    {"skill": "ASC 842", "line": "Drove ASC 842 lease accounting adoption across 120 leases."},
+    {"skill": "Oracle NetSuite", "line": "Own month-end close in Oracle NetSuite for 7 fund entities."}
+  ]
+}

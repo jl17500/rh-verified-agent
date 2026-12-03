@@ -1,0 +1,18 @@
+{
+  "title": "Contract Senior Accountant",
+  "role": "Senior Accountant",
+  "terms": "6 months",
+  "location": "NYC hybrid",
+  "rate": "$55/hr",
+  "must_know": [
+    "SAP",
+    "month-end close",
+    "account reconciliation",
+    "intercompany accounting",
+    "variance analysis",
+    "AI-assisted reconciliation"
+  ],
+  "skill_notes": {
+    "AI-assisted reconciliation": "reviewing auto-matched output"
+  }
+}

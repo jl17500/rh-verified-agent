@@ -1,14 +1,10 @@
-"""Robert Half's work record for a candidate, and how it compares with their résumé claims."""
+"""Robert Half's work record for a candidate, and the record bar a proven match must clear."""
 
 import pandas as pd
 
-from skills import DATA_DIR, normalize_company
+from skills import DATA_DIR
 
-WEAK_RATING = 3.5  # a placement rated below this counts against the matching résumé claim
-
-MATCHES = "matches record"
-WEAKER = "weaker than claimed"
-NO_RECORD = "no record"
+RECORD_BAR_RATING = 4.0  # a proven match averages at least this client rating, with no early exits
 
 
 def load_placements(path=DATA_DIR / "placements.csv") -> pd.DataFrame:
@@ -66,41 +62,12 @@ def work_record(candidate_id: str, placements: pd.DataFrame | None = None) -> di
     }
 
 
-def _is_weak(row: dict) -> bool:
-    return row["client_rating"] < WEAK_RATING or row["ended_early"]
-
-
-def claims_vs_record(claims: dict, rows: list[dict]) -> list[dict]:
-    """One result per résumé job: matches record, weaker than claimed, or no record."""
-    by_client: dict[str, list[dict]] = {}
-    for r in rows:
-        by_client.setdefault(normalize_company(r["client"]), []).append(r)
-
-    results = []
-    for job in claims.get("jobs", []):
-        company = job.get("company", "")
-        evidence = by_client.get(normalize_company(company), [])
-        if not evidence:
-            status = NO_RECORD
-        elif any(_is_weak(r) for r in evidence):
-            status = WEAKER
-        else:
-            status = MATCHES
-        results.append({
-            "company": company, "title": job.get("title", ""), "claim": job.get("claim", ""),
-            "status": status, "record": " | ".join(r["record"] for r in evidence) or None,
-            "rows": evidence,
-        })
-    return results
-
-
-def certify_check(claims: dict, placements: pd.DataFrame | None = None) -> tuple[bool, str]:
-    """Certify only candidates with a work record and no claim weaker than that record."""
-    record = work_record(claims["candidate_id"], placements)
-    if record is None:
-        return False, "No Robert Half work record to certify against"
-    weaker = [c for c in claims_vs_record(claims, record["rows"]) if c["status"] == WEAKER]
-    if weaker:
-        n = len(weaker)
-        return False, f"{n} résumé claim{'s' if n != 1 else ''} weaker than the work record"
-    return True, "Work record supports the résumé"
+def meets_record_bar(summary: dict | None) -> tuple[bool, str]:
+    """Average client rating >= 4.0 and no early exits. None means no work record yet."""
+    if summary is None:
+        return False, "No Robert Half work record yet"
+    rating, exits = summary["avg_rating"], summary["early_exits"]
+    line = f"Rated {rating:g}/5 · {exits} early exit{'s' if exits != 1 else ''}"
+    if rating >= RECORD_BAR_RATING and exits == 0:
+        return True, line
+    return False, f"{line} (needs {RECORD_BAR_RATING:.1f}+ and none)"

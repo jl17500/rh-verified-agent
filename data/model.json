@@ -1,0 +1,32 @@
+{
+  "target": "rated_4_plus_after",
+  "features": [
+    "avg_rating_before",
+    "years_experience",
+    "had_adjacent_skill",
+    "weeks_to_learn"
+  ],
+  "mean": [
+    3.9015,
+    8.0075,
+    0.465,
+    4.49
+  ],
+  "std": [
+    0.633125,
+    4.297958,
+    0.498773,
+    2.321616
+  ],
+  "coef": [
+    1.027448,
+    0.309935,
+    0.766565,
+    -0.138445
+  ],
+  "intercept": -1.582879,
+  "training_rows": 400,
+  "seed": 27,
+  "sklearn_version": "1.9.1",
+  "note": "Trained on sample placements (synthetic transitions.csv)."
+}

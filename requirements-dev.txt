@@ -1,0 +1,7 @@
+# Dev only: training the readiness model and running tests. Never deployed.
+# Pinned exactly because tests compare refitted coefficients to 4 decimals.
+-r requirements.txt
+scikit-learn==1.9.1
+scipy==1.17.1
+numpy==2.4.6
+pytest==9.2.0

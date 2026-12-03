@@ -1,0 +1,5 @@
+skill,course,weeks,cost_usd,week_topics
+AI-assisted reconciliation,AI-assisted reconciliation in SAP,2,450,"Week 1: reviewing auto-matched entries, intercompany matching; Week 2: exception rules, match tolerances, sign-off"
+variance analysis,Variance analysis for the monthly close,2,300,"Week 1: flux thresholds, driver analysis; Week 2: commentary for the controller"
+intercompany accounting,Intercompany accounting and eliminations,3,400,"Week 1: intercompany matching; Week 2: eliminations; Week 3: transfer pricing basics"
+SAP,SAP S/4HANA for finance users,4,600,"Week 1: navigation, GL; Week 2: AP and AR; Week 3: period close; Week 4: reporting"

@@ -2,22 +2,24 @@ DANIELLE OKAFOR, CPA
 Brooklyn, NY | danielle.okafor@example.com | (718) 555-0142
 
 SUMMARY
-Senior accountant with ten years in public accounting and corporate accounting.
-Runs month-end close in SAP for a logistics company. Careful with reconciliations
-and audit workpapers.
+Senior accountant with ten years in public and corporate accounting. Runs a manual
+month-end close in SAP and is careful with reconciliations and audit workpapers.
 
 EXPERIENCE
 
-Senior Accountant | Halvorsen Logistics, Jersey City, NJ | 2021 – Present
-- Run month-end close for three US entities in SAP S/4HANA.
-- Prepare intercompany reconciliations for 14 trading partners.
-- Pull together audit requests for the external auditors each year.
+Senior Accountant | Calder Freight Group, Newark, NJ | 2023 – 2026
+- Ran the manual month-end close in SAP S/4HANA for a regional freight carrier.
+- Prepared monthly variance analysis for the controller.
 
-Staff Accountant | Brightwater Health Partners, White Plains, NY | 2018 – 2021
+Senior Accountant (Contract, via Robert Half) | Halvorsen Logistics, Jersey City, NJ | 2021 – 2022
+- Ran month-end close for three US entities in SAP S/4HANA.
+- Prepared intercompany reconciliations for 14 trading partners.
+
+Staff Accountant (Contract, via Robert Half) | Brightwater Health Partners, White Plains, NY | 2019 – 2021
 - Closed the AP and AR subledgers and reconciled balance sheet accounts in Oracle NetSuite.
 - Built a prepaid and accrual schedule to replace several spreadsheets.
 
-Audit Associate | Lindqvist & Moore LLP, New York, NY | 2016 – 2018
+Audit Associate | Lindqvist & Moore LLP, New York, NY | 2016 – 2019
 - Tested balances for healthcare and nonprofit clients in CaseWare.
 - Wrote audit sampling memos.
 
@@ -29,4 +31,4 @@ Certified Public Accountant, New York
 
 SKILLS
 SAP S/4HANA, Oracle NetSuite, CaseWare, month-end close, intercompany reconciliation,
-account reconciliation, Excel
+account reconciliation, variance analysis, Excel

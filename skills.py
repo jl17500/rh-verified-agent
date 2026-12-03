@@ -1,6 +1,5 @@
 """Shared constants and the explicit skill alias table. Plain Python, no LLM."""
 
-import re
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -35,18 +34,26 @@ SKILL_ALIASES = {
     "lease accounting": "ASC 842",
     "variance analysis": "variance analysis",
     "flux analysis": "variance analysis",
+    "bank reconciliation": "account reconciliation",
+    "ai-assisted reconciliation": "AI-assisted reconciliation",
+    "reviewing auto-matched reconciliations": "AI-assisted reconciliation",
+    # Deliberately NOT an alias: "sap automation". It is the transitions.csv name for the
+    # skill gained (see GAPS), so a résumé that mentions it does not close the gap by itself.
 }
 
-_COMPANY_SUFFIXES = {"inc", "corp", "corporation", "llc", "llp", "co", "company", "ltd"}
+# Missing must-know skill -> how it shows up in transitions.csv.
+# A candidate has the adjacent skill when they have every skill in "requires".
+GAPS = {
+    "AI-assisted reconciliation": {
+        "from_skill": "manual close in SAP",
+        "added_skill": "SAP automation",
+        "from_label": "manual close",
+        "requires": ["SAP", "month-end close"],
+    },
+}
 
 
 def canonical_skill(skill: str) -> str:
     key = " ".join((skill or "").lower().split())
     return SKILL_ALIASES.get(key, (skill or "").strip())
 
-
-def normalize_company(name: str) -> str:
-    words = re.sub(r"[.,]", " ", (name or "").lower()).split()
-    while words and words[-1] in _COMPANY_SUFFIXES:
-        words.pop()
-    return " ".join(words)

@@ -11,6 +11,7 @@ EXPERIENCE
 Senior Accountant | Northgate Capital Advisors, New York, NY | 2023 – Present
 - Own month-end close in Oracle NetSuite for 7 fund entities.
 - Deliver monthly variance analysis to the CFO and fund controllers.
+- Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close.
 
 Senior Accountant (Contract) | Brightline Logistics, Newark, NJ | 2022 – 2023
 - Led month-end close at Brightline Logistics in SAP S/4HANA across four entities.
@@ -32,4 +33,5 @@ Certified Public Accountant, New York
 
 SKILLS
 SAP S/4HANA, Oracle NetSuite, Oracle E-Business Suite, month-end close, ASC 842,
-intercompany reconciliation, account reconciliation, variance analysis
+intercompany reconciliation, account reconciliation, variance analysis,
+reviewing auto-matched reconciliations

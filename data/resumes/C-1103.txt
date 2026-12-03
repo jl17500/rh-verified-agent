@@ -11,6 +11,8 @@ EXPERIENCE
 Senior Staff Accountant | Tri-County Builders Supply, Paramus, NJ | 2023 – Present
 - Close the books monthly in QuickBooks Online for a 6-location building materials distributor.
 - Reconcile 9 bank and credit card accounts; prepare sales tax filings for NJ and NY.
+- Prepare monthly variance analysis by location for the owners.
+- Reconcile intercompany balances between the two operating entities each month.
 
 Accountant | Pinecrest Foods Inc., Secaucus, NJ | 2020 – 2023
 - Handled accounts payable and month-end accruals for a regional food distributor.
@@ -29,4 +31,4 @@ Certified Public Accountant, New Jersey, License No. 20CC04417700
 
 SKILLS
 SAP S/4HANA, QuickBooks Online, Sage Intacct, month-end close, accounts payable,
-accruals, bank reconciliation, Excel
+accruals, bank reconciliation, variance analysis, intercompany reconciliation, Excel

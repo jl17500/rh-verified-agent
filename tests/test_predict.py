@@ -1,36 +1,40 @@
-import pandas as pd
+from predict import (LIKELY, POSSIBLE, REFERENCE_YEAR, TRAINED_ON, evidence, load_transitions,
+                     readiness, readiness_label, years_experience)
+from skills import GAPS
 
-from conftest import MARCUS
-from predict import (ESTIMATE_LABEL, REFERENCE_YEAR, estimate, nearest_placements,
-                     retention_level, years_experience)
+GAP = GAPS["AI-assisted reconciliation"]
 
 
-def test_tie_break_is_years_gap_then_row_order():
-    df = pd.DataFrame({
-        "candidate_id": ["H-0", "H-1", "H-2", "H-3", "H-4"],
-        "role": ["Senior Accountant"] * 5,
-        "years_experience": [5, 7, 6, 7, 5],
-        "months_worked": [1, 2, 3, 4, 5],
-    })
-    picked = nearest_placements(df, "Senior Accountant", 6)
-    # gap 0: H-2; gap 1 (H-0, H-1, H-3, H-4): first two in file order.
-    assert list(picked["candidate_id"]) == ["H-2", "H-0", "H-1"]
+def test_label_thresholds():
+    assert readiness_label(LIKELY) == "Likely"
+    assert readiness_label(LIKELY - 0.0001) == "Possible"
+    assert readiness_label(POSSIBLE) == "Possible"
+    assert readiness_label(POSSIBLE - 0.0001) == "Unlikely"
+
+
+def test_readiness_is_plain_python_logistic():
+    model = {"features": ["x"], "mean": [0.0], "std": [1.0], "coef": [1.0], "intercept": 0.0}
+    assert readiness({"x": 0}, model) == {"p": 0.5, "label": "Possible"}
+
+
+def test_evidence_line_is_counted_from_the_file():
+    t = load_transitions()
+    pair = t[(t["from_skill"] == GAP["from_skill"]) & (t["added_skill"] == GAP["added_skill"])]
+    ev = evidence(GAP, t)
+    assert ev["total"] == len(pair) == 14
+    assert ev["rated_4_plus"] == int(pair["rated_4_plus_after"].sum())
+    assert ev["line"] == (f"{len(pair)} contractors moved from manual close to SAP automation; "
+                          f"{ev['rated_4_plus']} rated 4.0+ afterwards · {TRAINED_ON}")
+
+
+def test_evidence_follows_the_rows():
+    t = load_transitions()
+    is_pair = (t["from_skill"] == GAP["from_skill"]) & (t["added_skill"] == GAP["added_skill"])
+    all_good = t.copy()
+    all_good.loc[is_pair, "rated_4_plus_after"] = 1
+    assert evidence(GAP, all_good)["rated_4_plus"] == 14
 
 
 def test_present_uses_reference_year():
-    claims = {"jobs": [{"start_year": 2020, "end_year": None, "is_current": True}]}
-    assert years_experience(claims) == REFERENCE_YEAR - 2020
-
-
-def test_retention_thresholds():
-    assert retention_level(12) == "High"
-    assert retention_level(11.9) == "Medium"
-    assert retention_level(6) == "Medium"
-    assert retention_level(5.9) == "Low"
-
-
-def test_marcus_estimate_uses_anonymous_history(claims, placements):
-    result = estimate(claims(MARCUS), placements)
-    assert result["label"] == ESTIMATE_LABEL
-    assert result["level"] == "Medium"
-    assert all(n["candidate_id"].startswith("H-") for n in result["neighbors"])
+    jobs = [{"start_year": 2020, "end_year": None}, {"start_year": 2016, "end_year": 2020}]
+    assert years_experience(jobs) == REFERENCE_YEAR - 2016

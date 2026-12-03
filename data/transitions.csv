@@ -1,0 +1,401 @@
+contractor_id,from_skill,added_skill,avg_rating_before,years_experience,had_adjacent_skill,weeks_to_learn,rated_4_plus_after
+T-0001,payroll,intercompany accounting,3.0,14,0,2,0
+T-0002,accounts payable,variance analysis,3.7,15,0,1,0
+T-0003,audit,SAP automation,2.8,11,0,3,0
+T-0004,QuickBooks,NetSuite,4.4,15,1,1,1
+T-0005,accounts payable,variance analysis,4.6,13,0,8,0
+T-0006,manual AP processing,AP automation,4.7,9,1,7,1
+T-0007,accounts payable,variance analysis,4.0,6,0,6,0
+T-0008,manual AP processing,AP automation,2.8,5,1,1,0
+T-0009,Excel reporting,Power BI reporting,4.6,14,1,8,1
+T-0010,audit,SAP automation,3.2,11,0,7,0
+T-0011,audit,SAP automation,4.4,9,0,7,0
+T-0012,payroll,intercompany accounting,2.9,9,0,5,0
+T-0013,payroll,intercompany accounting,4.6,3,0,3,0
+T-0014,payroll,intercompany accounting,4.8,4,0,1,0
+T-0015,accounts payable,variance analysis,4.9,8,0,8,1
+T-0016,billing,Power BI reporting,4.2,7,0,3,0
+T-0017,QuickBooks,NetSuite,3.9,14,1,5,1
+T-0018,Excel reporting,Power BI reporting,3.5,8,1,7,1
+T-0019,QuickBooks,NetSuite,3.6,10,1,4,1
+T-0020,manual AP processing,AP automation,3.4,9,1,3,0
+T-0021,manual AP processing,AP automation,4.8,14,1,2,1
+T-0022,accounts payable,variance analysis,3.7,9,0,8,0
+T-0023,billing,Power BI reporting,3.3,3,0,5,0
+T-0024,accounts payable,variance analysis,3.8,5,0,7,0
+T-0025,accounts payable,variance analysis,4.4,12,0,1,0
+T-0026,billing,Power BI reporting,5.0,9,0,8,0
+T-0027,Excel reporting,Power BI reporting,4.4,13,1,1,1
+T-0028,QuickBooks,NetSuite,4.5,5,1,3,1
+T-0029,billing,Power BI reporting,4.1,8,0,8,0
+T-0030,manual close in SAP,SAP automation,4.3,7,1,2,1
+T-0031,manual AP processing,AP automation,3.3,14,1,1,0
+T-0032,QuickBooks,NetSuite,3.7,10,1,1,0
+T-0033,manual close in SAP,SAP automation,4.4,9,1,6,0
+T-0034,manual close in SAP,SAP automation,4.6,5,1,5,0
+T-0035,QuickBooks,NetSuite,4.9,15,1,6,1
+T-0036,bookkeeping,SAP automation,3.7,15,0,2,0
+T-0037,billing,Power BI reporting,3.3,4,0,7,0
+T-0038,accounts payable,variance analysis,5.0,1,0,4,0
+T-0039,Excel reporting,Power BI reporting,4.4,8,1,1,1
+T-0040,bookkeeping,SAP automation,4.8,3,0,2,0
+T-0041,bookkeeping,SAP automation,2.9,2,0,4,0
+T-0042,audit,SAP automation,3.6,8,0,8,0
+T-0043,audit,SAP automation,4.0,11,0,1,0
+T-0044,Oracle EBS,SAP,3.9,14,1,2,1
+T-0045,Oracle EBS,SAP,4.7,11,1,7,1
+T-0046,manual AP processing,AP automation,3.4,13,1,4,0
+T-0047,manual AP processing,AP automation,3.3,2,1,8,0
+T-0048,manual close in SAP,SAP automation,3.5,2,1,7,0
+T-0049,payroll,intercompany accounting,3.8,13,0,3,0
+T-0050,audit,SAP automation,4.3,13,0,4,1
+T-0051,manual AP processing,AP automation,4.1,13,1,5,0
+T-0052,QuickBooks,NetSuite,4.2,11,1,3,1
+T-0053,Oracle EBS,SAP,3.0,2,1,5,0
+T-0054,billing,Power BI reporting,3.0,12,0,3,0
+T-0055,payroll,intercompany accounting,3.5,1,0,6,0
+T-0056,Oracle EBS,SAP,4.4,1,1,3,0
+T-0057,bookkeeping,SAP automation,2.9,1,0,2,0
+T-0058,bookkeeping,SAP automation,3.5,5,0,7,0
+T-0059,Excel reporting,Power BI reporting,3.9,6,1,7,0
+T-0060,billing,Power BI reporting,4.8,11,0,7,0
+T-0061,payroll,intercompany accounting,3.7,12,0,1,0
+T-0062,accounts payable,variance analysis,3.8,4,0,3,0
+T-0063,payroll,intercompany accounting,3.1,12,0,3,0
+T-0064,accounts payable,variance analysis,2.9,6,0,6,0
+T-0065,payroll,intercompany accounting,4.5,5,0,2,0
+T-0066,billing,Power BI reporting,4.9,4,0,8,0
+T-0067,billing,Power BI reporting,4.8,9,0,5,1
+T-0068,audit,SAP automation,3.8,14,0,4,0
+T-0069,payroll,intercompany accounting,3.9,3,0,4,0
+T-0070,audit,SAP automation,3.2,3,0,2,0
+T-0071,Excel reporting,Power BI reporting,4.1,4,1,7,1
+T-0072,audit,SAP automation,3.9,9,0,3,1
+T-0073,Excel reporting,Power BI reporting,2.9,5,1,2,0
+T-0074,manual close in SAP,SAP automation,3.7,4,1,5,0
+T-0075,Excel reporting,Power BI reporting,3.2,15,1,5,0
+T-0076,bookkeeping,SAP automation,3.7,10,0,4,0
+T-0077,Excel reporting,Power BI reporting,4.3,15,1,2,1
+T-0078,billing,Power BI reporting,4.8,7,0,4,0
+T-0079,bookkeeping,SAP automation,3.8,9,0,1,0
+T-0080,accounts payable,variance analysis,4.5,9,0,7,0
+T-0081,manual AP processing,AP automation,2.8,1,1,3,0
+T-0082,Oracle EBS,SAP,3.2,14,1,4,0
+T-0083,Excel reporting,Power BI reporting,3.3,3,1,3,1
+T-0084,billing,Power BI reporting,4.4,10,0,2,0
+T-0085,Oracle EBS,SAP,4.4,6,1,8,0
+T-0086,QuickBooks,NetSuite,3.9,15,1,5,0
+T-0087,Excel reporting,Power BI reporting,4.1,4,1,3,1
+T-0088,manual close in SAP,SAP automation,4.6,13,1,1,0
+T-0089,audit,SAP automation,4.0,15,0,7,0
+T-0090,manual AP processing,AP automation,4.5,7,1,4,0
+T-0091,audit,SAP automation,4.0,10,0,4,0
+T-0092,accounts payable,variance analysis,3.1,8,0,4,0
+T-0093,manual AP processing,AP automation,4.3,10,1,4,1
+T-0094,Excel reporting,Power BI reporting,4.7,11,1,2,1
+T-0095,bookkeeping,SAP automation,3.9,14,0,2,0
+T-0096,Oracle EBS,SAP,4.4,9,1,7,1
+T-0097,accounts payable,variance analysis,4.8,8,0,7,0
+T-0098,billing,Power BI reporting,4.9,3,0,7,0
+T-0099,accounts payable,variance analysis,4.8,4,0,4,1
+T-0100,QuickBooks,NetSuite,3.4,13,1,4,0
+T-0101,accounts payable,variance analysis,3.2,1,0,6,0
+T-0102,payroll,intercompany accounting,4.8,9,0,6,0
+T-0103,payroll,intercompany accounting,4.8,7,0,2,0
+T-0104,billing,Power BI reporting,4.6,1,0,3,0
+T-0105,billing,Power BI reporting,3.5,12,0,7,0
+T-0106,bookkeeping,SAP automation,3.0,9,0,5,0
+T-0107,payroll,intercompany accounting,3.1,1,0,6,0
+T-0108,bookkeeping,SAP automation,4.6,1,0,8,0
+T-0109,accounts payable,variance analysis,3.8,2,0,1,0
+T-0110,Excel reporting,Power BI reporting,3.7,14,1,8,0
+T-0111,Oracle EBS,SAP,2.9,4,1,1,0
+T-0112,audit,SAP automation,2.9,7,0,4,0
+T-0113,bookkeeping,SAP automation,3.4,4,0,2,0
+T-0114,Oracle EBS,SAP,2.8,2,1,5,0
+T-0115,billing,Power BI reporting,4.5,9,0,4,0
+T-0116,audit,SAP automation,3.3,8,0,2,0
+T-0117,Oracle EBS,SAP,4.5,11,1,1,1
+T-0118,Excel reporting,Power BI reporting,4.0,10,1,4,1
+T-0119,Excel reporting,Power BI reporting,3.3,13,1,5,0
+T-0120,billing,Power BI reporting,2.9,3,0,6,0
+T-0121,manual AP processing,AP automation,4.6,5,1,2,0
+T-0122,accounts payable,variance analysis,4.3,2,0,2,0
+T-0123,payroll,intercompany accounting,3.3,3,0,6,1
+T-0124,manual close in SAP,SAP automation,4.9,5,1,5,1
+T-0125,Excel reporting,Power BI reporting,4.1,3,1,3,0
+T-0126,bookkeeping,SAP automation,4.6,2,0,7,0
+T-0127,manual AP processing,AP automation,4.1,8,1,1,0
+T-0128,QuickBooks,NetSuite,4.3,15,1,2,1
+T-0129,billing,Power BI reporting,3.6,9,0,3,0
+T-0130,billing,Power BI reporting,4.3,14,0,1,0
+T-0131,audit,SAP automation,3.3,13,0,2,0
+T-0132,bookkeeping,SAP automation,2.9,13,0,2,0
+T-0133,bookkeeping,SAP automation,2.9,2,0,2,0
+T-0134,Excel reporting,Power BI reporting,3.5,15,1,3,0
+T-0135,audit,SAP automation,3.6,14,0,7,0
+T-0136,Oracle EBS,SAP,4.5,12,1,6,0
+T-0137,audit,SAP automation,4.0,1,0,8,0
+T-0138,bookkeeping,SAP automation,3.2,5,0,6,0
+T-0139,Oracle EBS,SAP,4.3,9,1,8,1
+T-0140,manual AP processing,AP automation,3.8,8,1,4,0
+T-0141,Oracle EBS,SAP,4.2,10,1,6,0
+T-0142,QuickBooks,NetSuite,3.4,4,1,7,0
+T-0143,bookkeeping,SAP automation,4.4,2,0,8,0
+T-0144,accounts payable,variance analysis,4.9,12,0,8,0
+T-0145,billing,Power BI reporting,3.0,14,0,6,0
+T-0146,manual AP processing,AP automation,4.5,6,1,4,0
+T-0147,payroll,intercompany accounting,3.6,2,0,8,0
+T-0148,payroll,intercompany accounting,4.5,11,0,1,1
+T-0149,Excel reporting,Power BI reporting,4.0,13,1,3,1
+T-0150,accounts payable,variance analysis,4.7,11,0,7,0
+T-0151,QuickBooks,NetSuite,4.6,1,1,4,1
+T-0152,manual AP processing,AP automation,4.0,5,1,1,1
+T-0153,Oracle EBS,SAP,4.8,10,1,2,0
+T-0154,audit,SAP automation,4.2,7,0,7,0
+T-0155,manual AP processing,AP automation,4.0,8,1,7,0
+T-0156,billing,Power BI reporting,4.4,4,0,3,0
+T-0157,QuickBooks,NetSuite,4.4,4,1,2,1
+T-0158,Excel reporting,Power BI reporting,3.7,15,1,3,1
+T-0159,bookkeeping,SAP automation,4.9,12,0,2,0
+T-0160,accounts payable,variance analysis,3.1,14,0,8,0
+T-0161,bookkeeping,SAP automation,3.0,14,0,8,0
+T-0162,payroll,intercompany accounting,4.9,3,0,2,0
+T-0163,Oracle EBS,SAP,4.5,14,1,8,1
+T-0164,Oracle EBS,SAP,3.2,3,1,7,0
+T-0165,Oracle EBS,SAP,4.8,3,1,3,1
+T-0166,Excel reporting,Power BI reporting,3.3,6,1,1,0
+T-0167,bookkeeping,SAP automation,3.4,7,0,5,0
+T-0168,billing,Power BI reporting,4.0,4,0,3,0
+T-0169,QuickBooks,NetSuite,3.1,9,1,8,0
+T-0170,Oracle EBS,SAP,3.8,13,1,4,1
+T-0171,Excel reporting,Power BI reporting,3.0,3,1,6,0
+T-0172,audit,SAP automation,3.6,4,0,7,0
+T-0173,audit,SAP automation,3.2,11,0,5,0
+T-0174,accounts payable,variance analysis,3.8,1,0,6,0
+T-0175,billing,Power BI reporting,3.3,6,0,4,0
+T-0176,billing,Power BI reporting,4.3,3,0,2,0
+T-0177,audit,SAP automation,4.1,14,0,6,0
+T-0178,Oracle EBS,SAP,4.2,8,1,7,1
+T-0179,manual close in SAP,SAP automation,3.5,4,1,7,0
+T-0180,bookkeeping,SAP automation,4.5,8,0,4,0
+T-0181,audit,SAP automation,3.9,15,0,5,0
+T-0182,manual AP processing,AP automation,4.8,9,1,2,1
+T-0183,manual AP processing,AP automation,4.7,7,1,3,0
+T-0184,Oracle EBS,SAP,2.8,13,1,3,0
+T-0185,payroll,intercompany accounting,3.8,9,0,1,0
+T-0186,bookkeeping,SAP automation,4.6,4,0,6,0
+T-0187,audit,SAP automation,3.2,5,0,2,0
+T-0188,QuickBooks,NetSuite,4.4,7,1,2,0
+T-0189,accounts payable,variance analysis,5.0,10,0,5,0
+T-0190,QuickBooks,NetSuite,3.2,12,1,7,0
+T-0191,QuickBooks,NetSuite,3.7,10,1,5,0
+T-0192,manual AP processing,AP automation,3.4,11,1,6,0
+T-0193,QuickBooks,NetSuite,3.8,7,1,1,0
+T-0194,QuickBooks,NetSuite,3.8,7,1,8,0
+T-0195,audit,SAP automation,3.8,2,0,6,0
+T-0196,Oracle EBS,SAP,4.9,15,1,4,1
+T-0197,payroll,intercompany accounting,3.9,7,0,8,0
+T-0198,Excel reporting,Power BI reporting,3.2,10,1,7,0
+T-0199,accounts payable,variance analysis,3.5,12,0,4,0
+T-0200,QuickBooks,NetSuite,3.7,5,1,7,0
+T-0201,manual AP processing,AP automation,3.7,12,1,8,0
+T-0202,Oracle EBS,SAP,3.7,5,1,7,1
+T-0203,billing,Power BI reporting,3.8,11,0,5,1
+T-0204,manual close in SAP,SAP automation,3.3,7,1,3,0
+T-0205,Excel reporting,Power BI reporting,4.2,5,1,7,0
+T-0206,payroll,intercompany accounting,4.3,14,0,3,0
+T-0207,manual close in SAP,SAP automation,4.9,9,1,5,0
+T-0208,accounts payable,variance analysis,4.4,8,0,1,0
+T-0209,Excel reporting,Power BI reporting,3.5,13,1,4,0
+T-0210,billing,Power BI reporting,4.3,10,0,6,1
+T-0211,audit,SAP automation,3.1,14,0,2,0
+T-0212,manual AP processing,AP automation,3.7,2,1,5,0
+T-0213,Oracle EBS,SAP,2.8,6,1,1,0
+T-0214,Excel reporting,Power BI reporting,4.4,14,1,8,0
+T-0215,billing,Power BI reporting,4.2,6,0,5,0
+T-0216,audit,SAP automation,4.3,2,0,4,0
+T-0217,payroll,intercompany accounting,3.6,13,0,7,0
+T-0218,Excel reporting,Power BI reporting,4.9,11,1,4,1
+T-0219,bookkeeping,SAP automation,3.8,12,0,1,1
+T-0220,QuickBooks,NetSuite,3.3,1,1,8,0
+T-0221,bookkeeping,SAP automation,3.6,9,0,4,0
+T-0222,audit,SAP automation,4.0,6,0,4,0
+T-0223,Oracle EBS,SAP,3.2,14,1,6,0
+T-0224,payroll,intercompany accounting,3.5,7,0,3,0
+T-0225,bookkeeping,SAP automation,3.1,4,0,5,0
+T-0226,payroll,intercompany accounting,4.8,6,0,1,1
+T-0227,bookkeeping,SAP automation,4.2,10,0,1,0
+T-0228,payroll,intercompany accounting,4.5,13,0,4,0
+T-0229,audit,SAP automation,3.8,13,0,1,1
+T-0230,QuickBooks,NetSuite,3.7,1,1,5,0
+T-0231,payroll,intercompany accounting,3.2,13,0,3,0
+T-0232,Excel reporting,Power BI reporting,4.0,8,1,1,0
+T-0233,Excel reporting,Power BI reporting,3.4,5,1,8,0
+T-0234,Excel reporting,Power BI reporting,3.8,6,1,3,0
+T-0235,Oracle EBS,SAP,3.0,6,1,7,0
+T-0236,billing,Power BI reporting,4.7,3,0,6,0
+T-0237,billing,Power BI reporting,4.9,7,0,2,0
+T-0238,audit,SAP automation,2.9,1,0,3,0
+T-0239,payroll,intercompany accounting,4.2,9,0,4,0
+T-0240,bookkeeping,SAP automation,3.8,8,0,6,0
+T-0241,payroll,intercompany accounting,4.3,2,0,7,0
+T-0242,bookkeeping,SAP automation,2.8,3,0,7,1
+T-0243,manual AP processing,AP automation,2.9,13,1,6,0
+T-0244,audit,SAP automation,3.4,12,0,6,0
+T-0245,QuickBooks,NetSuite,3.3,5,1,1,0
+T-0246,manual AP processing,AP automation,4.9,7,1,4,1
+T-0247,audit,SAP automation,4.4,12,0,1,0
+T-0248,payroll,intercompany accounting,3.5,14,0,5,0
+T-0249,bookkeeping,SAP automation,3.7,7,0,8,0
+T-0250,QuickBooks,NetSuite,3.9,8,1,1,1
+T-0251,accounts payable,variance analysis,4.0,10,0,5,0
+T-0252,manual AP processing,AP automation,3.9,9,1,4,0
+T-0253,Excel reporting,Power BI reporting,4.9,2,1,2,1
+T-0254,Oracle EBS,SAP,3.0,5,1,8,0
+T-0255,payroll,intercompany accounting,4.7,10,0,2,0
+T-0256,QuickBooks,NetSuite,4.8,3,1,8,0
+T-0257,Oracle EBS,SAP,3.9,13,1,2,1
+T-0258,Oracle EBS,SAP,3.4,10,1,6,0
+T-0259,payroll,intercompany accounting,3.2,9,0,8,0
+T-0260,manual AP processing,AP automation,2.8,4,1,1,0
+T-0261,payroll,intercompany accounting,4.1,10,0,6,0
+T-0262,payroll,intercompany accounting,4.1,2,0,1,0
+T-0263,billing,Power BI reporting,4.8,8,0,3,0
+T-0264,payroll,intercompany accounting,4.1,6,0,7,1
+T-0265,QuickBooks,NetSuite,5.0,3,1,6,1
+T-0266,manual AP processing,AP automation,4.4,8,1,5,0
+T-0267,bookkeeping,SAP automation,4.2,13,0,2,0
+T-0268,manual AP processing,AP automation,3.3,1,1,5,0
+T-0269,audit,SAP automation,3.0,3,0,6,0
+T-0270,Excel reporting,Power BI reporting,3.8,10,1,2,0
+T-0271,Excel reporting,Power BI reporting,3.6,3,1,1,0
+T-0272,manual AP processing,AP automation,3.4,6,1,4,0
+T-0273,QuickBooks,NetSuite,4.9,1,1,5,0
+T-0274,Oracle EBS,SAP,4.7,4,1,4,0
+T-0275,QuickBooks,NetSuite,4.5,14,1,5,1
+T-0276,accounts payable,variance analysis,3.4,12,0,4,0
+T-0277,Oracle EBS,SAP,4.9,2,1,2,0
+T-0278,Oracle EBS,SAP,3.9,6,1,8,0
+T-0279,QuickBooks,NetSuite,4.1,9,1,6,0
+T-0280,payroll,intercompany accounting,4.9,7,0,2,0
+T-0281,payroll,intercompany accounting,4.3,6,0,3,1
+T-0282,accounts payable,variance analysis,3.3,2,0,8,0
+T-0283,audit,SAP automation,3.0,1,0,8,0
+T-0284,bookkeeping,SAP automation,4.1,9,0,2,0
+T-0285,manual AP processing,AP automation,3.2,13,1,7,1
+T-0286,billing,Power BI reporting,3.0,11,0,7,0
+T-0287,manual AP processing,AP automation,4.8,13,1,2,1
+T-0288,manual AP processing,AP automation,3.1,14,1,8,0
+T-0289,bookkeeping,SAP automation,3.4,13,0,4,1
+T-0290,Excel reporting,Power BI reporting,2.9,15,1,2,0
+T-0291,manual close in SAP,SAP automation,4.1,2,1,6,1
+T-0292,manual AP processing,AP automation,3.4,11,1,3,0
+T-0293,manual AP processing,AP automation,5.0,13,1,1,1
+T-0294,billing,Power BI reporting,3.3,2,0,6,0
+T-0295,QuickBooks,NetSuite,4.2,14,1,7,1
+T-0296,payroll,intercompany accounting,4.6,12,0,5,1
+T-0297,audit,SAP automation,4.6,12,0,6,0
+T-0298,manual close in SAP,SAP automation,4.2,15,1,6,1
+T-0299,QuickBooks,NetSuite,2.8,11,1,8,0
+T-0300,accounts payable,variance analysis,4.2,13,0,7,0
+T-0301,accounts payable,variance analysis,3.3,1,0,6,0
+T-0302,audit,SAP automation,3.0,6,0,1,0
+T-0303,Oracle EBS,SAP,2.9,13,1,3,0
+T-0304,bookkeeping,SAP automation,4.4,5,0,8,0
+T-0305,QuickBooks,NetSuite,4.0,12,1,5,0
+T-0306,bookkeeping,SAP automation,4.5,8,0,1,1
+T-0307,billing,Power BI reporting,3.5,5,0,1,0
+T-0308,audit,SAP automation,4.6,10,0,6,0
+T-0309,billing,Power BI reporting,4.1,8,0,2,0
+T-0310,billing,Power BI reporting,4.2,3,0,4,0
+T-0311,audit,SAP automation,3.9,1,0,1,1
+T-0312,payroll,intercompany accounting,3.6,11,0,8,0
+T-0313,payroll,intercompany accounting,2.8,5,0,4,0
+T-0314,bookkeeping,SAP automation,3.7,14,0,4,0
+T-0315,accounts payable,variance analysis,3.8,4,0,2,0
+T-0316,Excel reporting,Power BI reporting,4.0,3,1,1,0
+T-0317,manual AP processing,AP automation,4.7,8,1,8,1
+T-0318,manual AP processing,AP automation,3.7,10,1,8,0
+T-0319,manual AP processing,AP automation,3.5,8,1,5,0
+T-0320,accounts payable,variance analysis,4.1,9,0,4,0
+T-0321,manual AP processing,AP automation,4.2,9,1,5,0
+T-0322,billing,Power BI reporting,4.6,12,0,2,1
+T-0323,audit,SAP automation,5.0,11,0,4,0
+T-0324,payroll,intercompany accounting,3.8,3,0,5,0
+T-0325,billing,Power BI reporting,2.9,5,0,7,0
+T-0326,bookkeeping,SAP automation,3.3,9,0,1,1
+T-0327,billing,Power BI reporting,3.9,8,0,1,0
+T-0328,Oracle EBS,SAP,4.4,3,1,2,1
+T-0329,billing,Power BI reporting,4.8,2,0,5,1
+T-0330,Oracle EBS,SAP,3.2,2,1,6,0
+T-0331,bookkeeping,SAP automation,4.8,7,0,7,1
+T-0332,Excel reporting,Power BI reporting,4.4,11,1,2,1
+T-0333,Oracle EBS,SAP,3.2,9,1,6,0
+T-0334,billing,Power BI reporting,4.4,1,0,1,0
+T-0335,Excel reporting,Power BI reporting,3.3,8,1,4,0
+T-0336,Excel reporting,Power BI reporting,3.1,12,1,5,0
+T-0337,QuickBooks,NetSuite,4.2,6,1,2,1
+T-0338,bookkeeping,SAP automation,3.1,9,0,2,0
+T-0339,QuickBooks,NetSuite,4.4,10,1,4,1
+T-0340,Excel reporting,Power BI reporting,4.2,9,1,5,1
+T-0341,QuickBooks,NetSuite,4.8,14,1,8,1
+T-0342,manual close in SAP,SAP automation,3.0,13,1,7,0
+T-0343,bookkeeping,SAP automation,4.2,2,0,4,0
+T-0344,manual AP processing,AP automation,3.1,15,1,8,0
+T-0345,audit,SAP automation,3.4,13,0,6,0
+T-0346,audit,SAP automation,4.6,14,0,1,0
+T-0347,bookkeeping,SAP automation,3.0,4,0,4,0
+T-0348,Excel reporting,Power BI reporting,4.1,2,1,5,0
+T-0349,accounts payable,variance analysis,4.1,5,0,8,0
+T-0350,QuickBooks,NetSuite,3.8,7,1,6,0
+T-0351,manual AP processing,AP automation,5.0,6,1,8,1
+T-0352,accounts payable,variance analysis,4.6,3,0,7,0
+T-0353,QuickBooks,NetSuite,4.5,3,1,4,0
+T-0354,accounts payable,variance analysis,3.8,1,0,1,0
+T-0355,accounts payable,variance analysis,3.8,1,0,5,0
+T-0356,payroll,intercompany accounting,4.3,3,0,5,1
+T-0357,Excel reporting,Power BI reporting,4.7,7,1,2,0
+T-0358,bookkeeping,SAP automation,3.5,10,0,5,0
+T-0359,manual AP processing,AP automation,3.3,1,1,5,0
+T-0360,Oracle EBS,SAP,3.6,12,1,8,0
+T-0361,audit,SAP automation,4.9,7,0,8,1
+T-0362,QuickBooks,NetSuite,3.6,7,1,8,1
+T-0363,accounts payable,variance analysis,3.1,12,0,3,0
+T-0364,manual AP processing,AP automation,3.3,2,1,6,0
+T-0365,manual AP processing,AP automation,4.3,11,1,1,0
+T-0366,accounts payable,variance analysis,3.3,9,0,4,0
+T-0367,accounts payable,variance analysis,3.1,10,0,6,0
+T-0368,Excel reporting,Power BI reporting,3.0,14,1,8,0
+T-0369,manual close in SAP,SAP automation,4.6,3,1,5,1
+T-0370,Oracle EBS,SAP,4.5,12,1,3,0
+T-0371,bookkeeping,SAP automation,3.2,6,0,4,0
+T-0372,audit,SAP automation,3.7,9,0,4,0
+T-0373,Oracle EBS,SAP,2.9,8,1,4,0
+T-0374,QuickBooks,NetSuite,3.2,6,1,1,0
+T-0375,accounts payable,variance analysis,3.9,3,0,4,0
+T-0376,QuickBooks,NetSuite,3.5,12,1,8,0
+T-0377,billing,Power BI reporting,4.6,14,0,6,0
+T-0378,accounts payable,variance analysis,2.8,2,0,1,0
+T-0379,Excel reporting,Power BI reporting,3.8,4,1,8,0
+T-0380,payroll,intercompany accounting,4.0,4,0,4,0
+T-0381,billing,Power BI reporting,2.9,14,0,6,0
+T-0382,bookkeeping,SAP automation,4.8,8,0,7,0
+T-0383,Oracle EBS,SAP,4.2,13,1,6,0
+T-0384,Excel reporting,Power BI reporting,2.9,11,1,5,1
+T-0385,bookkeeping,SAP automation,4.8,9,0,5,0
+T-0386,audit,SAP automation,4.3,14,0,8,1
+T-0387,Oracle EBS,SAP,2.8,10,1,1,0
+T-0388,accounts payable,variance analysis,4.1,8,0,2,0
+T-0389,audit,SAP automation,3.3,3,0,8,0
+T-0390,Oracle EBS,SAP,4.6,1,1,4,1
+T-0391,QuickBooks,NetSuite,4.6,1,1,7,1
+T-0392,billing,Power BI reporting,4.6,2,0,6,1
+T-0393,QuickBooks,NetSuite,2.9,12,1,1,0
+T-0394,accounts payable,variance analysis,3.6,12,0,4,0
+T-0395,accounts payable,variance analysis,4.4,6,0,7,0
+T-0396,payroll,intercompany accounting,3.8,13,0,3,0
+T-0397,QuickBooks,NetSuite,3.6,13,1,4,1
+T-0398,Oracle EBS,SAP,4.0,12,1,8,0
+T-0399,payroll,intercompany accounting,4.5,15,0,2,0
+T-0400,Oracle EBS,SAP,4.4,15,1,1,1
