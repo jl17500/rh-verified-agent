@@ -47,7 +47,7 @@
   function renderOrder() {
     const o = data.order;
     $("#job-title").textContent = o.title;
-    $("#job-title").title = [o.terms, o.location, o.rate].join(" · ");
+    $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate}`;
     renderMust();
     renderStatus();
   }
@@ -59,7 +59,7 @@
     const c = state.selected && data.one_skill_away.find((x) => x.candidate_id === state.selected);
     const done = c && isCertified(c);
     const has = (s) => c && (done || !c.missing.includes(s));
-    const count = c ? `<li class="count">${done ? o.must_know.length : c.has} of ${o.must_know.length}</li>` : "";
+    const count = `<li class="count">Must know${c ? ` <b>${done ? o.must_know.length : c.has} of ${o.must_know.length}</b>` : ""}</li>`;
     $("#must").innerHTML = count + o.must_know
       .map((s) => {
         const note = o.skill_notes?.[s];
@@ -72,7 +72,7 @@
   function renderStatus() {
     const filled = Boolean(state.certified);
     $("#status").dataset.state = filled ? "filled" : "risk";
-    $("#status-text").textContent = filled ? "Filled" : `${data.proven.length} matches · at risk`;
+    $("#status-text").hidden = !filled;
   }
 
   // ---------- Left column ----------
@@ -140,7 +140,9 @@
   }
 
   function renderLeft() {
-    $("#proven-count").textContent = data.proven.length + (state.certified ? 1 : 0);
+    const n = data.proven.length + (state.certified ? 1 : 0);
+    $("#proven-count").textContent = n;
+    $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
     renderMust();
     $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
     $("#not-proven").innerHTML = data.not_proven
@@ -164,11 +166,12 @@
     const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
     const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
     return `<ol class="steps">${STEPS.map((s, i) =>
-      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(16) : ""}${s}</li>`).join("")}</ol>`;
+      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(22) : `<span class="step-num">${i + 1}</span>`}${s}</li>`).join("")}</ol>`;
   }
 
-  function head(c) {
-    return `<div class="p-head"><div class="p-name">${esc(c.name)}</div>${stepsHTML()}</div>`;
+  // The steps run across the top of the panel; her name sits under them, with an optional note on the right.
+  function head(c, aside = "") {
+    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div>${aside}</div>`;
   }
 
   // The gap as a tile with the one action, beside what the test is.
@@ -238,9 +241,7 @@
     const result = grade && state.graded ? grade.result : null;
     const missed = result?.missed?.[0];
     const course = c.course;
-    return `${head(c)}
-      <div class="ws-head"><div class="ws-title">Work sample · ${esc(task.skill)}</div>
-        <div class="sent">Sent to ${esc(c.name.split(" ")[0])} · completed in ${ANSWER_MIN} min</div></div>
+    return `${head(c, `<div class="sent">Sent to ${esc(c.name.split(" ")[0])} · completed in ${ANSWER_MIN} min</div>`)}
       ${tableHTML(task, result ? grade.marks : null)}
       ${result
         ? `<div class="result">
@@ -289,7 +290,6 @@
         <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
         <div class="stakes-nums">
           <div><b>$${Math.round(value / 1000)}K</b><span>order value</span></div>
-          <div><b>${data.proven.length}</b><span>proven matches</span></div>
         </div>
       </div>`;
   }

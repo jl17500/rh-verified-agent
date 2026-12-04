@@ -22,10 +22,10 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid". Must know: SAP,
    month-end close, account reconciliation, intercompany accounting, variance analysis,
-   AI-assisted reconciliation (reviewing auto-matched output). Status: "Proven matches: 0 ·
-   order at risk". Header tag: "Class project · not affiliated with Robert Half". The empty
-   panel shows the stakes: "$57K order · no proven contractor has all 6 skills" (rate × 40 h ×
-   52 / 12 × months, from job_order.json).
+   AI-assisted reconciliation (reviewing auto-matched output). A white tile above the list
+   reads "0 proven matches" on one line, with the toggle inside it; at the end it turns green
+   ("1 proven match") and a green "Filled" label appears beside the job title. The empty panel shows the stakes: "No proven contractor has
+   all 6 skills" and "$57K order value" (rate × 40 h × 52 / 12 × months, from job_order.json).
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
    9 of 9 contracts completed, 4 extensions, has 5 of 6 skills. The dashed missing chip reads
    "AI-assisted reconciliation · blocks N orders" (N from open_orders.csv). Card rows:
@@ -157,7 +157,8 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
-- Top: title and status pill on one row; the 6 must-know chips on the row below (one line at 1440).
+- Top: "6-month contract · NYC hybrid · $55/hr", the title, then "Must know" and the 6 chips
+  (one line at 1440). No status pill and no disclaimer line.
 - Left: the proven-matches count, then the "One skill away" toggle (large, labelled), then the list.
   Below: "Not a proven match" (Jessica) and "New to Robert Half" (Marcus).
 - Right panel for the selected candidate: a peach tile with the missing skill, the orders it
@@ -166,8 +167,10 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   Certify -> badge and the two closing tiles.
 - Type: Figtree, body 16px at weight 450, display sizes at 500. Read from the back of a room:
   nothing under 14px except the fine print. No outlines on cards or tiles.
-- Alignment: text is left-aligned; items in a row are centred on each other; the beat 2 tiles and
-  the beat 4 ending sit in the middle of the space under the panel heading.
+- Alignment: text is left-aligned; items in a row are centred on each other. In the panel, a
+  numbered stepper (1 Test the gap, 2 Close the gap, 3 Certify) runs across the top, her name
+  sits under it, and each beat's content starts right under the name. The beat 2 tiles grow to
+  the bottom of the panel.
 - Under 768px: one column, everything stacks, toggle on its own row. Check at 375x812.
 
 ## 8. Tests (pytest, one command, all pass, no network)

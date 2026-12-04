@@ -43,18 +43,16 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 h1, h2, h3, p { margin: 0; }
 
 /* ---------- Header: the order ---------- */
-.top { display: flex; flex-direction: column; gap: 12px; padding: 18px 40px 0; }
-.top-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.title-wrap { display: flex; flex-direction: column; gap: 2px; }
-.job-title { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
-.tag { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
-.status {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; white-space: nowrap;
-  border-radius: 12px; font-size: 16px; font-weight: 600; background: var(--amber-bg); color: var(--amber);
-  transition: background .4s, color .4s;
+.top { display: flex; flex-direction: column; padding: 20px 40px 0; }
+.order-facts { font-size: 15px; color: var(--ink-2); }
+.title-row { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+.filled {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 10px;
+  font-size: 17px; font-weight: 600; background: var(--green-bg); color: var(--green); animation: pop .5s ease-out both;
 }
-.status-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-.status[data-state="filled"] { background: var(--green-bg); color: var(--green); animation: pop .5s ease-out; }
+.filled[hidden] { display: none; }
+.job-title { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.must { margin-top: 14px; }
 
 .must { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .must li {
@@ -63,7 +61,8 @@ h1, h2, h3, p { margin: 0; }
   color: var(--ink-2); white-space: nowrap;
 }
 .must li.new { color: var(--ink); }
-.must li.count { background: none; padding: 0 4px 0 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+.must li.count { background: none; padding: 0 6px 0 0; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.must li.count b { margin-left: 2px; font-weight: 600; color: var(--ink); }
 .must li.has { color: var(--ink); }
 .must li.gap { background: var(--amber-bg); border: 1px dashed var(--amber); color: var(--amber); font-weight: 600; }
 .must li.closed { background: var(--green-bg); border: 1px solid var(--green); color: var(--green); font-weight: 600; animation: pop .5s ease-out both; }
@@ -74,10 +73,17 @@ h1, h2, h3, p { margin: 0; }
   gap: 24px; padding: 16px 40px 24px;
 }
 .left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.left-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.proven { display: flex; flex-direction: column; }
+.left-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 8px 8px 8px var(--inset); border-radius: 20px; background: var(--surface);
+  transition: background .4s;
+}
+.left-head[data-state="filled"] { background: var(--green-bg); animation: pop .5s ease-out; }
+.proven { display: flex; align-items: baseline; gap: 10px; }
 .proven-count { font-size: 44px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-.meta-label { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+.meta-label { font-size: 17px; color: var(--ink-2); }
+.left-head .toggle { background: var(--fill); }
+.left-head[data-state="filled"] .toggle { background: var(--surface); }
 
 .toggle {
   display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0; white-space: nowrap;
@@ -173,11 +179,8 @@ h1, h2, h3, p { margin: 0; }
   align-items: center; justify-content: center; text-align: center; color: var(--ink-3); font-size: 18px;
 }
 .panel > * { animation: rise .3s ease-out both; }
-/* Beat 2: the tiles sit in the middle of the space under the heading. */
-.panel > .tile-row { margin: auto 0; }
-/* Beat 4: the ending block is centred the same way. */
-.panel > .ticks { margin-top: auto; }
-.panel > .retest { margin-bottom: auto; }
+/* Beats 2 and 4: content starts right under the name; the tiles take the rest of the height. */
+.panel > .tile-row { flex: 1; min-height: 0; }
 
 /* Opening: the stakes, as a peach tile. Headline and numbers read as one block, centred vertically. */
 .panel.empty.stakes-panel { background: var(--peach); align-items: stretch; justify-content: center; text-align: left; padding: 48px 56px; }
@@ -187,29 +190,37 @@ h1, h2, h3, p { margin: 0; }
 .stakes-nums b { display: block; font-size: 64px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .stakes-nums span { display: block; margin-top: 10px; font-size: 16px; color: var(--ink-2); }
 
-.p-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 8px; }
 .p-name { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
 
-/* Steps: a segmented control */
-.steps { display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--fill); font-size: 15px; }
+/* Steps: a numbered progress bar across the top of the panel */
+.steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px;
+  border-radius: 14px; background: var(--fill); font-size: 16px;
+}
 .steps li {
-  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 9px;
-  color: var(--ink-3); font-weight: 500; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 12px;
+  border-radius: 10px; color: var(--ink-3); font-weight: 500; white-space: nowrap;
+}
+.step-num {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor; font-size: 13px; font-weight: 600; line-height: 1;
 }
 .steps li.now { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 61, 53, .08); }
+.steps li.now .step-num { background: var(--action); border-color: var(--action); color: var(--surface); }
 .steps li.done { color: var(--green); font-weight: 600; }
 
 /* Beat 2: the gap as a tile, beside the work sample */
 .tile-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
-.hero-tile, .side-tile { display: flex; flex-direction: column; min-height: 340px; padding: 28px; border-radius: 20px; }
+.hero-tile, .side-tile { display: flex; flex-direction: column; min-height: 300px; padding: 28px; border-radius: 20px; }
 .hero-tile { background: var(--peach); }
 .side-tile { background: var(--rail); }
 .tile-kicker { font-size: 15px; font-weight: 500; color: var(--ink-2); }
-.tile-title { margin-top: 8px; font-size: 36px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
-.side-tile .tile-title { font-size: 24px; line-height: 1.25; }
+.tile-title { margin-top: 8px; font-size: 44px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+.side-tile .tile-title { font-size: 26px; line-height: 1.25; }
 .tile-sub { margin-top: 8px; font-size: 17px; color: var(--ink-2); }
 .tile-foot { margin-top: auto; padding-top: 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.tile-stat b { display: block; font-size: 56px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+.tile-stat b { display: block; font-size: 64px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .tile-stat span { display: block; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 
 /* Buttons */
@@ -239,7 +250,7 @@ th {
   padding: 9px 14px; border-bottom: 1px solid var(--line);
 }
 th.num { text-align: right; }
-td { height: 44px; padding: 4px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background .35s; }
+td { height: 40px; padding: 4px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background .35s; }
 tr:last-child td { border-bottom: 0; }
 td.line { width: 44px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 td.num { font-family: var(--mono); font-size: 14px; font-weight: 500; text-align: right; }
@@ -279,24 +290,24 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
 .course-meta { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
 
 /* Beat 4: certify */
-.ticks { display: grid; gap: 16px; }
+.ticks { display: grid; gap: 18px; margin-bottom: 8px; }
 .tick { display: flex; align-items: center; gap: 16px; animation: rise .4s ease-out both; }
 .tick svg { flex-shrink: 0; width: 28px; height: 28px; }
-.tick-title { display: block; font-size: 22px; font-weight: 500; line-height: 1.25; }
-.tick-sub { display: block; font-size: 16px; color: var(--ink-2); }
+.tick-title { display: block; font-size: 24px; font-weight: 500; line-height: 1.25; }
+.tick-sub { display: block; font-size: 17px; color: var(--ink-2); }
 .tick.second { animation-delay: .35s; }
 .retest summary { margin-bottom: 8px; }
 .badge {
   flex: 1; display: flex; align-items: center; gap: 16px; padding: 20px var(--inset); border-radius: 20px;
   background: var(--action); color: var(--surface); animation: pop .5s ease-out both;
 }
-.badge-title { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.badge-title { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
 .badge-sub { font-family: var(--mono); font-size: 14px; opacity: .8; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; animation: rise .4s ease-out .3s both; }
-.tile { background: var(--peach); border-radius: 20px; padding: 22px var(--inset); }
+.tile { background: var(--peach); border-radius: 20px; padding: 24px 28px; }
 .tile + .tile { background: var(--lime); }
-.tile-num { font-size: 64px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-.tile-label { margin-top: 10px; font-size: 17px; color: var(--ink); }
+.tile-num { font-size: 72px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+.tile-label { margin-top: 10px; font-size: 18px; color: var(--ink); }
 
 /* "Two weeks later" */
 .caption {
@@ -317,9 +328,10 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
 /* ---------- Under 768px: one column ---------- */
 @media (max-width: 767px) {
   :root { --inset: 18px; }
-  .top { padding: 14px 16px 0; gap: 10px; }
-  .top-row { flex-wrap: wrap; gap: 10px; }
-  .job-title { font-size: 26px; white-space: normal; }
+  .top { padding: 14px 16px 0; }
+  .job-title { font-size: 26px; }
+  .must { margin-top: 10px; gap: 6px; }
+  .must li { height: 30px; padding: 0 10px; font-size: 13px; }
   .layout { grid-template-columns: 1fr; padding: 12px 16px 16px; gap: 20px; }
   .left-head { flex-direction: column; align-items: flex-start; }
   .toggle { width: 100%; justify-content: space-between; }
@@ -331,7 +343,9 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
   .stakes-nums b { font-size: 44px; }
   .p-head { flex-direction: column; align-items: stretch; }
   .p-name { font-size: 28px; }
-  .steps li { flex: 1; justify-content: center; padding: 0 6px; font-size: 13px; }
+  .steps li { gap: 6px; padding: 0 4px; font-size: 13px; }
+  .steps li .step-num { width: 18px; height: 18px; font-size: 11px; }
+  .steps li svg { width: 18px; height: 18px; }
   .ws-head { flex-direction: column; align-items: flex-start; gap: 4px; }
   .sent { white-space: normal; }
   .tick-title { font-size: 19px; }
@@ -339,10 +353,11 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
   .badge-sub { font-size: 12px; }
   .tile-row { grid-template-columns: 1fr; }
   .hero-tile, .side-tile { min-height: 0; }
+  .tile-label { font-size: 16px; }
   .tile-title { font-size: 30px; }
   .tile-foot { flex-wrap: wrap; }
   .result { grid-template-columns: auto 1fr; }
   .course { flex-direction: column; align-items: stretch; }
-  .tile-num { font-size: 48px; }
+  .tile-num { font-size: 56px; }
   .caption { font-size: 36px; }
 }

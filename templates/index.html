@@ -11,25 +11,18 @@
 </head>
 <body>
   <header class="top">
-    <div class="top-row">
-      <div class="title-wrap">
-        <h1 class="job-title" id="job-title"></h1>
-        <span class="tag">Class project · not affiliated with Robert Half</span>
-      </div>
-      <div class="status" id="status" data-state="risk" aria-live="polite">
-        <span class="status-dot"></span><span id="status-text"></span>
-      </div>
+    <p class="order-facts" id="order-facts"></p>
+    <div class="title-row">
+      <h1 class="job-title" id="job-title"></h1>
+      <span class="filled" id="status-text" hidden>Filled</span>
     </div>
     <ul class="must" id="must" aria-label="Must-know skills"></ul>
   </header>
 
   <main class="layout">
     <section class="left" aria-label="Contractors">
-      <div class="left-head">
-        <div class="proven">
-          <span class="proven-count" id="proven-count">0</span>
-          <span class="meta-label">proven matches</span>
-        </div>
+      <div class="left-head" id="status" data-state="risk" aria-live="polite">
+        <p class="proven"><span class="proven-count" id="proven-count">0</span><span class="meta-label" id="proven-label">proven matches</span></p>
         <button class="toggle" id="osa-toggle" role="switch" aria-checked="false">
           <span class="toggle-label">One skill away</span>
           <span class="toggle-track"><span class="toggle-knob"></span></span>
