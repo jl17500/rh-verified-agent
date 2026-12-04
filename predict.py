@@ -14,7 +14,7 @@ from record import RECORD_BAR_RATING
 from skills import DATA_DIR, REFERENCE_YEAR
 
 LIKELY, POSSIBLE = 0.70, 0.40  # label thresholds, fixed before the data was generated
-TRAINED_ON = "trained on sample placements"
+SOURCE = "In the sample data"
 
 
 def load_model(path=DATA_DIR / "model.json") -> dict:
@@ -60,9 +60,8 @@ def evidence(features: dict, transitions: pd.DataFrame | None = None) -> dict:
     f = like_her(features)
     rows = df[(df["had_adjacent_skill"] == f["had_adjacent_skill"]) & (df["avg_rating_before"] >= f["min_rating"])]
     total, good = len(rows), int(rows["rated_4_plus_after"].sum())
-    adjacent = "already had the adjacent skill" if f["had_adjacent_skill"] else "without the adjacent skill"
-    line = (f"Across all skill moves, {good} of {total} contractors like her ({f['min_rating']:g}★+, {adjacent}) "
-            f"were rated {RECORD_BAR_RATING:.1f}+ afterwards · {TRAINED_ON}")
+    line = (f"{SOURCE}, {good} of {total} similar contractors were rated {RECORD_BAR_RATING:.1f}+ "
+            f"after learning a new skill.")
     return {"total": total, "rated_4_plus": good, "like_her": f, "line": line}
 
 

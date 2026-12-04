@@ -1,4 +1,3 @@
-Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference.
-Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match.
-Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item.
-The other lines look correct.
+Line 4: matched 12,400.00 to 12,500.00.
+Line 5: INV-2026-001 is matched twice.
+Line 7: Acme Corp paid against a Beta Ltd invoice.

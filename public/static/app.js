@@ -70,7 +70,7 @@
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
         <div class="card-head"><div class="name">${esc(c.name)}${cert}</div>${readyChip(c)}</div>
-        <div class="gap-line"><span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} · missing</span><span class="chip-missing">${esc(c.missing[0])}</span></div>
+        <div class="gap-line"><span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span><span class="chip-missing">${esc(c.missing[0])}</span></div>
         <details class="why"><summary>Why?</summary>
           <p>${esc(c.readiness_reason)}</p>
           ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
@@ -91,7 +91,7 @@
         : esc(c.reason)))
       .join("");
     $("#new-rh").innerHTML = data.new_to_rh
-      .map((c) => quietCard(c, c.path === "work_sample" ? "New · take the work sample" : "New"))
+      .map((c) => quietCard(c, c.path === "work_sample" ? "Can take the work sample" : "No record yet"))
       .join("");
     document.querySelectorAll(".card.osa").forEach((el) => {
       el.addEventListener("click", (e) => { if (!e.target.closest("details")) select(el.dataset.id); });
@@ -154,7 +154,7 @@
       ${result
         ? `<div class="result">
              <div class="result-num">${result.score} of ${result.out_of}</div>
-             <div class="result-line">${missed ? `missed: ${esc(short(missed.kind))} → week ${missed.week}` : "nothing missed"}</div>
+             <div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>
            <div class="course">${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd}</div>
@@ -167,8 +167,8 @@
     const certified = state.certified;
     return `${head(c)}
       <div class="ticks">
-        <div class="tick">${ICON.solid()}<span>Work sample ${r.score} of ${r.out_of}</span></div>
-        <div class="tick second">${ICON.solid()}<span>Course done · retest passed</span></div>
+        <div class="tick">${ICON.solid()}<span>Scored ${r.score} of ${r.out_of} on the work sample</span></div>
+        <div class="tick second">${ICON.solid()}<span>Finished the course and passed the retest</span></div>
       </div>
       <div class="actions near">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>

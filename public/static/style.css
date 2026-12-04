@@ -54,7 +54,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Layout ---------- */
 .layout {
   flex: 1; min-height: 0; display: grid; grid-template-columns: 464px minmax(0, 1fr);
-  gap: 32px; padding: 20px 40px 8px;
+  gap: 32px; padding: 20px 40px 24px;
 }
 .left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .left-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -106,7 +106,7 @@ details summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: v
 details summary:hover { color: var(--ink); }
 .why { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .why p { margin-top: 4px; }
-.evidence { font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.evidence { color: var(--ink-2); }
 .cert-mark { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--green); }
 
 .group h2 { font-size: 13px; font-family: var(--mono); font-weight: 500; color: var(--ink-3); letter-spacing: 0.04em; margin: 4px 0 6px; }
@@ -211,7 +211,6 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 13.5px; }
 }
 .caption[hidden] { display: none; }
 
-.foot { padding: 6px 40px 12px; font-size: 12.5px; color: var(--ink-3); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pop { 0% { transform: scale(.96); opacity: .3; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: none; } }
@@ -236,5 +235,4 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 13.5px; }
   .result { grid-template-columns: auto 1fr; }
   .actions { flex-direction: column; align-items: stretch; }
   .caption { font-size: 32px; }
-  .foot { padding: 8px 16px 16px; }
 }

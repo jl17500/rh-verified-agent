@@ -26,8 +26,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    order at risk".
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
    2 extensions, 2 rehire requests, has 5 of 6 skills, missing "AI-assisted reconciliation".
-   Evidence line (behind "Why?"): "Across all skill moves, M of N contractors like her (4.5★+,
-   already had the adjacent skill) were rated 4.0+ afterwards · trained on sample placements".
+   Evidence line (behind "Why?"): "In the sample data, M of N similar contractors were rated 4.0+
+   after learning a new skill."
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
    by hand).
@@ -87,8 +87,8 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
    dev-only dependency) on transitions.csv and writes model.json (coefficients, feature
    names, training row count). The app loads model.json and scores in plain Python, so
    scikit-learn is never deployed. The page shows a label (Likely / Possible / Unlikely)
-   and the evidence count from similar rows, with "trained on sample placements" on the
-   same line. Never show an accuracy figure.
+   and the evidence count from similar rows, which says it comes from the sample data.
+   Never show an accuracy figure.
 2. **LLM: skill extraction.** Résumé text + order -> JSON list of skills with the line that
    supports each (copied word for word from the résumé). One run per résumé, cached.
 3. **LLM: work sample.** Order + missing skill -> a short task: an auto-matched
@@ -139,7 +139,6 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   line, "Test the gap" button -> work sample + answer + graded result -> course card ->
   "Demo: skip ahead two weeks" -> Certify -> badge.
 - Under 768px: one column, everything stacks, toggle on its own row. Check at 375x812.
-- Footer: "Class project concept · not affiliated with Robert Half · sample data."
 
 ## 8. Tests (pytest, one command, all pass, no network)
 

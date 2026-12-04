@@ -1,10 +1,10 @@
 {
   "candidate_id": "C-1042",
   "model": "openai/gpt-oss-120b",
-  "prompt_version": 3,
+  "prompt_version": 4,
   "created": "2026-12-03",
-  "input_sha256": "dbee443f2effe83b0f0d0e27bdd3cca2d19089e7524ae1b1e52a2dfda98b5294",
-  "answer": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference.\nLine 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match.\nLine 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item.\nThe other lines look correct.",
+  "input_sha256": "f4a501574165a31b438986948446ae69ad90d2d810be2b9502e44e5b72598519",
+  "answer": "Line 4: matched 12,400.00 to 12,500.00.\nLine 5: INV-2026-001 is matched twice.\nLine 7: Acme Corp paid against a Beta Ltd invoice.",
   "judgements": [
     {
       "id": "E1",
@@ -14,17 +14,17 @@
     {
       "id": "E2",
       "found": true,
-      "quote": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference."
+      "quote": "Line 4: matched 12,400.00 to 12,500.00."
     },
     {
       "id": "E3",
       "found": true,
-      "quote": "Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match."
+      "quote": "Line 5: INV-2026-001 is matched twice."
     },
     {
       "id": "E4",
       "found": true,
-      "quote": "Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item."
+      "quote": "Line 7: Acme Corp paid against a Beta Ltd invoice."
     }
   ],
   "result": {
@@ -36,21 +36,21 @@
         "line": 4,
         "kind": "amount mismatch",
         "week": 2,
-        "quote": "Line 4: GL-4001 is 12,400.00 but was matched to GAMMA-INV-2026-03 for 12,500.00, a 100.00 difference."
+        "quote": "Line 4: matched 12,400.00 to 12,500.00."
       },
       {
         "id": "E3",
         "line": 5,
         "kind": "duplicate match",
         "week": 2,
-        "quote": "Line 5: INV-2026-001 is matched to both GL-5001 and GL-5002, so it is a duplicate match."
+        "quote": "Line 5: INV-2026-001 is matched twice."
       },
       {
         "id": "E4",
         "line": 7,
         "kind": "vendor mismatch",
         "week": 1,
-        "quote": "Line 7: a payment to Acme Corp was matched to BETA-INV-2026-04, which is a Beta Ltd item."
+        "quote": "Line 7: Acme Corp paid against a Beta Ltd invoice."
       }
     ],
     "missed": [

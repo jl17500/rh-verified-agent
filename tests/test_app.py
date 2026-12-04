@@ -27,8 +27,9 @@ def test_one_skill_away_endpoint(client):
     [danielle] = body["one_skill_away"]
     assert danielle["candidate_id"] == DANIELLE
     assert danielle["readiness"] == readiness(danielle["features"])
-    assert danielle["readiness_reason"] == "rated 4.8 · has the adjacent skill · 2-week course"
-    assert danielle["evidence"]["line"].startswith("Across all skill moves, ")
+    assert danielle["readiness_reason"] == ("Rated 4.8, already does manual close in SAP, "
+                                            "and the course takes 2 weeks.")
+    assert danielle["evidence"]["line"].startswith("In the sample data, ")
     assert [e["candidate_id"] for e in body["not_proven"]] == [JESSICA]
     [marcus] = body["new_to_rh"]
     assert marcus["candidate_id"] == MARCUS and "readiness" not in marcus
@@ -103,12 +104,6 @@ def test_a_fresh_get_never_shows_certified(client):
     assert client.get("/order").get_json()["status"] == "Proven matches: 0 · order at risk"
     page = client.get("/").get_data(as_text=True)
     assert "Robert Half Certified" not in page.split('id="page-data"')[0]
-
-
-def test_footer_says_sample_data_and_not_affiliated(client):
-    page = client.get("/").get_data(as_text=True)
-    footer = page.split('<footer class="foot">')[1].split("</footer>")[0]
-    assert "Demo: sample data" in footer and "not affiliated with Robert Half" in footer
 
 
 def test_the_site_never_loads_the_llm_script_or_scikit_learn():

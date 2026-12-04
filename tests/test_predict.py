@@ -1,4 +1,4 @@
-from predict import (LIKELY, POSSIBLE, REFERENCE_YEAR, TRAINED_ON, evidence, like_her, load_transitions,
+from predict import (LIKELY, POSSIBLE, REFERENCE_YEAR, SOURCE, evidence, like_her, load_transitions,
                      readiness, readiness_label, years_experience)
 
 
@@ -34,8 +34,7 @@ def test_evidence_line_is_counted_from_the_file():
     assert rows["added_skill"].nunique() > 1  # across all skill moves
     ev = evidence(DANIELLE_FEATURES, t)
     assert (ev["total"], ev["rated_4_plus"]) == (n, m)
-    assert ev["line"] == (f"Across all skill moves, {m} of {n} contractors like her (4.5★+, already had "
-                          f"the adjacent skill) were rated 4.0+ afterwards · {TRAINED_ON}")
+    assert ev["line"] == f"{SOURCE}, {m} of {n} similar contractors were rated 4.0+ after learning a new skill."
 
 
 def test_evidence_counts_only_contractors_like_her():
