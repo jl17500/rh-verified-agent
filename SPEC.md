@@ -153,12 +153,14 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
-- Top: the order with its 6 must-know chips (one line at 1440) and the status pill.
-- Left: "Proven matches: 0", then the "One skill away" toggle (large, labelled), then the list.
+- Top: title and status pill on one row; the 6 must-know chips on the row below (one line at 1440).
+- Left: the proven-matches count, then the "One skill away" toggle (large, labelled), then the list.
   Below: "Not a proven match" (Jessica) and "New to Robert Half" (Marcus).
-- Right panel for the selected candidate: record summary, missing skill chip (dashed), evidence
-  line, "Test the gap" button -> work sample + answer + graded result -> course card ->
-  "Demo: skip ahead two weeks" -> Certify -> badge.
+- Right panel for the selected candidate: a peach tile with the missing skill, the orders it
+  blocks and "Test the gap", beside a tile for the work sample -> work sample table (one line
+  per row) + answer + graded result -> course card holding "Demo: skip ahead two weeks" ->
+  Certify -> badge and the two closing tiles.
+- Type: Figtree, body 15px at weight 450, display sizes at 500. No outlines on cards or tiles.
 - Under 768px: one column, everything stacks, toggle on its own row. Check at 375x812.
 
 ## 8. Tests (pytest, one command, all pass, no network)

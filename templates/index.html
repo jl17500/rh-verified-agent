@@ -6,27 +6,29 @@
   <title>One Skill Away</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="top">
-    <div class="title-wrap">
-      <h1 class="job-title" id="job-title"></h1>
-      <span class="tag">Class project · not affiliated with Robert Half</span>
+    <div class="top-row">
+      <div class="title-wrap">
+        <h1 class="job-title" id="job-title"></h1>
+        <span class="tag">Class project · not affiliated with Robert Half</span>
+      </div>
+      <div class="status" id="status" data-state="risk" aria-live="polite">
+        <span class="status-dot"></span><span id="status-text"></span>
+      </div>
     </div>
     <ul class="must" id="must" aria-label="Must-know skills"></ul>
-    <div class="status" id="status" data-state="risk" aria-live="polite">
-      <span class="status-dot"></span><span id="status-text"></span>
-    </div>
   </header>
 
   <main class="layout">
     <section class="left" aria-label="Contractors">
       <div class="left-head">
         <div class="proven">
-          <span class="meta-label">Proven matches</span>
           <span class="proven-count" id="proven-count">0</span>
+          <span class="meta-label">proven matches</span>
         </div>
         <button class="toggle" id="osa-toggle" role="switch" aria-checked="false">
           <span class="toggle-label">One skill away</span>

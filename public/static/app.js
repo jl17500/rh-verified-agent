@@ -32,6 +32,8 @@
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#DDEFE5"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#1F7A57" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     solid: (s = 22) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1F7A57"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    tick: (s = 14) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     warn: (s = 16) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B2402A" stroke="#B2402A" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
     seal:
@@ -87,9 +89,9 @@
   const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
 
   // The missing skill and how many open orders it holds up (from data/open_orders.csv).
-  function missingChip(c, big = false) {
+  function missingChip(c) {
     const n = c.demand?.open_orders;
-    return chip(`${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}`, `amber dashed${big ? " big" : ""}`);
+    return chip(`${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}`, "amber dashed");
   }
 
   // Record, gap and evidence rows, all from the data. One dot per similar contractor; filled = rated 4.0+ after.
@@ -168,11 +170,25 @@
     return `<div class="p-head"><div class="p-name">${esc(c.name)}</div>${stepsHTML()}</div>`;
   }
 
-  function profileHTML(c) {
+  // The gap as a tile with the one action, beside what the test is.
+  function profileHTML(c, task) {
+    const n = c.demand?.open_orders;
     return `${head(c)}
-      <div class="start">
-        <div class="start-line">Missing ${missingChip(c, true)}</div>
-        <button class="btn" id="test-gap">Test the gap</button>
+      <div class="tile-row">
+        <div class="hero-tile">
+          <p class="tile-kicker">Missing skill</p>
+          <h2 class="tile-title">${esc(c.missing[0])}</h2>
+          <p class="tile-sub">${c.course.weeks}-week course</p>
+          <div class="tile-foot">
+            ${n ? `<div class="tile-stat"><b>${n}</b><span>open orders blocked</span></div>` : "<span></span>"}
+            <button class="btn" id="test-gap">Test the gap</button>
+          </div>
+        </div>
+        <div class="side-tile">
+          <p class="tile-kicker">Work sample</p>
+          <h3 class="tile-title">Find what the AI matched wrong</h3>
+          <div class="tile-foot"><div class="tile-stat"><b>${task.rows.length}</b><span>AI-matched lines</span></div></div>
+        </div>
       </div>`;
   }
 
@@ -195,12 +211,13 @@
     const rows = task.rows.map((r) => {
       const m = byLine[r.line];
       const mark = !m ? "" : m.status === "found"
-        ? `<span class="mark-in" title="Found">${ICON.check(16)}${esc(why(m.kind, r))}</span>`
-        : `<span class="mark-in" title="Missed">${ICON.warn(15)}Missed: ${esc(why(m.kind, r))}</span>`;
+        ? `<span class="pill found" title="Found">${ICON.tick(13)}${esc(why(m.kind, r))}</span>`
+        : `<span class="pill missed" title="Missed">${ICON.warn(13)}Missed: ${esc(why(m.kind, r))}</span>`;
       const cell = (k) => {
         if (k === "entry") return `${esc(r.gl_entry)} <span class="arrow">→</span> ${esc(r.matched_to)}`;
         const cur = { gl_amount: r.gl_currency, matched_amount: r.matched_currency }[k];
-        return cur ? `${esc(r[k])} <span class="cur">${esc(cur)}</span>` : esc(r[k]);
+        // whole-dollar amounts drop the .00 so every row stays on one line
+        return cur ? `${esc(String(r[k]).replace(/\.00$/, ""))} <span class="cur">${esc(cur)}</span>` : esc(r[k]);
       };
       return `<tr class="${m ? m.status : ""}" title="Line ${r.line}">${COLS.map(([k]) => `<td class="${cls[k]}">${cell(k)}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
     }).join("");
@@ -223,8 +240,11 @@
              <div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>
-           <div class="course">${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div>
-           <div class="actions near"><button class="btn ghost" id="skip">Demo: skip ahead two weeks</button></div>`
+           <div class="course">
+             <div><div class="course-title">${esc(course.course)}</div>
+               <div class="course-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div></div>
+             <button class="btn ghost" id="skip">Demo: skip ahead two weeks</button>
+           </div>`
         : `<p class="grading">Grading…</p>`}`;
   }
 
@@ -237,7 +257,7 @@
         <div class="tick">${ICON.solid()}<span>Scored ${r.score} of ${r.out_of} on the work sample</span></div>
         <div class="tick second">${ICON.solid()}<span>${missed ? `Retest: caught the ${esc(short(missed.kind))} error she missed` : "Finished the course and passed the retest"}</span></div>
       </div>
-      <div class="actions near">${certified
+      <div class="actions">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
@@ -274,7 +294,7 @@
     }
     panel.className = "panel";
     if (state.stage === "profile") {
-      panel.innerHTML = profileHTML(c);
+      panel.innerHTML = profileHTML(c, await get(`/worksample/${c.candidate_id}`));
       $("#test-gap").addEventListener("click", testGap);
     } else if (state.stage === "sample") {
       const [task, grade] = await Promise.all([get(`/worksample/${c.candidate_id}`), get(`/grade/${c.candidate_id}`)]);
