@@ -26,10 +26,11 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    order at risk".
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
    2 extensions, 2 rehire requests, has 5 of 6 skills, missing "AI-assisted reconciliation".
-   Evidence line under her: "Of the N contractors rated 4.0+ who moved from manual close to
-   SAP automation, M were rated 4.0+ afterwards · trained on sample placements". It counts
-   only contractors who met the record bar before the move (avg_rating_before >= 4.0); N and
-   M are read from transitions.csv (not set by hand).
+   Evidence line (behind "Why?"): "Across all skill moves, M of N contractors like her (4.5★+,
+   already had the adjacent skill) were rated 4.0+ afterwards · trained on sample placements".
+   It counts every transitions.csv row, all skill moves (the data the model learned from), with
+   had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
+   by hand).
 3. 14-22s. "Test the gap". An AI-generated work sample appears: an auto-matched
    reconciliation with 4 planted errors, "find what the matching got wrong". Her answer is
    already filled in. Graded result: "3 of 4. Missed the intercompany mismatch, covered in

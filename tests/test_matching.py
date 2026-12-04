@@ -8,7 +8,6 @@ from matching import (NEW_TO_RH_NOTE, certify_rule, find, first_record_entry, lo
                       missing_skills, load_order)
 from predict import evidence, readiness
 from record import work_record
-from skills import GAPS
 
 AI = "AI-assisted reconciliation"
 
@@ -42,7 +41,7 @@ def test_danielle_label_is_the_models_own_output(result):
     [danielle] = result["one_skill_away"]
     assert danielle["readiness"] == readiness(danielle["features"])
     assert danielle["readiness"]["label"] != "Unlikely"
-    assert danielle["evidence"] == evidence(GAPS[AI], danielle["features"])
+    assert danielle["evidence"] == evidence(danielle["features"])
 
 
 def test_jessica_is_not_proven_with_the_reason(result):

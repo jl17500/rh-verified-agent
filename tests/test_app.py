@@ -28,7 +28,7 @@ def test_one_skill_away_endpoint(client):
     assert danielle["candidate_id"] == DANIELLE
     assert danielle["readiness"] == readiness(danielle["features"])
     assert danielle["readiness_reason"] == "rated 4.8 · has the adjacent skill · 2-week course"
-    assert danielle["evidence"]["line"].startswith("Of 1 contractor like her who moved from manual close")
+    assert danielle["evidence"]["line"].startswith("Across all skill moves, ")
     assert [e["candidate_id"] for e in body["not_proven"]] == [JESSICA]
     [marcus] = body["new_to_rh"]
     assert marcus["candidate_id"] == MARCUS and "readiness" not in marcus
