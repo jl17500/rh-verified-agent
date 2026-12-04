@@ -65,13 +65,16 @@
   }
 
   function osaCard(c) {
-    const cert = state.certified && state.certified.candidate_id === c.candidate_id
-      ? `<span class="cert-mark">${ICON.check(16)}Certified</span>` : "";
+    const done = state.certified?.candidate_id === c.candidate_id;  // certified: the gap is closed
+    const cert = done ? `<span class="cert-mark">${ICON.check(16)}Certified</span>` : "";
+    const skills = done
+      ? `<span><b>${c.summary.avg_rating}★</b> · ${c.of} of ${c.of} skills</span><span class="chip-have">${esc(c.missing[0])}</span>`
+      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span><span class="chip-missing">${esc(c.missing[0])}</span>`;
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
         <div class="card-head"><div class="name">${esc(c.name)}${cert}</div>${readyChip(c)}</div>
-        <div class="gap-line"><span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span><span class="chip-missing">${esc(c.missing[0])}</span></div>
-        <details class="why"><summary>Why?</summary>
+        <div class="gap-line">${skills}</div>
+        <details class="why" open><summary>Why?</summary>
           <p>${esc(c.readiness_reason)}</p>
           ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
         </details>
@@ -83,7 +86,7 @@
   }
 
   function renderLeft() {
-    $("#proven-count").textContent = data.proven.length;
+    $("#proven-count").textContent = data.proven.length + (state.certified ? 1 : 0);
     $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
     $("#not-proven").innerHTML = data.not_proven
       .map((c) => quietCard(c, c.summary
