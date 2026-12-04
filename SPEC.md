@@ -38,13 +38,15 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    by hand).
 3. 14-22s. "Test the gap". An AI-generated work sample appears: an auto-matched
    reconciliation with 4 planted errors, "find what the matching got wrong". Her answer is
-   already filled in: "Sent to Danielle · completed in 18 min". The AI's column is "AI match".
+   already filled in: "Sent to Danielle · completed in 18 min". Columns: #, Description, Amount,
+   AI match, Status (ledger refs are in each row's tooltip). In a flagged row the AI's wrong value
+   (12,500, CAD) is in the row's colour.
    Each flagged row says why in a few words, read from the row: "Off by $100", "Duplicate
    invoice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
    intercompany mismatch, covered in week 1 of the course." Course card: "AI-assisted
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
-4. 22-30s. Caption "Two weeks later". Second tick: "Retest: caught the intercompany error she
-   missed". Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
+4. 22-30s. Caption "Two weeks later". Ticks: "Work sample / Scored 3 of 4" and "Live retest with
+   recruiter / Caught the intercompany error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
    Certified" appears; then the count goes 0 to 1, her pill to "Certified" and the sixth chip
    green ("6 of 6"); then the order flips to "Filled". Under the badge, two tiles: N−1 "more open orders need this
    skill" and K−1 "contractors one course away" (K from bench.csv, which includes her, so both
@@ -53,7 +55,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 Below the fold (not in the video): Jessica Thornton claims all 6 skills on her résumé but
 is not a proven match (rating 3.1, 2 early exits). Marcus Delgado is new to Robert Half and also one
 skill away; his card shows chips "In database", "Never placed", "5 of 6 on résumé", "Not yet
-tested" and a "Send work sample" button (on click: "Sent", "Sample sent"; nothing is stored).
+tested" and a tab on the card's right edge, "Send sample", that slides out to "Send work
+sample →" on hover or focus (on click: the tab reads "Sent", the chip "Sample sent"; nothing is
+stored).
 
 Card style: chips for labels and statuses, in the job's skill-chip shape. The one headline number
 (★ rating, readiness %) stays plain text. Grey = fact, amber = open item (missing skill, not yet
@@ -160,7 +164,10 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   blocks and "Test the gap", beside a tile for the work sample -> work sample table (one line
   per row) + answer + graded result -> course card holding "Demo: skip ahead two weeks" ->
   Certify -> badge and the two closing tiles.
-- Type: Figtree, body 15px at weight 450, display sizes at 500. No outlines on cards or tiles.
+- Type: Figtree, body 16px at weight 450, display sizes at 500. Read from the back of a room:
+  nothing under 14px except the fine print. No outlines on cards or tiles.
+- Alignment: text is left-aligned; items in a row are centred on each other; the beat 2 tiles and
+  the beat 4 ending sit in the middle of the space under the panel heading.
 - Under 768px: one column, everything stacks, toggle on its own row. Check at 375x812.
 
 ## 8. Tests (pytest, one command, all pass, no network)

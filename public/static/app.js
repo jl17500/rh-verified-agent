@@ -64,7 +64,7 @@
       .map((s) => {
         const note = o.skill_notes?.[s];
         const cls = [note ? "new" : "", !c ? "" : !has(s) ? "gap" : done && c.missing.includes(s) ? "has closed" : "has"].join(" ").trim();
-        return `<li${cls ? ` class="${cls}"` : ""} title="${esc(note || "")}">${has(s) ? ICON.check(13) : ""}${esc(s)}</li>`;
+        return `<li${cls ? ` class="${cls}"` : ""} title="${esc(note || "")}">${has(s) ? ICON.check(16) : ""}${esc(s)}</li>`;
       })
       .join("");
   }
@@ -131,8 +131,9 @@
   function newCard(c) {
     const sent = state.sent[c.candidate_id];
     const action = c.path !== "work_sample" ? ""
-      : sent ? `<span class="sent-note">${ICON.check(14)}Sent</span>`
-      : `<button class="btn small ghost send" data-id="${c.candidate_id}">Send work sample</button>`;
+      : sent ? `<span class="side-tab done" role="status"><span class="v">Sent</span></span>`
+      : `<button class="side-tab send" data-id="${c.candidate_id}" aria-label="Send work sample">
+           <span class="v" aria-hidden="true">Send sample</span><span class="h" aria-hidden="true">Send work sample <span>→</span></span></button>`;
     const chips = chip("In database") + chip(c.summary ? plural(c.summary.placements, "placement") : "Never placed")
       + chip(`${c.has} of ${c.of} on résumé`) + chip(sent ? "Sample sent" : "Not yet tested", "amber");
     return `<li class="card quiet new"><span class="name">${esc(c.name)}</span>${action}<span class="chips row">${chips}</span></li>`;
@@ -163,7 +164,7 @@
     const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
     const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
     return `<ol class="steps">${STEPS.map((s, i) =>
-      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(14) : ""}${s}</li>`).join("")}</ol>`;
+      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(16) : ""}${s}</li>`).join("")}</ol>`;
   }
 
   function head(c) {
@@ -193,7 +194,7 @@
   }
 
   // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
-  const COLS = [["entry", "Entry"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
+  const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
   const num = (s) => Number(String(s).replace(/,/g, ""));
 
   // What was wrong with a flagged row, in a few words, read from the row itself.
@@ -207,22 +208,29 @@
 
   function tableHTML(task, marks) {
     const byLine = Object.fromEntries((marks || []).map((m) => [m.line, m]));
-    const cls = { entry: "ref", gl_amount: "num", matched_amount: "num", description: "desc" };
+    const cls = { line: "line", gl_amount: "num", matched_amount: "num", description: "desc" };
     const rows = task.rows.map((r) => {
       const m = byLine[r.line];
       const mark = !m ? "" : m.status === "found"
-        ? `<span class="pill found" title="Found">${ICON.tick(13)}${esc(why(m.kind, r))}</span>`
-        : `<span class="pill missed" title="Missed">${ICON.warn(13)}Missed: ${esc(why(m.kind, r))}</span>`;
+        ? `<span class="pill found" title="Found">${ICON.tick(15)}${esc(why(m.kind, r))}</span>`
+        : `<span class="pill missed" title="Missed">${ICON.warn(15)}Missed: ${esc(why(m.kind, r))}</span>`;
+      // In a flagged row, the AI's value that differs from the ledger is marked.
+      const diffAmt = m && num(r.gl_amount) !== num(r.matched_amount);
+      const diffCur = m && r.gl_currency !== r.matched_currency;
       const cell = (k) => {
-        if (k === "entry") return `${esc(r.gl_entry)} <span class="arrow">→</span> ${esc(r.matched_to)}`;
+        if (k === "line") return esc(r.line);
+        if (k === "matched_amount") {
+          const amt = esc(String(r[k]).replace(/\.00$/, ""));
+          return `${diffAmt ? `<span class="diff">${amt}</span>` : amt} <span class="cur${diffCur ? " diff" : ""}">${esc(r.matched_currency)}</span>`;
+        }
         const cur = { gl_amount: r.gl_currency, matched_amount: r.matched_currency }[k];
         // whole-dollar amounts drop the .00 so every row stays on one line
         return cur ? `${esc(String(r[k]).replace(/\.00$/, ""))} <span class="cur">${esc(cur)}</span>` : esc(r[k]);
       };
-      return `<tr class="${m ? m.status : ""}" title="Line ${r.line}">${COLS.map(([k]) => `<td class="${cls[k]}">${cell(k)}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
+      return `<tr class="${m ? m.status : ""}" title="${esc(r.gl_entry)} → ${esc(r.matched_to)}">${COLS.map(([k]) => `<td class="${cls[k]}">${cell(k)}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
     }).join("");
     return `<div class="table-wrap"><table>
-      <thead><tr>${COLS.map(([, h]) => `<th>${h}</th>`).join("")}<th>Status</th></tr></thead>
+      <thead><tr>${COLS.map(([k, h]) => `<th class="${cls[k] === "num" ? "num" : ""}">${h}</th>`).join("")}<th>Status</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
   }
 
@@ -254,15 +262,17 @@
     const certified = state.certified;
     return `${head(c)}
       <div class="ticks">
-        <div class="tick">${ICON.solid()}<span>Scored ${r.score} of ${r.out_of} on the work sample</span></div>
-        <div class="tick second">${ICON.solid()}<span>${missed ? `Retest: caught the ${esc(short(missed.kind))} error she missed` : "Finished the course and passed the retest"}</span></div>
+        <div class="tick">${ICON.solid()}<span><span class="tick-title">Work sample</span>
+          <span class="tick-sub">Scored ${r.score} of ${r.out_of}</span></span></div>
+        <div class="tick second">${ICON.solid()}<span><span class="tick-title">Live retest with recruiter</span>
+          <span class="tick-sub">${missed ? `Caught the ${esc(short(missed.kind))} error she missed` : "Passed"}</span></span></div>
       </div>
       <div class="actions">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
       ${certified && c.demand ? demandHTML(c.demand) : ""}
-      <details class="retest"><summary>Show retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
+      <details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
   }
 
   // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
