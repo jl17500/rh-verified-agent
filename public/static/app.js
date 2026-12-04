@@ -5,6 +5,8 @@
   const data = JSON.parse(document.getElementById("page-data").textContent);
   const STEPS = ["Test the gap", "Close the gap", "Certify"];
   const CAPTION_MS = 1200;
+  const STAGGER_MS = 333;   // ending: badge, then the count, then Filled
+  const ANSWER_MIN = 18;    // demo: how long her saved answer took
   const state = {
     on: false,           // "One skill away" toggle
     selected: null,      // candidate id in the right panel
@@ -43,13 +45,25 @@
     const o = data.order;
     $("#job-title").textContent = o.title;
     $("#job-title").title = [o.terms, o.location, o.rate].join(" · ");
-    $("#must").innerHTML = o.must_know
+    renderMust();
+    renderStatus();
+  }
+
+  // With a one-skill-away contractor selected: "5 of 6", a tick on each skill she has, the gap dashed.
+  // Certified: the gap turns green.
+  function renderMust() {
+    const o = data.order;
+    const c = state.selected && data.one_skill_away.find((x) => x.candidate_id === state.selected);
+    const done = c && isCertified(c);
+    const has = (s) => c && (done || !c.missing.includes(s));
+    const count = c ? `<li class="count">${done ? o.must_know.length : c.has} of ${o.must_know.length}</li>` : "";
+    $("#must").innerHTML = count + o.must_know
       .map((s) => {
         const note = o.skill_notes?.[s];
-        return `<li${note ? ' class="new"' : ""} title="${esc(note || "")}">${esc(s)}</li>`;
+        const cls = [note ? "new" : "", !c ? "" : !has(s) ? "gap" : done && c.missing.includes(s) ? "has closed" : "has"].join(" ").trim();
+        return `<li${cls ? ` class="${cls}"` : ""} title="${esc(note || "")}">${has(s) ? ICON.check(13) : ""}${esc(s)}</li>`;
       })
       .join("");
-    renderStatus();
   }
 
   function renderStatus() {
@@ -107,6 +121,7 @@
 
   function renderLeft() {
     $("#proven-count").textContent = data.proven.length + (state.certified ? 1 : 0);
+    renderMust();
     $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
     $("#not-proven").innerHTML = data.not_proven
       .map((c) => quietCard(c, c.summary
@@ -145,7 +160,17 @@
   }
 
   // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
-  const COLS = [["entry", "Entry"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "Matched amount"]];
+  const COLS = [["entry", "Entry"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
+  const num = (s) => Number(String(s).replace(/,/g, ""));
+
+  // What was wrong with a flagged row, in a few words, read from the row itself.
+  function why(kind, r) {
+    if (/amount/.test(kind)) return `Off by $${Math.abs(num(r.gl_amount) - num(r.matched_amount)).toLocaleString("en-US")}`;
+    if (/duplicate/.test(kind)) return "Duplicate invoice";
+    if (/vendor/.test(kind)) return "Wrong vendor";
+    if (/intercompany/.test(kind)) return `${r.gl_currency} matched to ${r.matched_currency}`;
+    return short(kind);
+  }
 
   function tableHTML(task, marks) {
     const byLine = Object.fromEntries((marks || []).map((m) => [m.line, m]));
@@ -153,8 +178,8 @@
     const rows = task.rows.map((r) => {
       const m = byLine[r.line];
       const mark = !m ? "" : m.status === "found"
-        ? `<span class="mark-in">${ICON.check(16)}Found</span>`
-        : `<span class="mark-in">${ICON.warn(15)}Missed</span>`;
+        ? `<span class="mark-in" title="Found">${ICON.check(16)}${esc(why(m.kind, r))}</span>`
+        : `<span class="mark-in" title="Missed">${ICON.warn(15)}Missed: ${esc(why(m.kind, r))}</span>`;
       const cell = (k) => {
         if (k === "entry") return `${esc(r.gl_entry)} <span class="arrow">→</span> ${esc(r.matched_to)}`;
         const cur = { gl_amount: r.gl_currency, matched_amount: r.matched_currency }[k];
@@ -172,7 +197,8 @@
     const missed = result?.missed?.[0];
     const course = c.course;
     return `${head(c)}
-      <div class="ws-title">Work sample · ${esc(task.skill)}</div>
+      <div class="ws-head"><div class="ws-title">Work sample · ${esc(task.skill)}</div>
+        <div class="sent">Sent to ${esc(c.name.split(" ")[0])} · completed in ${ANSWER_MIN} min</div></div>
       ${tableHTML(task, result ? grade.marks : null)}
       ${result
         ? `<div class="result">
@@ -180,18 +206,19 @@
              <div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>
-           <div class="course">${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd}</div>
+           <div class="course">${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div>
            <div class="actions"><button class="btn ghost" id="skip">Demo: skip ahead two weeks</button></div>`
         : `<p class="grading">Grading…</p>`}`;
   }
 
   function laterHTML(c, grade, retest) {
     const r = grade.result;
+    const missed = r.missed?.[0];
     const certified = state.certified;
     return `${head(c)}
       <div class="ticks">
         <div class="tick">${ICON.solid()}<span>Scored ${r.score} of ${r.out_of} on the work sample</span></div>
-        <div class="tick second">${ICON.solid()}<span>Finished the course and passed the retest</span></div>
+        <div class="tick second">${ICON.solid()}<span>${missed ? `Retest: caught the ${esc(short(missed.kind))} error she missed` : "Finished the course and passed the retest"}</span></div>
       </div>
       <div class="actions near">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
@@ -207,12 +234,19 @@
     return `<div class="tiles">${tile(d.open_orders - 1, "more open orders need this skill")}${tile(d.one_course_away - 1, "contractors one course away")}</div>`;
   }
 
+  // Opening frame: what the order is worth and why it is stuck. Value = rate x 40 h x 52 / 12 x months.
+  function stakesHTML() {
+    const o = data.order;
+    const value = num(o.rate.replace(/[^0-9.,]/g, "")) * 40 * 52 / 12 * parseInt(o.terms, 10);
+    return `<p class="stakes"><b>$${Math.round(value / 1000)}K order</b> · no proven contractor has all ${o.must_know.length} skills</p>`;
+  }
+
   async function renderPanel() {
     const panel = $("#panel");
     const c = state.selected && byId(state.selected);
     if (!c || state.stage === "idle") {
       panel.className = "panel empty";
-      panel.innerHTML = state.on ? "<p>Select a contractor.</p>" : "<p>Turn on <b>One skill away</b></p>";
+      panel.innerHTML = state.on ? "<p>Select a contractor.</p>" : stakesHTML();
       return;
     }
     panel.className = "panel";
@@ -288,9 +322,11 @@
     }
     state.certified = body;
     state.stage = "certified";
-    renderStatus();
-    renderLeft();
-    renderPanel();
+    await renderPanel();      // the badge
+    await wait(STAGGER_MS);
+    renderLeft();             // the count goes to 1, her pill, the sixth chip
+    await wait(STAGGER_MS);
+    renderStatus();           // Filled, last
   }
 
   $("#osa-toggle").addEventListener("click", () => setToggle(!state.on));

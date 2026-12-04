@@ -23,24 +23,30 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid". Must know: SAP,
    month-end close, account reconciliation, intercompany accounting, variance analysis,
    AI-assisted reconciliation (reviewing auto-matched output). Status: "Proven matches: 0 ·
-   order at risk". Header tag: "Class project · not affiliated with Robert Half".
+   order at risk". Header tag: "Class project · not affiliated with Robert Half". The empty
+   panel shows the stakes: "$57K order · no proven contractor has all 6 skills" (rate × 40 h ×
+   52 / 12 × months, from job_order.json).
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
    9 of 9 contracts completed, 4 extensions, has 5 of 6 skills. The dashed missing chip reads
    "AI-assisted reconciliation · blocks N orders" (N from open_orders.csv). Card rows:
    Record "9 of 9 contracts completed · 4 extensions", Gap "One skill · 2-week course",
    Evidence "27 of 43 like her succeeded" with one dot per similar contractor (filled = rated
    4.0+ after), then "Sample data · scored without name, age or address".
+   With her selected, the header chips read "5 of 6": a tick on the five she has, the sixth dashed.
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
    by hand).
 3. 14-22s. "Test the gap". An AI-generated work sample appears: an auto-matched
    reconciliation with 4 planted errors, "find what the matching got wrong". Her answer is
-   already filled in. Graded result: "3 of 4. Missed the intercompany mismatch, covered in
-   week 1 of the course." Recommended: "AI-assisted reconciliation in SAP, 2 weeks".
-4. 22-30s. Caption "Two weeks later". Second tick: course complete and retest passed on the
-   item she missed. Recruiter clicks
-   Certify, and the badge "Robert Half Certified" appears; the order flips to "Filled" and
-   her pill to "Certified". Under the badge, two tiles: N−1 "more open orders need this
+   already filled in: "Sent to Danielle · completed in 18 min". The AI's column is "AI match".
+   Each flagged row says why in a few words, read from the row: "Off by $100", "Duplicate
+   invoice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
+   intercompany mismatch, covered in week 1 of the course." Course card: "AI-assisted
+   reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
+4. 22-30s. Caption "Two weeks later". Second tick: "Retest: caught the intercompany error she
+   missed". Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
+   Certified" appears; then the count goes 0 to 1, her pill to "Certified" and the sixth chip
+   green ("6 of 6"); then the order flips to "Filled". Under the badge, two tiles: N−1 "more open orders need this
    skill" and K−1 "contractors one course away" (K from bench.csv, which includes her, so both
    drop by one: 13 and 9). The badge and tiles are the closing frame.
 
