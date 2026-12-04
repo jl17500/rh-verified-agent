@@ -29,13 +29,13 @@
   // ---------- Icons ----------
   const ICON = {
     check: (s = 18) =>
-      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#E4EFE7"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#2E7650" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#DDEFE5"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#1F7A57" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     solid: (s = 22) =>
-      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2E7650"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1F7A57"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     warn: (s = 16) =>
-      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B8341E" stroke="#B8341E" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B2402A" stroke="#B2402A" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
     seal:
-      '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2E7650"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FCFBF8" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FCFBF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1F7A57"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   const byId = (id) =>
@@ -224,7 +224,7 @@
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>
            <div class="course">${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div>
-           <div class="actions"><button class="btn ghost" id="skip">Demo: skip ahead two weeks</button></div>`
+           <div class="actions near"><button class="btn ghost" id="skip">Demo: skip ahead two weeks</button></div>`
         : `<p class="grading">Grading…</p>`}`;
   }
 
@@ -255,14 +255,20 @@
   function stakesHTML() {
     const o = data.order;
     const value = num(o.rate.replace(/[^0-9.,]/g, "")) * 40 * 52 / 12 * parseInt(o.terms, 10);
-    return `<p class="stakes"><b>$${Math.round(value / 1000)}K order</b> · no proven contractor has all ${o.must_know.length} skills</p>`;
+    return `<div class="stakes">
+        <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
+        <div class="stakes-nums">
+          <div><b>$${Math.round(value / 1000)}K</b><span>order value</span></div>
+          <div><b>${data.proven.length}</b><span>proven matches</span></div>
+        </div>
+      </div>`;
   }
 
   async function renderPanel() {
     const panel = $("#panel");
     const c = state.selected && byId(state.selected);
     if (!c || state.stage === "idle") {
-      panel.className = "panel empty";
+      panel.className = state.on ? "panel empty" : "panel empty stakes-panel";
       panel.innerHTML = state.on ? "<p>Select a contractor.</p>" : stakesHTML();
       return;
     }
