@@ -1,13 +1,15 @@
 import copy
 import random
 
+import pandas as pd
 import pytest
 
 from conftest import DANIELLE, JESSICA, MARCUS
-from matching import (NEW_TO_RH_NOTE, certify_rule, find, first_record_entry, load_candidates,
+from matching import (NEW_TO_RH_NOTE, certify_rule, demand, find, first_record_entry, load_candidates,
                       missing_skills, load_order)
 from predict import evidence, readiness
 from record import work_record
+from skills import DATA_DIR
 
 AI = "AI-assisted reconciliation"
 
@@ -136,3 +138,42 @@ def test_certify_refuses_marcus_even_with_a_passing_sample(records):
     assert records[MARCUS] is None
     ok, reason = certify_rule(records[MARCUS], 4, True, True)
     assert ok is False and "first Robert Half placement" in reason
+
+
+# --- Demand for the missing skill (data/open_orders.csv, data/bench.csv) ------------------------
+
+def _skills(text):
+    return {s.strip().lower() for s in str(text).split(";") if s.strip()}
+
+
+def test_open_orders_that_need_the_skill_are_counted_from_the_file():
+    orders = pd.read_csv(DATA_DIR / "open_orders.csv")
+    n = sum(AI.lower() in _skills(m) for m in orders["must_know"])
+    assert 1 < n < len(orders)  # some orders need it, some do not
+    assert demand(AI, load_order())["open_orders"] == n
+
+
+def test_bench_one_course_away_is_counted_from_the_file():
+    bench = pd.read_csv(DATA_DIR / "bench.csv")
+    others = {s.lower() for s in load_order()["must_know"]} - {AI.lower()}
+    k = sum(r.avg_rating >= 4.0 and r.early_exits == 0 and others <= _skills(r.skills)
+            and AI.lower() not in _skills(r.skills) for r in bench.itertuples())
+    assert 0 < k < len(bench)  # some bench rows miss the bar or another skill
+    assert demand(AI, load_order())["one_course_away"] == k
+
+
+def test_demand_rows_that_do_not_qualify_never_count():
+    order = load_order()
+    bench = pd.DataFrame([
+        {"contractor_id": "X1", "avg_rating": 3.9, "early_exits": 0, "skills": ";".join(order["must_know"][:5])},
+        {"contractor_id": "X2", "avg_rating": 4.5, "early_exits": 1, "skills": ";".join(order["must_know"][:5])},
+        {"contractor_id": "X3", "avg_rating": 4.5, "early_exits": 0, "skills": ";".join(order["must_know"][:4])},
+        {"contractor_id": "X4", "avg_rating": 4.5, "early_exits": 0, "skills": ";".join(order["must_know"][:5])},
+    ])
+    orders = pd.DataFrame([{"order_id": "A", "must_know": f"SAP;{AI}"}, {"order_id": "B", "must_know": "SAP"}])
+    assert demand(AI, order, orders, bench) == {"skill": AI, "open_orders": 1, "one_course_away": 1}
+
+
+def test_danielle_carries_the_demand_for_her_missing_skill(result):
+    [danielle] = result["one_skill_away"]
+    assert danielle["demand"] == demand(AI, load_order())

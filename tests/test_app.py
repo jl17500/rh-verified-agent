@@ -106,6 +106,12 @@ def test_a_fresh_get_never_shows_certified(client):
     assert "Robert Half Certified" not in page.split('id="page-data"')[0]
 
 
+def test_header_says_class_project_and_not_affiliated(client):
+    page = client.get("/").get_data(as_text=True)
+    header = page.split('<header class="top">')[1].split("</header>")[0]
+    assert "Class project" in header and "not affiliated with Robert Half" in header
+
+
 def test_the_site_never_loads_the_llm_script_or_scikit_learn():
     code = "import sys, app; print([m for m in ('scripts.make_cache', 'sklearn') if m in sys.modules])"
     out = subprocess.run([sys.executable, "-c", code], cwd=DATA_DIR.parent, capture_output=True, text=True)

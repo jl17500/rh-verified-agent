@@ -1,0 +1,15 @@
+contractor_id,avg_rating,early_exits,skills
+B-001,4.6,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-002,4.3,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-003,4.9,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-004,4.1,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-005,4.5,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-006,4.0,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-007,4.7,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-008,4.2,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-009,4.4,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-010,3.7,0,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-011,4.4,1,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis
+B-012,4.5,0,SAP;month-end close;account reconciliation;variance analysis
+B-013,4.2,0,SAP;month-end close;account reconciliation;intercompany accounting;AI-assisted reconciliation
+B-014,3.9,2,SAP;month-end close;account reconciliation

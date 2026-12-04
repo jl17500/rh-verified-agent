@@ -59,25 +59,42 @@
   }
 
   // ---------- Left column ----------
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
+
   function readyChip(c) {
+    if (isCertified(c)) return `<span class="ready-label certified">Certified</span>`;
     const { label, p } = c.readiness;
-    return `<span class="ready-label ${label.toLowerCase()}">${esc(label)} · ${Math.round(p * 100)}%</span>`;
+    return `<span class="ready-label ${label.toLowerCase()}">${esc(label)} · ${pct(p)}</span>`;
+  }
+
+  // The missing skill and how many open orders it holds up (from data/open_orders.csv).
+  function missingChip(c, cls = "chip-missing") {
+    const n = c.demand?.open_orders;
+    return `<span class="${cls}">${esc(c.missing[0])}${n ? ` · blocks ${n} open orders` : ""}</span>`;
+  }
+
+  function whyHTML(c) {
+    const s = c.summary, ev = c.evidence;
+    const completed = s.placements - s.early_exits;
+    return `<details class="why" open><summary>Why?</summary>
+      <p>Her score: ${pct(c.readiness.p)} · similar contractors: ${pct(ev.rated_4_plus / ev.total)} (${ev.rated_4_plus} of ${ev.total})</p>
+      <p>${completed} of ${plural(s.placements, "contract")} completed · ${plural(s.extensions, "client extension")}</p>
+      <p>${esc(c.readiness_reason)}</p>
+      <p class="evidence">In the sample data. Scored without name, age or address.</p>
+    </details>`;
   }
 
   function osaCard(c) {
-    const done = state.certified?.candidate_id === c.candidate_id;  // certified: the gap is closed
-    const cert = done ? `<span class="cert-mark">${ICON.check(16)}Certified</span>` : "";
+    const done = isCertified(c);  // certified: the gap is closed
     const skills = done
       ? `<span><b>${c.summary.avg_rating}★</b> · ${c.of} of ${c.of} skills</span><span class="chip-have">${esc(c.missing[0])}</span>`
-      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span><span class="chip-missing">${esc(c.missing[0])}</span>`;
+      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span>${missingChip(c)}`;
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
-        <div class="card-head"><div class="name">${esc(c.name)}${cert}</div>${readyChip(c)}</div>
+        <div class="card-head"><div class="name">${esc(c.name)}</div>${readyChip(c)}</div>
         <div class="gap-line">${skills}</div>
-        <details class="why" open><summary>Why?</summary>
-          <p>${esc(c.readiness_reason)}</p>
-          ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
-        </details>
+        ${c.evidence ? whyHTML(c) : ""}
       </li>`;
   }
 
@@ -119,7 +136,7 @@
   function profileHTML(c) {
     return `${head(c)}
       <div class="start">
-        <div class="start-line">Missing <span class="chip-missing big">${esc(c.missing[0])}</span></div>
+        <div class="start-line">Missing ${missingChip(c, "chip-missing big")}</div>
         <button class="btn" id="test-gap">Test the gap</button>
       </div>`;
   }
@@ -177,6 +194,7 @@
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
+      ${certified && c.demand ? `<p class="demand-line">${c.demand.open_orders - 1} more open orders need this skill · ${c.demand.one_course_away} contractors one course away</p>` : ""}
       <details class="retest"><summary>Show retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
   }
 

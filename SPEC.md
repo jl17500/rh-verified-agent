@@ -23,11 +23,13 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid". Must know: SAP,
    month-end close, account reconciliation, intercompany accounting, variance analysis,
    AI-assisted reconciliation (reviewing auto-matched output). Status: "Proven matches: 0 ·
-   order at risk".
+   order at risk". Header tag: "Class project · not affiliated with Robert Half".
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
-   2 extensions, 2 rehire requests, has 5 of 6 skills, missing "AI-assisted reconciliation".
-   Evidence line (behind "Why?"): "In the sample data, M of N similar contractors were rated 4.0+
-   after learning a new skill."
+   2 extensions, 2 rehire requests, has 5 of 6 skills. The dashed missing chip reads
+   "AI-assisted reconciliation · blocks N open orders" (N from open_orders.csv).
+   "Why?" (open by default): "Her score: 73% · similar contractors: 63% (27 of 43)" (model and
+   transitions.csv), "2 of 2 contracts completed · 2 client extensions", the reason, and
+   "In the sample data. Scored without name, age or address."
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
    by hand).
@@ -37,8 +39,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    week 1 of the course." Recommended: "AI-assisted reconciliation in SAP, 2 weeks".
 4. 22-30s. Caption "Two weeks later". Second tick: course complete and retest passed on the
    item she missed. Recruiter clicks
-   Certify, and the badge "Robert Half Certified" appears; the order flips to "Filled".
-   The badge is the closing frame.
+   Certify, and the badge "Robert Half Certified" appears; the order flips to "Filled" and
+   her pill to "Certified". Under the badge: "N−1 more open orders need this skill · K
+   contractors one course away" (K from bench.csv). The badge is the closing frame.
 
 Below the fold (not in the video): Jessica Thornton claims all 6 skills on her résumé but
 is not a proven match (rating 3.1, 2 early exits). Marcus Delgado is new to Robert Half and also one
@@ -76,6 +79,11 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
   The adjacent pair used in the demo is "manual close in SAP" -> "SAP automation" (exactly
   14 rows by design; how many met the bar before and were rated 4.0+ afterwards is read from
   the file).
+- data/open_orders.csv: order_id, title, location, must_know (";"-separated). O-001 is the
+  demo order. N = orders whose must_know includes the missing skill (14).
+- data/bench.csv: contractor_id, avg_rating, early_exits, skills (";"-separated). K =
+  contractors who meet the record bar, have the order's other 5 skills and lack the missing
+  one (9). Tests recount N and K from the files.
 - data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
   intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
 - data/cache/: saved LLM outputs for the demo (section 5). data/answers/: Danielle's

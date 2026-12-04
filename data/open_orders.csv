@@ -1,0 +1,21 @@
+order_id,title,location,must_know
+O-001,Contract Senior Accountant,NYC hybrid,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis;AI-assisted reconciliation
+O-002,Contract Senior Accountant,Jersey City onsite,SAP;month-end close;account reconciliation;AI-assisted reconciliation
+O-003,Contract Staff Accountant,NYC hybrid,month-end close;account reconciliation;AI-assisted reconciliation
+O-004,Contract GL Accountant,Stamford hybrid,SAP;account reconciliation;AI-assisted reconciliation
+O-005,Contract Accounting Manager,NYC onsite,month-end close;variance analysis;intercompany accounting;AI-assisted reconciliation
+O-006,Contract Reconciliation Specialist,Remote,account reconciliation;AI-assisted reconciliation
+O-007,Contract Senior Accountant,Newark hybrid,SAP;month-end close;intercompany accounting;AI-assisted reconciliation
+O-008,Contract Staff Accountant,Remote,account reconciliation;variance analysis;AI-assisted reconciliation
+O-009,Contract Intercompany Accountant,NYC hybrid,SAP;intercompany accounting;AI-assisted reconciliation
+O-010,Contract Close Lead,White Plains hybrid,month-end close;account reconciliation;variance analysis;AI-assisted reconciliation
+O-011,Contract Senior Accountant,Remote,SAP;account reconciliation;AI-assisted reconciliation
+O-012,Contract Treasury Analyst,NYC onsite,account reconciliation;AI-assisted reconciliation
+O-013,Contract GL Accountant,Princeton hybrid,SAP;month-end close;AI-assisted reconciliation
+O-014,Contract Accounting Analyst,NYC hybrid,variance analysis;account reconciliation;AI-assisted reconciliation
+O-015,Contract AP Specialist,NYC hybrid,accounts payable;SAP
+O-016,Contract Payroll Accountant,Remote,payroll;account reconciliation
+O-017,Contract Senior Accountant,Stamford onsite,SAP;month-end close;variance analysis
+O-018,Contract Tax Accountant,NYC hybrid,tax provision;month-end close
+O-019,Contract Revenue Accountant,Remote,revenue recognition;account reconciliation
+O-020,Contract FP&A Analyst,NYC hybrid,variance analysis;budgeting

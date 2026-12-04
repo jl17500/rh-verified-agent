@@ -38,6 +38,38 @@ def load_courses(path=DATA_DIR / "courses.csv") -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def load_open_orders(path=DATA_DIR / "open_orders.csv") -> pd.DataFrame:
+    """Synthetic open orders; must_know is a ";"-separated list."""
+    return pd.read_csv(path)
+
+
+def load_bench(path=DATA_DIR / "bench.csv") -> pd.DataFrame:
+    """Synthetic contractors on the bench; skills is a ";"-separated list."""
+    return pd.read_csv(path)
+
+
+def _skill_set(text: str) -> set[str]:
+    return {s.strip().casefold() for s in str(text).split(";") if s.strip()}
+
+
+def demand(skill: str, order: dict, open_orders: pd.DataFrame | None = None,
+           bench: pd.DataFrame | None = None) -> dict:
+    """How much one skill matters beyond this order, counted from the files.
+    open_orders: open orders that list the skill as must-know (this order included).
+    one_course_away: bench contractors who meet the record bar and miss only this skill."""
+    open_orders = load_open_orders() if open_orders is None else open_orders
+    bench = load_bench() if bench is None else bench
+    key = skill.casefold()
+    n = int(sum(key in _skill_set(m) for m in open_orders["must_know"]))
+    others = {s.casefold() for s in order["must_know"]} - {key}
+    k = 0
+    for _, r in bench.iterrows():
+        has = _skill_set(r["skills"])
+        ok, _ = meets_record_bar({"avg_rating": float(r["avg_rating"]), "early_exits": int(r["early_exits"])})
+        k += ok and others <= has and key not in has
+    return {"skill": skill, "open_orders": n, "one_course_away": int(k)}
+
+
 def parse_resume(text: str) -> dict:
     """Name from the first line; jobs from the 'Title | Company, City | YYYY – YYYY' lines."""
     name = text.strip().splitlines()[0].split(",")[0].strip().title()
@@ -112,7 +144,8 @@ def _base(c: dict, must_know: list[str], missing: list[str]) -> dict:
 
 def find(order: dict | None = None, candidates: list[dict] | None = None,
          placements: pd.DataFrame | None = None, courses: pd.DataFrame | None = None,
-         model: dict | None = None, transitions: pd.DataFrame | None = None) -> dict:
+         model: dict | None = None, transitions: pd.DataFrame | None = None,
+         open_orders: pd.DataFrame | None = None, bench: pd.DataFrame | None = None) -> dict:
     order = load_order() if order is None else order
     candidates = load_candidates() if candidates is None else candidates
     placements = load_placements() if placements is None else placements
@@ -151,6 +184,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
                 "readiness": readiness(features, model),
                 "readiness_reason": readiness_reason(features, gap),
                 "evidence": evidence(features, transitions),
+                "demand": demand(missing[0], order, open_orders, bench),
             })
         else:
             n = len(missing)
