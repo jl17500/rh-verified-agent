@@ -70,7 +70,7 @@
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
         <div class="card-head"><div class="name">${esc(c.name)}${cert}</div>${readyChip(c)}</div>
-        <div class="gap-line"><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} · missing <span class="chip-missing">${esc(c.missing[0])}</span></div>
+        <div class="gap-line"><span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} · missing</span><span class="chip-missing">${esc(c.missing[0])}</span></div>
         <details class="why"><summary>Why?</summary>
           <p>${esc(c.readiness_reason)}</p>
           ${c.evidence ? `<p class="evidence">${esc(c.evidence.line)}</p>` : ""}
@@ -170,11 +170,11 @@
         <div class="tick">${ICON.solid()}<span>Work sample ${r.score} of ${r.out_of}</span></div>
         <div class="tick second">${ICON.solid()}<span>Course done · retest passed</span></div>
       </div>
-      <details class="retest"><summary>Show retest</summary>${tableHTML(retest.task, retest.marks)}</details>
-      <div class="actions">${certified
+      <div class="actions near">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
-        : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>`;
+        : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
+      <details class="retest"><summary>Show retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
   }
 
   async function renderPanel() {

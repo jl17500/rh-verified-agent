@@ -148,7 +148,7 @@ details summary:hover { color: var(--ink); }
 .btn.ghost:hover { border-color: var(--ink-2); background: var(--rail); }
 .btn[disabled] { background: var(--line); color: var(--ink-3); cursor: not-allowed; }
 .actions { display: flex; align-items: center; gap: 14px; margin-top: auto; }
-.actions.near { margin-top: 4px; }
+.actions.near { margin-top: 12px; }
 .actions .hint { font-size: 13px; color: var(--ink-3); }
 
 /* Work sample */
@@ -165,7 +165,7 @@ td.num { font-family: var(--mono); font-size: 13px; text-align: right; }
 td.ref { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
 td .arrow { color: var(--ink-3); }
 td .cur { font-weight: 500; color: var(--ink); margin-left: 2px; }
-td.desc { white-space: nowrap; }
+td.desc { white-space: normal; }
 td.mark { width: 96px; font-size: 13px; font-weight: 600; }
 .mark-in { display: inline-flex; align-items: center; gap: 6px; animation: rise .35s ease-out both; }
 tr.found td { background: var(--green-bg); }
