@@ -7,6 +7,8 @@ import pytest
 from conftest import DANIELLE
 from grading import (InvalidOutput, load_cached, quote_holds, score, validate_extraction,
                      validate_judgements, validate_retest_differs, validate_worksample)
+from matching import find
+from scripts import make_cache
 from skills import DATA_DIR
 
 WORKSAMPLE = load_cached("worksample.json")
@@ -57,6 +59,36 @@ def test_cached_extraction_matches_the_current_resume_text():
         assert cached["source"] == "llm"
         assert cached["input_sha256"] == hashlib.sha256(resume.encode()).hexdigest(), cid
         validate_extraction({"skills": cached["skills"]}, resume)
+
+
+# A cache is stale when its inputs changed after it was generated. Each input_sha256 must equal
+# make_cache's own hash of the current inputs: the task prompt (order, missing skill, course
+# weeks, error rule) for the work sample and retest, the saved answer file for each grade.
+
+def test_the_cached_tasks_are_for_danielles_missing_skill():
+    [danielle] = find()["one_skill_away"]
+    assert make_cache.SKILL == danielle["missing"][0] == WORKSAMPLE["skill"] == RETEST["skill"]
+
+
+@pytest.mark.parametrize("cache, spec", [("worksample.json", "WORKSAMPLE_SPEC"), ("retest.json", "RETEST_SPEC")])
+def test_cached_task_matches_its_current_inputs(cache, spec):
+    prompt = make_cache.task_prompt(*getattr(make_cache, spec))
+    assert load_cached(cache)["input_sha256"] == make_cache.input_sha256(prompt), \
+        f"{cache} is stale: rerun make_cache for it"
+
+
+@pytest.mark.parametrize("cache, answer", [(f"grade_{DANIELLE}.json", "WORKSAMPLE_ANSWER"),
+                                           (f"retest_grade_{DANIELLE}.json", "RETEST_ANSWER")])
+def test_cached_grade_matches_its_current_answer_file(cache, answer):
+    text = make_cache.answer_text(getattr(make_cache, answer))
+    assert load_cached(cache)["input_sha256"] == make_cache.input_sha256(text), \
+        f"{cache} is stale: rerun make_cache for it"
+
+
+def test_a_changed_input_makes_the_hash_disagree():
+    prompt = make_cache.task_prompt(*make_cache.WORKSAMPLE_SPEC)
+    assert make_cache.input_sha256(prompt + " ") != WORKSAMPLE["input_sha256"]
+    assert make_cache.input_sha256(GRADE["answer"] + ".") != GRADE["input_sha256"]
 
 
 def _ic_row(task):

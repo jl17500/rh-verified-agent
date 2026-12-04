@@ -96,10 +96,19 @@ def run(label: str, system: str, user: str, temperature: float, check):
     sys.exit(f"{label}: no valid output after {TRIES} tries; nothing saved.")
 
 
+def input_sha256(inputs: str) -> str:
+    """The hash saved with each cache entry; tests recompute it to catch a stale cache."""
+    return hashlib.sha256(inputs.encode()).hexdigest()
+
+
 def meta(inputs: str) -> dict:
     return {"model": model(), "prompt_version": PROMPT_VERSION,
-            "created": dt.date.today().isoformat(),
-            "input_sha256": hashlib.sha256(inputs.encode()).hexdigest()}
+            "created": dt.date.today().isoformat(), "input_sha256": input_sha256(inputs)}
+
+
+def answer_text(name: str) -> str:
+    """A saved answer, as it is sent to the grader and hashed."""
+    return (ANSWERS / name).read_text(encoding="utf-8").strip()
 
 
 def save(name: str, data: dict) -> None:
@@ -216,13 +225,19 @@ def _weeks_text(course: dict) -> str:
     return course["week_topics"]
 
 
-def _task(n_rows, n_errors, kind_rule, required_kind, temperature=0.4, extra=None) -> dict:
+def task_prompt(n_rows: int, n_errors: int, kind_rule: str) -> str:
+    """The prompt for a work sample or retest: the order, the missing skill and its note, the
+    course weeks and the error rule. Its hash is the cache's input_sha256."""
     order = load_order()
     course = _course()
-    user = TASK_USER.format(skill=SKILL, note=order["skill_notes"][SKILL],
+    return TASK_USER.format(skill=SKILL, note=order["skill_notes"][SKILL],
                             order=f"{order['title']}, {order['terms']}, {order['location']}",
                             n_rows=n_rows, n_errors=n_errors, kind_rule=kind_rule,
                             weeks=_weeks_text(course))
+
+
+def _task(n_rows, n_errors, kind_rule, required_kind, temperature=0.4, extra=None) -> dict:
+    user = task_prompt(n_rows, n_errors, kind_rule)
 
     def check(out):
         validate_worksample(out, n_errors, (n_rows, n_rows), {1, 2}, required_kind)
@@ -245,8 +260,15 @@ RETEST_IC_RULE = (
     'correct ordinary entries, each with one currency on both sides.')
 
 
+# (n_rows, n_errors, kind_rule) for each generated task.
+WORKSAMPLE_SPEC = (8, 4, "Exactly one of the errors is the intercompany error. " + IC_RULE)
+RETEST_SPEC = (4, 1, RETEST_IC_RULE)
+WORKSAMPLE_ANSWER = f"{DANIELLE}_worksample.txt"
+RETEST_ANSWER = f"{DANIELLE}_retest.txt"
+
+
 def worksample() -> None:
-    ws, user = _task(8, 4, "Exactly one of the errors is the intercompany error. " + IC_RULE, "intercompany")
+    ws, user = _task(*WORKSAMPLE_SPEC, "intercompany")
     save("worksample.json", {"skill": SKILL, **meta(user), **ws})
 
 
@@ -259,7 +281,7 @@ def _grade(task: dict, answer: str) -> tuple[list, dict]:
 
 def grade() -> None:
     task = json.loads((CACHE_DIR / "worksample.json").read_text(encoding="utf-8"))
-    answer = (ANSWERS / f"{DANIELLE}_worksample.txt").read_text(encoding="utf-8").strip()
+    answer = answer_text(WORKSAMPLE_ANSWER)
     judgements, result = _grade(task, answer)
     save(f"grade_{DANIELLE}.json", {"candidate_id": DANIELLE, **meta(answer), "answer": answer,
                                      "judgements": judgements, "result": result})
@@ -274,8 +296,7 @@ def retest_task() -> None:
     if "intercompany" not in missed[0]["kind"]:
         sys.exit(f"Expected the intercompany item to be missed, got {missed[0]['kind']!r}.")
     sample = json.loads((CACHE_DIR / "worksample.json").read_text(encoding="utf-8"))
-    task, user = _task(4, 1, RETEST_IC_RULE, "intercompany",
-                       extra=lambda out: validate_retest_differs(out, sample))
+    task, user = _task(*RETEST_SPEC, "intercompany", extra=lambda out: validate_retest_differs(out, sample))
     _show(task)
     save("retest.json", {"skill": SKILL, "retests": missed[0]["id"], **meta(user), **task})
 
@@ -291,7 +312,7 @@ def _show(task: dict) -> None:
 
 def retest_grade() -> None:
     task = json.loads((CACHE_DIR / "retest.json").read_text(encoding="utf-8"))
-    answer = (ANSWERS / f"{DANIELLE}_retest.txt").read_text(encoding="utf-8").strip()
+    answer = answer_text(RETEST_ANSWER)
     judgements, result = _grade(task, answer)
     save(f"retest_grade_{DANIELLE}.json", {"candidate_id": DANIELLE, **meta(answer), "answer": answer,
                                             "judgements": judgements, "result": result,

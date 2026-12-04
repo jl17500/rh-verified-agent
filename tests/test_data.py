@@ -1,4 +1,5 @@
 import math
+import re
 
 from conftest import DANIELLE
 from matching import load_candidates, load_courses, load_extraction, load_order, parse_resume
@@ -46,3 +47,26 @@ def test_every_cached_extraction_line_is_on_the_resume():
         resume = " ".join(c["resume"].split())
         for item in load_extraction(c["candidate_id"])["skills"]:
             assert " ".join(item["line"].split()) in resume, (c["candidate_id"], item)
+
+
+_SPEC = r"(?:==|>=|~=|<=|>|<|!=)\s*[0-9][0-9A-Za-z.*]*"
+REQUIREMENT = re.compile(rf"([A-Za-z0-9_.\-]+)\s*({_SPEC}(?:\s*,\s*{_SPEC})*)")
+
+
+def requirement_names(text: str) -> list[str]:
+    """Package names from requirements.txt text; every line must carry a version."""
+    names = []
+    for raw in text.splitlines():
+        req = raw.split("#")[0].strip()
+        if not req:
+            continue
+        m = REQUIREMENT.fullmatch(req)
+        assert m, f"requirements.txt line without a version: {req!r}"
+        names.append(m.group(1).lower())
+    return names
+
+
+def test_requirements_list_only_the_deployed_packages_with_versions():
+    """The deployed app needs flask, pandas and gunicorn; anything else belongs in requirements-dev.txt."""
+    text = (DATA_DIR.parent / "requirements.txt").read_text(encoding="utf-8")
+    assert sorted(requirement_names(text)) == ["flask", "gunicorn", "pandas"]
