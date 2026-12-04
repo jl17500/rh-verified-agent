@@ -4,8 +4,8 @@ from record import meets_record_bar, work_record
 
 def test_danielle_work_record_summary(placements):
     s = work_record(DANIELLE, placements)["summary"]
-    assert s == {"avg_rating": 4.8, "placements": 2, "extensions": 2,
-                 "rehire_requests": 2, "early_exits": 0}
+    assert s == {"avg_rating": 4.8, "placements": 9, "extensions": 4,
+                 "rehire_requests": 4, "early_exits": 0}
 
 
 def test_jessica_work_record_has_two_early_exits_and_no_rehires(placements):

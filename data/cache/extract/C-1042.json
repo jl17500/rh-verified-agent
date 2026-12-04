@@ -2,9 +2,9 @@
   "candidate_id": "C-1042",
   "source": "llm",
   "model": "openai/gpt-oss-120b",
-  "prompt_version": 2,
-  "created": "2026-12-03",
-  "input_sha256": "10cc3de9594d0cc75de463d06feef225f680d3a44de1b7b6d75608336c061095",
+  "prompt_version": 4,
+  "created": "2026-12-04",
+  "input_sha256": "f69b24893e5189a612104607d37d4fd5a35a66b657bb29930938302a7cb2e315",
   "skills": [
     {
       "skill": "SAP",
@@ -16,7 +16,7 @@
     },
     {
       "skill": "account reconciliation",
-      "line": "SAP S/4HANA, Oracle NetSuite, CaseWare, month-end close, intercompany reconciliation, account reconciliation, variance analysis, Excel"
+      "line": "Reconciled property bank accounts and cleared old reconciling items."
     },
     {
       "skill": "intercompany accounting",

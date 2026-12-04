@@ -71,30 +71,33 @@
   // The missing skill and how many open orders it holds up (from data/open_orders.csv).
   function missingChip(c, cls = "chip-missing") {
     const n = c.demand?.open_orders;
-    return `<span class="${cls}">${esc(c.missing[0])}${n ? ` · blocks ${n} open orders` : ""}</span>`;
+    return `<span class="${cls}">${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}</span>`;
   }
 
-  function whyHTML(c) {
+  // Record, gap and evidence rows, all from the data. One dot per similar contractor; filled = rated 4.0+ after.
+  function factsHTML(c) {
     const s = c.summary, ev = c.evidence;
-    const completed = s.placements - s.early_exits;
-    return `<details class="why" open><summary>Why?</summary>
-      <p>Her score: ${pct(c.readiness.p)} · similar contractors: ${pct(ev.rated_4_plus / ev.total)} (${ev.rated_4_plus} of ${ev.total})</p>
-      <p>${completed} of ${plural(s.placements, "contract")} completed · ${plural(s.extensions, "client extension")}</p>
-      <p>${esc(c.readiness_reason)}</p>
-      <p class="evidence">In the sample data. Scored without name, age or address.</p>
-    </details>`;
+    const gap = isCertified(c) ? "Closed · course and retest passed" : `One skill · ${c.course.weeks}-week course`;
+    const dots = Array.from({ length: ev.total }, (_, i) => `<i class="${i < ev.rated_4_plus ? "on" : ""}"></i>`).join("");
+    return `<div class="facts-grid">
+        <span class="k">Record</span><span>${s.placements - s.early_exits} of ${plural(s.placements, "contract")} completed · ${plural(s.extensions, "extension")}</span>
+        <span class="k">Gap</span><span>${gap}</span>
+        <span class="k">Evidence</span><span title="Contractors with her rating and a related skill, rated 4.0+ after learning a new one">${ev.rated_4_plus} of ${ev.total} like her succeeded</span>
+      </div>
+      <div class="dots" aria-hidden="true">${dots}</div>
+      <p class="fine">Sample data · scored without name, age or address</p>`;
   }
 
   function osaCard(c) {
     const done = isCertified(c);  // certified: the gap is closed
     const skills = done
       ? `<span><b>${c.summary.avg_rating}★</b> · ${c.of} of ${c.of} skills</span><span class="chip-have">${esc(c.missing[0])}</span>`
-      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills · missing</span>${missingChip(c)}`;
+      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills</span>${missingChip(c)}`;
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
         <div class="card-head"><div class="name">${esc(c.name)}</div>${readyChip(c)}</div>
         <div class="gap-line">${skills}</div>
-        ${c.evidence ? whyHTML(c) : ""}
+        ${c.evidence ? factsHTML(c) : ""}
       </li>`;
   }
 
@@ -114,7 +117,7 @@
       .map((c) => quietCard(c, c.path === "work_sample" ? "Can take the work sample" : "No record yet"))
       .join("");
     document.querySelectorAll(".card.osa").forEach((el) => {
-      el.addEventListener("click", (e) => { if (!e.target.closest("details")) select(el.dataset.id); });
+      el.addEventListener("click", () => select(el.dataset.id));
       el.addEventListener("keydown", (e) => {
         if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(el.dataset.id); }
       });
@@ -194,8 +197,14 @@
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
-      ${certified && c.demand ? `<p class="demand-line">${c.demand.open_orders - 1} more open orders need this skill · ${c.demand.one_course_away} contractors one course away</p>` : ""}
+      ${certified && c.demand ? demandHTML(c.demand) : ""}
       <details class="retest"><summary>Show retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
+  }
+
+  // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
+  function demandHTML(d) {
+    const tile = (n, label) => `<div class="tile"><div class="tile-num">${n}</div><div class="tile-label">${label}</div></div>`;
+    return `<div class="tiles">${tile(d.open_orders - 1, "more open orders need this skill")}${tile(d.one_course_away - 1, "contractors one course away")}</div>`;
   }
 
   async function renderPanel() {

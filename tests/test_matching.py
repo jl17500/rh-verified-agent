@@ -32,8 +32,8 @@ def test_danielle_is_one_skill_away(result):
     assert ids(result["one_skill_away"]) == [DANIELLE]
     [danielle] = result["one_skill_away"]
     assert danielle["missing"] == [AI] and (danielle["has"], danielle["of"]) == (5, 6)
-    assert danielle["summary"] == {"avg_rating": 4.8, "placements": 2, "extensions": 2,
-                                   "rehire_requests": 2, "early_exits": 0}
+    assert danielle["summary"] == {"avg_rating": 4.8, "placements": 9, "extensions": 4,
+                                   "rehire_requests": 4, "early_exits": 0}
     assert danielle["course"]["course"] == "AI-assisted reconciliation in SAP"
     assert danielle["course"]["weeks"] == 2
     assert danielle["features"]["had_adjacent_skill"] == 1
@@ -177,3 +177,13 @@ def test_demand_rows_that_do_not_qualify_never_count():
 def test_danielle_carries_the_demand_for_her_missing_skill(result):
     [danielle] = result["one_skill_away"]
     assert danielle["demand"] == demand(AI, load_order())
+
+
+def test_danielle_is_on_the_bench_and_her_bench_row_matches_her_record(placements):
+    """She counts in the bench before she is certified, so the closing frame shows one fewer."""
+    bench = pd.read_csv(DATA_DIR / "bench.csv")
+    [row] = bench[bench["contractor_id"] == DANIELLE].itertuples()
+    s = work_record(DANIELLE, placements)["summary"]
+    assert (row.avg_rating, row.early_exits) == (s["avg_rating"], s["early_exits"])
+    [her] = [c for c in load_candidates() if c["candidate_id"] == DANIELLE]
+    assert _skills(row.skills) == {x.lower() for x in her["skills"]}

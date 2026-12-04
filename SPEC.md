@@ -25,11 +25,11 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    AI-assisted reconciliation (reviewing auto-matched output). Status: "Proven matches: 0 ·
    order at risk". Header tag: "Class project · not affiliated with Robert Half".
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
-   2 extensions, 2 rehire requests, has 5 of 6 skills. The dashed missing chip reads
-   "AI-assisted reconciliation · blocks N open orders" (N from open_orders.csv).
-   "Why?" (open by default): "Her score: 73% · similar contractors: 63% (27 of 43)" (model and
-   transitions.csv), "2 of 2 contracts completed · 2 client extensions", the reason, and
-   "In the sample data. Scored without name, age or address."
+   9 of 9 contracts completed, 4 extensions, has 5 of 6 skills. The dashed missing chip reads
+   "AI-assisted reconciliation · blocks N orders" (N from open_orders.csv). Card rows:
+   Record "9 of 9 contracts completed · 4 extensions", Gap "One skill · 2-week course",
+   Evidence "27 of 43 like her succeeded" with one dot per similar contractor (filled = rated
+   4.0+ after), then "Sample data · scored without name, age or address".
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
    by hand).
@@ -40,8 +40,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 4. 22-30s. Caption "Two weeks later". Second tick: course complete and retest passed on the
    item she missed. Recruiter clicks
    Certify, and the badge "Robert Half Certified" appears; the order flips to "Filled" and
-   her pill to "Certified". Under the badge: "N−1 more open orders need this skill · K
-   contractors one course away" (K from bench.csv). The badge is the closing frame.
+   her pill to "Certified". Under the badge, two tiles: N−1 "more open orders need this
+   skill" and K−1 "contractors one course away" (K from bench.csv, which includes her, so both
+   drop by one: 13 and 9). The badge and tiles are the closing frame.
 
 Below the fold (not in the video): Jessica Thornton claims all 6 skills on her résumé but
 is not a proven match (rating 3.1, 2 early exits). Marcus Delgado is new to Robert Half and also one
@@ -68,7 +69,8 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
 - data/job_order.json: title, terms, location, rate, must_know list (6 skills above).
 - data/resumes/C-1042.txt (Danielle), C-1077.txt (Jessica), C-1103.txt (Marcus).
   Danielle's résumé dates must agree with her placement rows (contract jobs via Robert Half
-  marked as such; a non-Robert Half job fills 2023 to 2026, so she is available now). Jessica's claims
+  marked as such; nine contracts from 2017 to 2026, the last ended in 2026, so she is available
+  now). Jessica's claims
   all 6 skills. Marcus has 5 of 6 skills (missing AI-assisted reconciliation) and no Robert Half history.
 - data/placements.csv: keep the current schema (candidate_id, client, role,
   years_experience, start_year, contract_months, months_worked, client_rating, extended,
@@ -83,7 +85,7 @@ skill away; his card says "Same path: pass a work sample, and it becomes your fi
   demo order. N = orders whose must_know includes the missing skill (14).
 - data/bench.csv: contractor_id, avg_rating, early_exits, skills (";"-separated). K =
   contractors who meet the record bar, have the order's other 5 skills and lack the missing
-  one (9). Tests recount N and K from the files.
+  one (10, Danielle included; her row matches her record). Tests recount N and K from the files.
 - data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
   intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
 - data/cache/: saved LLM outputs for the demo (section 5). data/answers/: Danielle's
