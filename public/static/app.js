@@ -14,6 +14,7 @@
     graded: false,
     courseCompleted: false,
     certified: null,     // certify response
+    sent: {},            // candidate id -> work sample sent (this page only; nothing is stored)
     fetched: {},         // url -> json
   };
 
@@ -77,25 +78,30 @@
   const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
 
   function readyChip(c) {
-    if (isCertified(c)) return `<span class="ready-label certified">Certified</span>`;
+    if (isCertified(c)) return chip("Certified", "green pop");
     const { label, p } = c.readiness;
-    return `<span class="ready-label ${label.toLowerCase()}">${esc(label)} · ${pct(p)}</span>`;
+    return `<span class="ready"><b>${pct(p)}</b> ${esc(label.toLowerCase())}</span>`;
   }
 
+  // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
+  const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
+
   // The missing skill and how many open orders it holds up (from data/open_orders.csv).
-  function missingChip(c, cls = "chip-missing") {
+  function missingChip(c, big = false) {
     const n = c.demand?.open_orders;
-    return `<span class="${cls}">${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}</span>`;
+    return chip(`${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}`, `amber dashed${big ? " big" : ""}`);
   }
 
   // Record, gap and evidence rows, all from the data. One dot per similar contractor; filled = rated 4.0+ after.
   function factsHTML(c) {
     const s = c.summary, ev = c.evidence;
-    const gap = isCertified(c) ? "Closed · course and retest passed" : `One skill · ${c.course.weeks}-week course`;
+    const gap = isCertified(c)
+      ? chip("Closed", "green") + chip("Retest passed", "green")
+      : chip("One skill", "amber") + chip(`${c.course.weeks}-week course`);
     const dots = Array.from({ length: ev.total }, (_, i) => `<i class="${i < ev.rated_4_plus ? "on" : ""}"></i>`).join("");
     return `<div class="facts-grid">
-        <span class="k">Record</span><span>${s.placements - s.early_exits} of ${plural(s.placements, "contract")} completed · ${plural(s.extensions, "extension")}</span>
-        <span class="k">Gap</span><span>${gap}</span>
+        <span class="k">Record</span><span class="chips">${chip(`${s.placements - s.early_exits} of ${s.placements} completed`, s.early_exits ? "" : "green")}${chip(plural(s.extensions, "extension"))}</span>
+        <span class="k">Gap</span><span class="chips">${gap}</span>
         <span class="k">Evidence</span><span title="Contractors with her rating and a related skill, rated 4.0+ after learning a new one">${ev.rated_4_plus} of ${ev.total} like her succeeded</span>
       </div>
       <div class="dots" aria-hidden="true">${dots}</div>
@@ -105,8 +111,8 @@
   function osaCard(c) {
     const done = isCertified(c);  // certified: the gap is closed
     const skills = done
-      ? `<span><b>${c.summary.avg_rating}★</b> · ${c.of} of ${c.of} skills</span><span class="chip-have">${esc(c.missing[0])}</span>`
-      : `<span><b>${c.summary.avg_rating}★</b> · ${c.has} of ${c.of} skills</span>${missingChip(c)}`;
+      ? `<b>${c.summary.avg_rating}★</b>${chip(`${c.of} of ${c.of} skills`)}${chip(esc(c.missing[0]), "green pop")}`
+      : `<b>${c.summary.avg_rating}★</b>${chip(`${c.has} of ${c.of} skills`)}${missingChip(c)}`;
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
         <div class="card-head"><div class="name">${esc(c.name)}</div>${readyChip(c)}</div>
@@ -116,7 +122,18 @@
   }
 
   function quietCard(c, line) {
-    return `<li class="card quiet"><span class="name">${esc(c.name)}</span><span class="facts">${line}</span></li>`;
+    return `<li class="card quiet"><span class="name">${esc(c.name)}</span><span class="chips">${line}</span></li>`;
+  }
+
+  // New to Robert Half: what we know, and the one thing to do next. Sending is shown on this page only.
+  function newCard(c) {
+    const sent = state.sent[c.candidate_id];
+    const action = c.path !== "work_sample" ? ""
+      : sent ? `<span class="sent-note">${ICON.check(14)}Sent</span>`
+      : `<button class="btn small ghost send" data-id="${c.candidate_id}">Send work sample</button>`;
+    const chips = chip("In database") + chip(c.summary ? plural(c.summary.placements, "placement") : "Never placed")
+      + chip(`${c.has} of ${c.of} on résumé`) + chip(sent ? "Sample sent" : "Not yet tested", "amber");
+    return `<li class="card quiet new"><span class="name">${esc(c.name)}</span>${action}<span class="chips row">${chips}</span></li>`;
   }
 
   function renderLeft() {
@@ -125,12 +142,12 @@
     $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
     $("#not-proven").innerHTML = data.not_proven
       .map((c) => quietCard(c, c.summary
-        ? `${c.summary.avg_rating}★ · ${plural(c.summary.early_exits, "early exit")}`
-        : esc(c.reason)))
+        ? `<b>${c.summary.avg_rating}★</b>${chip(plural(c.summary.early_exits, "early exit"))}`
+        : chip(esc(c.reason))))
       .join("");
-    $("#new-rh").innerHTML = data.new_to_rh
-      .map((c) => quietCard(c, c.path === "work_sample" ? "Can take the work sample" : "No record yet"))
-      .join("");
+    $("#new-rh").innerHTML = data.new_to_rh.map(newCard).join("");
+    document.querySelectorAll(".send").forEach((b) =>
+      b.addEventListener("click", () => { state.sent[b.dataset.id] = true; renderLeft(); }));
     document.querySelectorAll(".card.osa").forEach((el) => {
       el.addEventListener("click", () => select(el.dataset.id));
       el.addEventListener("keydown", (e) => {
@@ -154,7 +171,7 @@
   function profileHTML(c) {
     return `${head(c)}
       <div class="start">
-        <div class="start-line">Missing ${missingChip(c, "chip-missing big")}</div>
+        <div class="start-line">Missing ${missingChip(c, true)}</div>
         <button class="btn" id="test-gap">Test the gap</button>
       </div>`;
   }

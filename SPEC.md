@@ -52,7 +52,12 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 Below the fold (not in the video): Jessica Thornton claims all 6 skills on her résumé but
 is not a proven match (rating 3.1, 2 early exits). Marcus Delgado is new to Robert Half and also one
-skill away; his card says "Same path: pass a work sample, and it becomes your first record entry."
+skill away; his card shows chips "In database", "Never placed", "5 of 6 on résumé", "Not yet
+tested" and a "Send work sample" button (on click: "Sent", "Sample sent"; nothing is stored).
+
+Card style: chips for labels and statuses, in the job's skill-chip shape. The one headline number
+(★ rating, readiness %) stays plain text. Grey = fact, amber = open item (missing skill, not yet
+tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
 
 ## 3. Core rules
 
