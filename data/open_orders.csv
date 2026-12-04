@@ -1,21 +1,21 @@
-order_id,title,location,must_know
-O-001,Contract Senior Accountant,NYC hybrid,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis;AI-assisted reconciliation
-O-002,Contract Senior Accountant,Jersey City onsite,SAP;month-end close;account reconciliation;AI-assisted reconciliation
-O-003,Contract Staff Accountant,NYC hybrid,month-end close;account reconciliation;AI-assisted reconciliation
-O-004,Contract GL Accountant,Stamford hybrid,SAP;account reconciliation;AI-assisted reconciliation
-O-005,Contract Accounting Manager,NYC onsite,month-end close;variance analysis;intercompany accounting;AI-assisted reconciliation
-O-006,Contract Reconciliation Specialist,Remote,account reconciliation;AI-assisted reconciliation
-O-007,Contract Senior Accountant,Newark hybrid,SAP;month-end close;intercompany accounting;AI-assisted reconciliation
-O-008,Contract Staff Accountant,Remote,account reconciliation;variance analysis;AI-assisted reconciliation
-O-009,Contract Intercompany Accountant,NYC hybrid,SAP;intercompany accounting;AI-assisted reconciliation
-O-010,Contract Close Lead,White Plains hybrid,month-end close;account reconciliation;variance analysis;AI-assisted reconciliation
-O-011,Contract Senior Accountant,Remote,SAP;account reconciliation;AI-assisted reconciliation
-O-012,Contract Treasury Analyst,NYC onsite,account reconciliation;AI-assisted reconciliation
-O-013,Contract GL Accountant,Princeton hybrid,SAP;month-end close;AI-assisted reconciliation
-O-014,Contract Accounting Analyst,NYC hybrid,variance analysis;account reconciliation;AI-assisted reconciliation
-O-015,Contract AP Specialist,NYC hybrid,accounts payable;SAP
-O-016,Contract Payroll Accountant,Remote,payroll;account reconciliation
-O-017,Contract Senior Accountant,Stamford onsite,SAP;month-end close;variance analysis
-O-018,Contract Tax Accountant,NYC hybrid,tax provision;month-end close
-O-019,Contract Revenue Accountant,Remote,revenue recognition;account reconciliation
-O-020,Contract FP&A Analyst,NYC hybrid,variance analysis;budgeting
+order_id,title,location,must_know,opened
+O-001,Contract Senior Accountant,NYC hybrid,SAP;month-end close;account reconciliation;intercompany accounting;variance analysis;AI-assisted reconciliation,2026-11-18
+O-002,Contract Senior Accountant,Jersey City onsite,SAP;month-end close;account reconciliation;AI-assisted reconciliation,2026-10-27
+O-003,Contract Staff Accountant,NYC hybrid,month-end close;account reconciliation;AI-assisted reconciliation,2026-09-14
+O-004,Contract GL Accountant,Stamford hybrid,SAP;account reconciliation;AI-assisted reconciliation,2026-11-03
+O-005,Contract Accounting Manager,NYC onsite,month-end close;variance analysis;intercompany accounting;AI-assisted reconciliation,2026-08-11
+O-006,Contract Reconciliation Specialist,Remote,account reconciliation;AI-assisted reconciliation,2026-04-14
+O-007,Contract Senior Accountant,Newark hybrid,SAP;month-end close;intercompany accounting;AI-assisted reconciliation,2026-10-06
+O-008,Contract Staff Accountant,Remote,account reconciliation;variance analysis;AI-assisted reconciliation,2026-07-22
+O-009,Contract Intercompany Accountant,NYC hybrid,SAP;intercompany accounting;AI-assisted reconciliation,2026-05-20
+O-010,Contract Close Lead,White Plains hybrid,month-end close;account reconciliation;variance analysis;AI-assisted reconciliation,2026-11-24
+O-011,Contract Senior Accountant,Remote,SAP;account reconciliation;AI-assisted reconciliation,2026-09-29
+O-012,Contract Treasury Analyst,NYC onsite,account reconciliation;AI-assisted reconciliation,2026-03-09
+O-013,Contract GL Accountant,Princeton hybrid,SAP;month-end close;AI-assisted reconciliation,2026-08-25
+O-014,Contract Accounting Analyst,NYC hybrid,variance analysis;account reconciliation;AI-assisted reconciliation,2026-10-15
+O-015,Contract AP Specialist,NYC hybrid,accounts payable;SAP,2026-02-17
+O-016,Contract Payroll Accountant,Remote,payroll;account reconciliation,2026-05-05
+O-017,Contract Senior Accountant,Stamford onsite,SAP;month-end close;variance analysis,2026-06-23
+O-018,Contract Tax Accountant,NYC hybrid,tax provision;month-end close,2026-09-08
+O-019,Contract Revenue Accountant,Remote,revenue recognition;account reconciliation,2026-11-10
+O-020,Contract FP&A Analyst,NYC hybrid,variance analysis;budgeting,2026-03-30

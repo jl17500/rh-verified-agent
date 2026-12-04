@@ -1,0 +1,3 @@
+Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item.
+Line 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00.
+Lines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002.

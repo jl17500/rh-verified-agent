@@ -5,7 +5,9 @@ GET  /order                 the order, proven matches (none) and its status
 GET  /one-skill-away        one skill away, not proven, new to Robert Half
 GET  /candidate/<id>        record rows, extracted skills with supporting lines, résumé text
 GET  /worksample/<id>       the cached task for the candidate's missing skill (no answer key)
-GET  /grade/<id>            the cached grade of the candidate's saved answer
+GET  /grade/<id>            the cached grade of the candidate's saved answer (one skill away only)
+GET  /first-record/<id>     someone new to Robert Half: their graded sample, two weeks after it was
+                            sent, and the first record entry it makes if it passed (not stored)
 GET  /retest/<id>           the cached retest on the missed item and its grade
 POST /certify/<id>          {course_completed} -> badge, or the reason it refused
 
@@ -13,14 +15,16 @@ The site only replays data/cache: no LLM calls, no API key, no visitor answers.
 """
 
 import json
+from datetime import date, timedelta
 
 from flask import Flask, abort, jsonify, render_template, request
 
 from grading import CACHE_DIR, load_cached
-from matching import certify_rule, find, load_candidates, load_order
+from matching import certify_rule, find, first_record_entry, load_candidates, load_order, order_value
 from record import work_record
 
 BADGE = "Robert Half Certified"
+SKIP_AHEAD = timedelta(days=14)  # "Demo: skip ahead two weeks": the badge is dated then
 TASK_FIELDS = ("skill", "title", "instructions", "columns", "rows")
 
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
@@ -66,7 +70,11 @@ def _graded(data: dict, key: list[dict]) -> dict:
 
 def _page_data() -> dict:
     result = find()
-    return {"order": load_order(), "status": result["status"], **result}
+    order = load_order()
+    # "Demo: skip ahead two weeks" lands here, so the badge is dated then.
+    skip_ahead_to = (date.today() + SKIP_AHEAD).isoformat()
+    return {"order": order, "order_value": order_value(order), "skip_ahead_to": skip_ahead_to,
+            "status": result["status"], **result}
 
 
 @app.get("/")
@@ -78,7 +86,8 @@ def index():
 @app.get("/order")
 def order():
     result = find()
-    return jsonify(order=load_order(), proven=result["proven"], status=result["status"])
+    order = load_order()
+    return jsonify(order=order, order_value=order_value(order), proven=result["proven"], status=result["status"])
 
 
 @app.get("/one-skill-away")
@@ -107,9 +116,20 @@ def worksample(candidate_id: str):
 
 @app.get("/grade/<candidate_id>")
 def grade(candidate_id: str):
-    _candidate(candidate_id)
+    if _entry(candidate_id)["group"] == "new_to_rh":
+        abort(404)  # replay of the one-skill-away flow only; see /first-record
     key = _cached("worksample.json")["answer_key"]
     return jsonify(candidate_id=candidate_id, **_graded(_cached(f"grade_{candidate_id}.json"), key))
+
+
+@app.get("/first-record/<candidate_id>")
+def first_record(candidate_id: str):
+    if _entry(candidate_id)["group"] != "new_to_rh":
+        abort(404)
+    task = _cached("worksample.json")
+    data = _cached(f"grade_{candidate_id}.json")
+    entry = first_record_entry(candidate_id, task["skill"], data["result"]["score"])
+    return jsonify(candidate_id=candidate_id, **_graded(data, task["answer_key"]), first_record=entry)
 
 
 @app.get("/retest/<candidate_id>")

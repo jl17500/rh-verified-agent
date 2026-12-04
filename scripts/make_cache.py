@@ -7,7 +7,7 @@ standard library only.
     python scripts/make_cache.py check          # is the model still listed?
     python scripts/make_cache.py extract [ids]  # skills from each résumé (or only these ids)
     python scripts/make_cache.py worksample     # the task with 4 planted errors
-    python scripts/make_cache.py grade          # Danielle's answer (data/answers/)
+    python scripts/make_cache.py grade [id]     # a saved answer (data/answers/<id>_worksample.txt; default Danielle)
     python scripts/make_cache.py retest-task    # one item on what she missed
     python scripts/make_cache.py retest-grade   # Danielle's retest answer
 """
@@ -279,12 +279,12 @@ def _grade(task: dict, answer: str) -> tuple[list, dict]:
     return judgements, score(judgements, task["answer_key"], answer, task["rows"])
 
 
-def grade() -> None:
+def grade(candidate_id: str = DANIELLE) -> None:
     task = json.loads((CACHE_DIR / "worksample.json").read_text(encoding="utf-8"))
-    answer = answer_text(WORKSAMPLE_ANSWER)
+    answer = answer_text(WORKSAMPLE_ANSWER if candidate_id == DANIELLE else f"{candidate_id}_worksample.txt")
     judgements, result = _grade(task, answer)
-    save(f"grade_{DANIELLE}.json", {"candidate_id": DANIELLE, **meta(answer), "answer": answer,
-                                     "judgements": judgements, "result": result})
+    save(f"grade_{candidate_id}.json", {"candidate_id": candidate_id, **meta(answer), "answer": answer,
+                                         "judgements": judgements, "result": result})
     print("  " + result["summary"])
 
 

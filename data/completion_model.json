@@ -1,0 +1,33 @@
+{
+  "target": "finished",
+  "features": [
+    "avg_rating_before",
+    "early_exits_before",
+    "extensions_before",
+    "years_experience"
+  ],
+  "contract_months": 6,
+  "mean": [
+    3.855446,
+    1.381188,
+    1.292079,
+    11.673267
+  ],
+  "std": [
+    0.650358,
+    1.385299,
+    1.431207,
+    4.933436
+  ],
+  "coef": [
+    0.809639,
+    -1.079805,
+    0.238779,
+    0.333689
+  ],
+  "intercept": 0.106551,
+  "training_rows": 202,
+  "seed": 27,
+  "sklearn_version": "1.9.1",
+  "note": "Trained on sample placements (synthetic placement_history.csv, 6-month rows)."
+}

@@ -14,9 +14,10 @@ import re
 
 import pandas as pd
 
-from predict import evidence, load_model, load_transitions, readiness, years_experience
+from predict import (completion, completion_features, completion_reason, evidence, load_completion_model,
+                     load_model, load_transitions, readiness, years_experience)
 from record import load_placements, meets_record_bar, work_record
-from skills import DATA_DIR, GAPS, canonical_skill
+from skills import AS_OF, DATA_DIR, GAPS, canonical_skill
 
 PASS_SCORE, SAMPLE_ITEMS = 3, 4
 NEW_TO_RH_NOTE = "Same path: pass a work sample, and it becomes your first record entry."
@@ -39,8 +40,18 @@ def load_courses(path=DATA_DIR / "courses.csv") -> pd.DataFrame:
 
 
 def load_open_orders(path=DATA_DIR / "open_orders.csv") -> pd.DataFrame:
-    """Synthetic open orders; must_know is a ";"-separated list."""
+    """Synthetic open orders; must_know is a ";"-separated list; opened is YYYY-MM-DD."""
     return pd.read_csv(path)
+
+
+def order_value(order: dict) -> int:
+    """What the order bills the client: bill rate x 40 h x 52 weeks / 12 x months."""
+    rate = float(order["rate"].replace("$", "").split("/")[0].replace(",", ""))
+    return round(rate * 40 * 52 / 12 * int(order["terms"].split()[0]))
+
+
+def months_before(iso_date: str, months: int) -> pd.Timestamp:
+    return pd.Timestamp(iso_date) - pd.DateOffset(months=months)
 
 
 def load_bench(path=DATA_DIR / "bench.csv") -> pd.DataFrame:
@@ -60,7 +71,7 @@ def demand(skill: str, order: dict, open_orders: pd.DataFrame | None = None,
     open_orders = load_open_orders() if open_orders is None else open_orders
     bench = load_bench() if bench is None else bench
     key = skill.casefold()
-    n = int(sum(key in _skill_set(m) for m in open_orders["must_know"]))
+    n = int(open_orders["must_know"].map(lambda m: key in _skill_set(m)).sum())
     others = {s.casefold() for s in order["must_know"]} - {key}
     k = 0
     for _, r in bench.iterrows():
@@ -68,6 +79,18 @@ def demand(skill: str, order: dict, open_orders: pd.DataFrame | None = None,
         ok, _ = meets_record_bar({"avg_rating": float(r["avg_rating"]), "early_exits": int(r["early_exits"])})
         k += ok and others <= has and key not in has
     return {"skill": skill, "open_orders": n, "one_course_away": int(k)}
+
+
+def demand_trend(skill: str, open_orders: pd.DataFrame | None = None) -> dict:
+    """Open orders listing the skill now, and how many of them were already open six months
+    before AS_OF (by their opened date). Counts only; no forecast."""
+    open_orders = load_open_orders() if open_orders is None else open_orders
+    key = skill.casefold()
+    wants = open_orders["must_know"].map(lambda m: key in _skill_set(m))
+    then = months_before(AS_OF, 6)
+    return {"open_now": int(wants.sum()),
+            "open_six_months_ago": int((wants & (pd.to_datetime(open_orders["opened"]) <= then)).sum()),
+            "six_months_ago": then.strftime("%B")}
 
 
 def parse_resume(text: str) -> dict:
@@ -145,13 +168,15 @@ def _base(c: dict, must_know: list[str], missing: list[str]) -> dict:
 def find(order: dict | None = None, candidates: list[dict] | None = None,
          placements: pd.DataFrame | None = None, courses: pd.DataFrame | None = None,
          model: dict | None = None, transitions: pd.DataFrame | None = None,
-         open_orders: pd.DataFrame | None = None, bench: pd.DataFrame | None = None) -> dict:
+         open_orders: pd.DataFrame | None = None, bench: pd.DataFrame | None = None,
+         completion_model: dict | None = None) -> dict:
     order = load_order() if order is None else order
     candidates = load_candidates() if candidates is None else candidates
     placements = load_placements() if placements is None else placements
     courses = load_courses() if courses is None else courses
     model = load_model() if model is None else model
     transitions = load_transitions() if transitions is None else transitions
+    completion_model = load_completion_model() if completion_model is None else completion_model
     must_know = order["must_know"]
 
     result = {"proven": [], "one_skill_away": [], "not_proven": [], "new_to_rh": []}
@@ -169,6 +194,9 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
         summary = record["summary"]
         ok, reason = meets_record_bar(summary)
         entry["summary"] = summary
+        # Will they finish a contract of this length? From their own record only.
+        entry["completion"] = {**completion(completion_features(summary, c["years_experience"]), completion_model),
+                               "reason": completion_reason(summary)}
         if not ok:
             result["not_proven"].append({**entry, "reason": reason})
         elif not missing:
@@ -185,6 +213,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
                 "readiness_reason": readiness_reason(features, gap),
                 "evidence": evidence(features, transitions),
                 "demand": demand(missing[0], order, open_orders, bench),
+                "trend": demand_trend(missing[0], open_orders),
             })
         else:
             n = len(missing)

@@ -15,6 +15,7 @@
     courseCompleted: false,
     certified: null,     // certify response
     sent: {},            // candidate id -> work sample sent (this page only; nothing is stored)
+    firstRecord: {},     // candidate id -> their graded sample, shown after "skip ahead two weeks"
     fetched: {},         // url -> json
   };
 
@@ -47,7 +48,7 @@
   function renderOrder() {
     const o = data.order;
     $("#job-title").textContent = o.title;
-    $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate}`;
+    $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate} bill rate`;
     renderMust();
     renderStatus();
   }
@@ -72,42 +73,43 @@
   function renderStatus() {
     const filled = Boolean(state.certified);
     $("#status").dataset.state = filled ? "filled" : "risk";
+    $("#status-text").textContent = `${money(data.order_value)} order filled`;
     $("#status-text").hidden = !filled;
   }
 
   // ---------- Left column ----------
   const pct = (x) => `${Math.round(x * 100)}%`;
+  const money = (v) => `$${Math.round(v / 1000)}K`;
   const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
 
-  function readyChip(c) {
-    if (isCertified(c)) return chip("Certified", "green pop");
-    const { label, p } = c.readiness;
-    return `<span class="ready"><b>${pct(p)}</b> ${esc(label.toLowerCase())}</span>`;
+  // Two model outputs side by side, each with its own label from the model and the reason
+  // behind it, all from the data (sample data).
+  function predsHTML(c) {
+    const r = c.readiness, f = c.completion, ev = c.evidence;
+    const cell = (p, label, what, why, tip = "") => `<div class="pred">
+        <div class="pred-num"><b>${pct(p)}</b> ${esc(label.toLowerCase())}</div>
+        <div class="pred-what">${what}</div><div class="pred-why"${tip ? ` title="${tip}"` : ""}>${esc(why)}</div></div>`;
+    return `<div class="preds">${cell(r.p, r.label, "Rated 4+ after the course", `${ev.rated_4_plus} of ${ev.total} like her did`,
+        "Contractors with her rating and a related skill, rated 4.0+ after learning a new one")}${cell(f.p, f.label, "Will finish the contract", f.reason)}</div>
+      <p class="fine">Sample data · scored without name, age or address</p>`;
   }
 
   // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
   const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
 
-  // The missing skill and how many open orders it holds up (from data/open_orders.csv).
-  function missingChip(c) {
-    const n = c.demand?.open_orders;
-    return chip(`${esc(c.missing[0])}${n ? ` · <b>blocks ${n} orders</b>` : ""}`, "amber dashed");
+  // The missing skill, how many open orders it holds up, and how many did six months ago
+  // (both counted from data/open_orders.csv). No forecast.
+  function trend(t) {
+    if (!t) return "";
+    const then = t.open_six_months_ago, month = t.six_months_ago;
+    return then < t.open_now ? `up from ${then} in ${month}`
+      : then > t.open_now ? `down from ${then} in ${month}` : `same as in ${month}`;
   }
 
-  // Record, gap and evidence rows, all from the data. One dot per similar contractor; filled = rated 4.0+ after.
-  function factsHTML(c) {
-    const s = c.summary, ev = c.evidence;
-    const gap = isCertified(c)
-      ? chip("Closed", "green") + chip("Retest passed", "green")
-      : chip("One skill", "amber") + chip(`${c.course.weeks}-week course`);
-    const dots = Array.from({ length: ev.total }, (_, i) => `<i class="${i < ev.rated_4_plus ? "on" : ""}"></i>`).join("");
-    return `<div class="facts-grid">
-        <span class="k">Record</span><span class="chips">${chip(`${s.placements - s.early_exits} of ${s.placements} completed`, s.early_exits ? "" : "green")}${chip(plural(s.extensions, "extension"))}</span>
-        <span class="k">Gap</span><span class="chips">${gap}</span>
-        <span class="k">Evidence</span><span title="Contractors with her rating and a related skill, rated 4.0+ after learning a new one">${ev.rated_4_plus} of ${ev.total} like her succeeded</span>
-      </div>
-      <div class="dots" aria-hidden="true">${dots}</div>
-      <p class="fine">Sample data · scored without name, age or address</p>`;
+  function missingChip(c) {
+    const d = c.demand;
+    const t = trend(c.trend);
+    return chip(`${esc(c.missing[0])}${d ? ` · <b class="nw">blocks ${d.open_orders} orders</b>${t ? ` · <span class="nw">${t}</span>` : ""}` : ""}`, "amber dashed");
   }
 
   function osaCard(c) {
@@ -117,9 +119,9 @@
       : `<b>${c.summary.avg_rating}★</b>${chip(`${c.has} of ${c.of} skills`)}${missingChip(c)}`;
     return `
       <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
-        <div class="card-head"><div class="name">${esc(c.name)}</div>${readyChip(c)}</div>
+        <div class="card-head"><div class="name">${esc(c.name)}</div>${done ? chip("Certified", "green pop") : ""}</div>
         <div class="gap-line">${skills}</div>
-        ${c.evidence ? factsHTML(c) : ""}
+        ${predsHTML(c)}
       </li>`;
   }
 
@@ -134,8 +136,14 @@
       : sent ? `<span class="side-tab done" role="status"><span class="v">Sent</span></span>`
       : `<button class="side-tab send" data-id="${c.candidate_id}" aria-label="Send work sample">
            <span class="v" aria-hidden="true">Send sample</span><span class="h" aria-hidden="true">Send work sample <span>→</span></span></button>`;
-    const chips = chip("In database") + chip(c.summary ? plural(c.summary.placements, "placement") : "Never placed")
-      + chip(`${c.has} of ${c.of} on résumé`) + chip(sent ? "Sample sent" : "Not yet tested", "amber");
+    const first = state.firstRecord[c.candidate_id];  // after "skip ahead two weeks"
+    const placed = chip(c.summary ? plural(c.summary.placements, "placement") : "Never placed");
+    const resume = chip(`${c.has} of ${c.of} on résumé`);
+    const chips = !first
+      ? chip("In database") + placed + resume + chip(sent ? "Sample sent" : "Not yet tested", "amber")
+      : placed + resume + (first.first_record
+        ? chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, "green pop")
+        : chip(`Work sample ${first.result.score} of ${first.result.out_of}`, "amber pop"));
     return `<li class="card quiet new"><span class="name">${esc(c.name)}</span>${action}<span class="chips row">${chips}</span></li>`;
   }
 
@@ -147,7 +155,8 @@
     $("#osa-list").innerHTML = state.on ? data.one_skill_away.map(osaCard).join("") : "";
     $("#not-proven").innerHTML = data.not_proven
       .map((c) => quietCard(c, c.summary
-        ? `<b>${c.summary.avg_rating}★</b>${chip(plural(c.summary.early_exits, "early exit"))}`
+        ? `<b>${c.summary.avg_rating}★</b>${chip(plural(c.summary.early_exits, "early exit"))}${c.completion
+            ? `<span title="${esc(c.completion.reason)}">${chip(`Will finish: ${esc(c.completion.label)}`, c.completion.label === "Likely" ? "green" : "amber")}</span>` : ""}`
         : chip(esc(c.reason))))
       .join("");
     $("#new-rh").innerHTML = data.new_to_rh.map(newCard).join("");
@@ -265,12 +274,14 @@
       <div class="ticks">
         <div class="tick">${ICON.solid()}<span><span class="tick-title">Work sample</span>
           <span class="tick-sub">Scored ${r.score} of ${r.out_of}</span></span></div>
-        <div class="tick second">${ICON.solid()}<span><span class="tick-title">Live retest with recruiter</span>
-          <span class="tick-sub">${missed ? `Caught the ${esc(short(missed.kind))} error she missed` : "Passed"}</span></span></div>
+        <div class="tick second">${ICON.solid()}<span><span class="tick-title">Course</span>
+          <span class="tick-sub">Finished the ${c.course.weeks}-week course</span></span></div>
+        <div class="tick third">${ICON.solid()}<span><span class="tick-title">Live retest with recruiter</span>
+          <span class="tick-sub">Passed${missed ? `: caught the ${esc(short(missed.kind))} error she missed` : ""}</span></span></div>
       </div>
       <div class="actions">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
-             <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
+             <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date(`${data.skip_ahead_to}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
       ${certified && c.demand ? demandHTML(c.demand) : ""}
       <details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
@@ -282,14 +293,14 @@
     return `<div class="tiles">${tile(d.open_orders - 1, "more open orders need this skill")}${tile(d.one_course_away - 1, "contractors one course away")}</div>`;
   }
 
-  // Opening frame: what the order is worth and why it is stuck. Value = rate x 40 h x 52 / 12 x months.
+  // Opening frame: what the order is worth and why it is stuck. The value comes from the server
+  // (bill rate x 40 h x 52 / 12 x months).
   function stakesHTML() {
     const o = data.order;
-    const value = num(o.rate.replace(/[^0-9.,]/g, "")) * 40 * 52 / 12 * parseInt(o.terms, 10);
     return `<div class="stakes">
         <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
         <div class="stakes-nums">
-          <div><b>$${Math.round(value / 1000)}K</b><span>order value</span></div>
+          <div><b>${money(data.order_value)}</b><span>order value</span></div>
         </div>
       </div>`;
   }
@@ -325,7 +336,7 @@
       state.selected = data.one_skill_away[0].candidate_id;
       state.stage = "profile";
     } else {
-      Object.assign(state, { selected: null, stage: "idle", graded: false, courseCompleted: false, certified: null });
+      Object.assign(state, { selected: null, stage: "idle", graded: false, courseCompleted: false, certified: null, firstRecord: {} });
     }
     renderStatus();
     renderLeft();
@@ -334,7 +345,7 @@
 
   function select(id) {
     if (state.selected === id) return;
-    Object.assign(state, { selected: id, stage: "profile", graded: false, courseCompleted: false, certified: null });
+    Object.assign(state, { selected: id, stage: "profile", graded: false, courseCompleted: false, certified: null, firstRecord: {} });
     renderStatus();
     renderLeft();
     renderPanel();
@@ -357,7 +368,12 @@
     caption.hidden = true;
     state.courseCompleted = true;   // demo control: the course is done two weeks later
     state.stage = "later";
+    // Anyone new to Robert Half whose sample was sent has their graded result two weeks later.
+    for (const n of data.new_to_rh.filter((n) => state.sent[n.candidate_id])) {
+      state.firstRecord[n.candidate_id] = await get(`/first-record/${n.candidate_id}`);
+    }
     renderPanel();
+    renderLeft();
   }
 
   async function certify() {

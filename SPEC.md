@@ -20,18 +20,22 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 ## 2. The 30-second video (4 beats)
 
-1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid". Must know: SAP,
+1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid, $55/hr bill rate". Must know: SAP,
    month-end close, account reconciliation, intercompany accounting, variance analysis,
    AI-assisted reconciliation (reviewing auto-matched output). A white tile above the list
    reads "0 proven matches" on one line, with the toggle inside it; at the end it turns green
-   ("1 proven match") and a green "Filled" label appears beside the job title. The empty panel shows the stakes: "No proven contractor has
-   all 6 skills" and "$57K order value" (rate × 40 h × 52 / 12 × months, from job_order.json).
+   ("1 proven match") and a green "$57K order filled" label appears beside the job title. The empty panel shows the stakes: "No proven contractor has
+   all 6 skills" and "$57K order value" (bill rate × 40 h × 52 / 12 × months, from job_order.json;
+   computed once on the server).
 2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
-   9 of 9 contracts completed, 4 extensions, has 5 of 6 skills. The dashed missing chip reads
-   "AI-assisted reconciliation · blocks N orders" (N from open_orders.csv). Card rows:
-   Record "9 of 9 contracts completed · 4 extensions", Gap "One skill · 2-week course",
-   Evidence "27 of 43 like her succeeded" with one dot per similar contractor (filled = rated
-   4.0+ after), then "Sample data · scored without name, age or address".
+   has 5 of 6 skills. The dashed missing chip reads
+   "AI-assisted reconciliation · blocks N orders · up from P in June" (N and P counted from
+   open_orders.csv by date; "same as in June" or "down from P in June" if that is what the
+   file gives; no forecast). Under it, two cells side by side, each a model output:
+   "73% likely / Rated 4+ after the course / 27 of 43 like her did" (readiness) and
+   "94% likely / Will finish the contract / Finished 9 of 9 contracts" (completion), then
+   "Sample data · scored without name, age or address". Both numbers and labels are whatever
+   the models return.
    With her selected, the header chips read "5 of 6": a tick on the five she has, the sixth dashed.
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
@@ -45,19 +49,25 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    invoice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
    intercompany mismatch, covered in week 1 of the course." Course card: "AI-assisted
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
-4. 22-30s. Caption "Two weeks later". Ticks: "Work sample / Scored 3 of 4" and "Live retest with
-   recruiter / Caught the intercompany error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
-   Certified" appears; then the count goes 0 to 1, her pill to "Certified" and the sixth chip
-   green ("6 of 6"); then the order flips to "Filled". Under the badge, two tiles: N−1 "more open orders need this
+4. 22-30s. Caption "Two weeks later". Three ticks: "Work sample / Scored 3 of 4", "Course /
+   Finished the 2-week course" and "Live retest with recruiter / Passed: caught the intercompany
+   error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
+   Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands); then the
+   count goes 0 to 1, her pill to "Certified" and the sixth chip
+   green ("6 of 6"); then the header label reads "$57K order filled". Under the badge, two tiles: N−1 "more open orders need this
    skill" and K−1 "contractors one course away" (K from bench.csv, which includes her, so both
    drop by one: 13 and 9). The badge and tiles are the closing frame.
 
 Below the fold (not in the video): Jessica Thornton claims all 6 skills on her résumé but
-is not a proven match (rating 3.1, 2 early exits). Marcus Delgado is new to Robert Half and also one
+is not a proven match (rating 3.1, 2 early exits). Her card also shows the completion model's
+label as a chip, "Will finish: Unlikely" (its reason, "Finished 0 of 2 contracts", in the
+tooltip). Marcus Delgado is new to Robert Half and also one
 skill away; his card shows chips "In database", "Never placed", "5 of 6 on résumé", "Not yet
 tested" and a tab on the card's right edge, "Send sample", that slides out to "Send work
 sample →" on hover or focus (on click: the tab reads "Sent", the chip "Sample sent"; nothing is
-stored).
+stored). If his sample was sent, "skip ahead two weeks" also shows his graded result as his
+first record entry: chips "Never placed", "5 of 6 on résumé", "First record: work sample 3 of 4".
+He gets no completion label (no record) and still cannot be certified (no placement).
 
 Card style: chips for labels and statuses, in the job's skill-chip shape. The one headline number
 (★ rating, readiness %) stays plain text. Grey = fact, amber = open item (missing skill, not yet
@@ -96,15 +106,25 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
   The adjacent pair used in the demo is "manual close in SAP" -> "SAP automation" (exactly
   14 rows by design; how many met the bar before and were rated 4.0+ afterwards is read from
   the file).
-- data/open_orders.csv: order_id, title, location, must_know (";"-separated). O-001 is the
-  demo order. N = orders whose must_know includes the missing skill (14).
+- data/open_orders.csv: order_id, title, location, must_know (";"-separated), opened
+  (YYYY-MM-DD, synthetic, written by hand once). O-001 is the demo order. N = orders whose
+  must_know includes the missing skill (14). P = those of them opened on or before six months
+  before AS_OF (skills.py, a fixed 2026-12-01, never the clock): 3, in June.
 - data/bench.csv: contractor_id, avg_rating, early_exits, skills (";"-separated). K =
   contractors who meet the record bar, have the order's other 5 skills and lack the missing
   one (10, Danielle included; her row matches her record). Tests recount N and K from the files.
 - data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
   intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
+- data/placement_history.csv (new, 600 rows, generated once by
+  scripts/make_placement_history.py with a fixed seed; every outcome is drawn from one fixed
+  rule, none set by hand): contractor_id, avg_rating_before, early_exits_before,
+  extensions_before, years_experience, contract_months (3, 6 or 12), finished (0/1). Each row
+  is the contractor's record before that placement. No client, name, age, address, fit or
+  personality column. (placements.csv is not used for training: each row is one placement
+  whose own extended flag gives the outcome away.)
 - data/cache/: saved LLM outputs for the demo (section 5). data/answers/: Danielle's
-  hand-written work-sample and retest answers.
+  hand-written work-sample and retest answers, and Marcus's work-sample answer (he catches
+  the intercompany mismatch and misses the wrong vendor, so he does not mirror Danielle).
 
 ## 5. AI pieces
 
@@ -114,6 +134,14 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
    scikit-learn is never deployed. The page shows a label (Likely / Possible / Unlikely)
    and the evidence count from similar rows, which says it comes from the sample data.
    Never show an accuracy figure.
+1b. **Completion model (learned).** scripts/train_completion.py fits a logistic regression on
+   the 6-month rows of placement_history.csv (the order's length) with four features only:
+   average rating, prior early exits, extensions, years of experience. It writes
+   completion_model.json (coefficients, mean, std, row count, seed). The app scores it in
+   plain Python with the same fixed thresholds as readiness (0.70 Likely, 0.40 Possible).
+   Every candidate with a record gets p, label and a reason counted from their own placement
+   rows ("Finished 9 of 9 contracts"). No client, fit or personality inputs; nothing tuned to
+   Danielle; no accuracy figure.
 2. **LLM: skill extraction.** Résumé text + order -> JSON list of skills with the line that
    supports each (copied word for word from the résumé). One run per résumé, cached.
 3. **LLM: work sample.** Order + missing skill -> a short task: an auto-matched
@@ -123,7 +151,8 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
    answer. Code decides: a judgement counts only if the quote is in the answer word for word
    and names that error's line or evidence; the score is the count, and each missed item maps
    to its course week from the key. Danielle's pre-written answer must grade 3 of 4, missing
-   the intercompany mismatch. Cached.
+   the intercompany mismatch. Marcus's answer is graded the same way, once
+   (make_cache.py grade C-1103). Cached.
 5. **LLM: retest.** A one-item task on the kind she missed, plus her pre-written retest
    answer graded the same way. Cached.
 
@@ -142,14 +171,19 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 - GET /order -> order, proven matches (empty), status.
 - GET /one-skill-away -> candidates one skill short (with missing skill, record summary,
-  readiness label, evidence line), not_proven (Jessica, with the reason), new_to_rh (Marcus).
+  readiness label, evidence line, completion, demand and trend), not_proven (Jessica, with the
+  reason and completion), new_to_rh (Marcus, no completion).
 - GET /candidate/<id> -> record rows, extracted skills with supporting lines, résumé text.
 - GET /worksample/<candidate_id> -> the task for that candidate's missing skill (cached).
-- GET /grade/<candidate_id> -> the cached grade of the candidate's saved answer.
+- GET /grade/<candidate_id> -> the cached grade of the candidate's saved answer (one skill
+  away only; 404 for someone new).
+- GET /first-record/<candidate_id> -> for someone new to Robert Half: their cached grade and the
+  first record entry it makes if it passed (returned, not stored).
 - GET /retest/<candidate_id> -> the cached retest and its grade.
 - POST /certify/<candidate_id> {course_completed: true} -> the server rechecks the record bar,
   the cached work-sample score, the course flag and the cached retest, and returns the badge
-  or the reason it refused. "Two weeks later" is a demo control on the page that sets course_completed; label
+  or the reason it refused. The page data carries skip_ahead_to (today + 14 days), which
+  dates the badge. "Two weeks later" is a demo control on the page that sets course_completed; label
   it "Demo: skip ahead two weeks".
 - A page reload always starts from the beginning. Nothing is certified on load.
 
@@ -157,7 +191,7 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
-- Top: "6-month contract · NYC hybrid · $55/hr", the title, then "Must know" and the 6 chips
+- Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title, then "Must know" and the 6 chips
   (one line at 1440). No status pill and no disclaimer line.
 - Left: the proven-matches count, then the "One skill away" toggle (large, labelled), then the list.
   Below: "Not a proven match" (Jessica) and "New to Robert Half" (Marcus).
@@ -183,6 +217,16 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - model.json is reproducible from transitions.csv (same seed, same coefficients to 4
   decimals); the demo case is not "Unlikely" and scores above a weak profile; the page shows
   whatever label the model gives.
+- placement_history.csv is reproducible from its script and completion_model.json from it (4
+  decimals). The model's features are exactly the four; the file has no client, name, age or
+  address column; the JSON has no accuracy figure. A weak record scores lower than a strong
+  one. Danielle's and Jessica's labels from find() and /one-skill-away equal completion() run
+  on their own rows recounted from placements.csv; the reason counts from the same file;
+  Marcus has none.
+- The trend counts recounted from open_orders.csv match demand_trend(). The order value is
+  57,200. The page data's skip_ahead_to is today + 14 days. Marcus's first record matches
+  first_record_entry() on his cached score, he misses a different error than Danielle, and
+  certify still refuses him.
 - Cached work sample has exactly 4 planted errors, one intercompany; the cached grade for
   Danielle's answer is 3 of 4 with intercompany missed and mapped to week 1.
 - Invalid LLM output is rejected and never saved; a made-up quote, or one that does not name
@@ -216,3 +260,7 @@ Each 1% more contract orders filled is about $30M a year in revenue, about $12M 
 margin (Q3 2026 contract revenue of $758.8M x 4, at a 39.3% contract gross margin). Net the
 course cost: minus (course cost x extra placements). Only orders that would otherwise go
 unfilled count. The size of the lift is our assumption, stated as one.
+
+Per order: the demo order bills $57,200 ($55/hr bill rate × 40 h × 52 / 12 × 6 months). At the
+39.3% contract gross margin that is about $22,500 gross margin per order, so a $2.0M build pays
+back after about 89 orders that would otherwise go unfilled.

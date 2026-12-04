@@ -45,8 +45,8 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Header: the order ---------- */
 .top { display: flex; flex-direction: column; padding: 20px 40px 0; }
 .order-facts { font-size: 15px; color: var(--ink-2); }
-.title-row { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
-.filled {
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 2px; }
+.filled { white-space: nowrap;
   display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 10px;
   font-size: 17px; font-weight: 600; background: var(--green-bg); color: var(--green); animation: pop .5s ease-out both;
 }
@@ -108,8 +108,6 @@ h1, h2, h3, p { margin: 0; }
 .card.osa { border-color: var(--action); animation: rise .45s ease-out both; cursor: pointer; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .name { font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
-.ready { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
-.ready b { font-size: 22px; font-weight: 500; color: var(--ink); }
 .gap-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 18px; }
 .gap-line > b { font-weight: 600; margin-right: 2px; }
 
@@ -123,17 +121,18 @@ h1, h2, h3, p { margin: 0; }
 .chip.amber { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
 .chip.green { background: var(--green-bg); color: var(--green); font-weight: 600; }
 .chip.dashed { border: 1px dashed var(--amber); }
+.gap-line .chip.dashed { display: block; height: auto; padding: 4px 11px; white-space: normal; line-height: 1.35; }
 .chip.pop { animation: pop .5s ease-out both; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
-.facts-grid {
-  display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px 0;
-  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px;
-}
-.facts-grid .k { color: var(--ink-3); }
-.dots { display: flex; flex-wrap: wrap; gap: 3px; max-width: 264px; margin: 8px 0 0 88px; }
-.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--line-strong); }
-.dots i.on { background: var(--green); border-color: var(--green); }
+/* The two model outputs, side by side */
+.preds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pred { padding: 10px 14px; border-radius: 12px; background: var(--fill); }
+.pred-num { font-size: 15px; color: var(--ink-2); }
+.pred-num b { font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+.pred-what { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pred-why { font-size: 14px; color: var(--ink-2); }
+
 .fine { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
 
 .group h2 { font-size: 15px; font-weight: 500; color: var(--ink-2); margin: 0 0 8px; }
@@ -295,7 +294,8 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
 .tick svg { flex-shrink: 0; width: 28px; height: 28px; }
 .tick-title { display: block; font-size: 24px; font-weight: 500; line-height: 1.25; }
 .tick-sub { display: block; font-size: 17px; color: var(--ink-2); }
-.tick.second { animation-delay: .35s; }
+.tick.second { animation-delay: .3s; }
+.tick.third { animation-delay: .6s; }
 .retest summary { margin-bottom: 8px; }
 .badge {
   flex: 1; display: flex; align-items: center; gap: 16px; padding: 20px var(--inset); border-radius: 20px;
@@ -361,3 +361,4 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
   .tile-num { font-size: 56px; }
   .caption { font-size: 36px; }
 }
+.nw { white-space: nowrap; }

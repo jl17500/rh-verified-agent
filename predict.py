@@ -1,8 +1,15 @@
-"""Readiness to add one skill, and the evidence behind it. Plain Python: no scikit-learn.
+"""Readiness to add one skill, the chance of finishing the contract, and the evidence behind
+readiness. Plain Python: no scikit-learn.
 
-The model (data/model.json) is a logistic regression fitted by scripts/train.py on
+Readiness (data/model.json) is a logistic regression fitted by scripts/train.py on
 data/transitions.csv. It predicts rated_4_plus_after: whether the client rated the contractor
-4.0+ on their first placement after adding the skill. No accuracy figure is shown.
+4.0+ on their first placement after adding the skill.
+
+Completion (data/completion_model.json) is a logistic regression fitted by
+scripts/train_completion.py on the 6-month rows of data/placement_history.csv. It predicts
+whether the contractor finishes a contract of that length, from their own record only.
+
+Both use the same fixed thresholds. No accuracy figure is shown.
 """
 
 import json
@@ -21,6 +28,10 @@ def load_model(path=DATA_DIR / "model.json") -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_completion_model(path=DATA_DIR / "completion_model.json") -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_transitions(path=DATA_DIR / "transitions.csv") -> pd.DataFrame:
     return pd.read_csv(path)
 
@@ -33,14 +44,36 @@ def readiness_label(p: float) -> str:
     return "Unlikely"
 
 
-def readiness(features: dict, model: dict | None = None) -> dict:
-    """features: avg_rating_before, years_experience, had_adjacent_skill, weeks_to_learn."""
-    model = load_model() if model is None else model
+def _logistic(features: dict, model: dict) -> float:
+    """A saved logistic regression, scored by hand: standardise, weight, sigmoid."""
     z = model["intercept"]
     for name, mean, std, coef in zip(model["features"], model["mean"], model["std"], model["coef"]):
         z += coef * (float(features[name]) - mean) / std
-    p = 1 / (1 + math.exp(-z))
+    return 1 / (1 + math.exp(-z))
+
+
+def readiness(features: dict, model: dict | None = None) -> dict:
+    """features: avg_rating_before, years_experience, had_adjacent_skill, weeks_to_learn."""
+    p = _logistic(features, load_model() if model is None else model)
     return {"p": round(p, 4), "label": readiness_label(p)}
+
+
+def completion_features(summary: dict, years: int) -> dict:
+    """The completion model's inputs, all from the contractor's own record."""
+    return {"avg_rating_before": summary["avg_rating"], "early_exits_before": summary["early_exits"],
+            "extensions_before": summary["extensions"], "years_experience": years}
+
+
+def completion(features: dict, model: dict | None = None) -> dict:
+    """features: avg_rating_before, early_exits_before, extensions_before, years_experience."""
+    p = _logistic(features, load_completion_model() if model is None else model)
+    return {"p": round(p, 4), "label": readiness_label(p)}
+
+
+def completion_reason(summary: dict) -> str:
+    """One line from the record: contracts finished (not left early) out of all placements."""
+    n = summary["placements"]
+    return f"Finished {n - summary['early_exits']} of {n} contract{'s' if n != 1 else ''}"
 
 
 RATING_BAND = 0.3  # "like her": rated within 0.3 of her (4.8 -> 4.5+)

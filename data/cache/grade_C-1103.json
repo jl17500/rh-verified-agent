@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-1103",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-04",
+  "input_sha256": "9f5dd3faaec6f5cfac2d920f85374baa8ba6766aa3593befbb34d463607f996c",
+  "answer": "Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item.\nLine 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00.\nLines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item."
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00."
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Lines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002."
+    },
+    {
+      "id": "E4",
+      "found": false,
+      "quote": ""
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E1",
+        "line": 3,
+        "kind": "intercompany mismatch",
+        "week": 1,
+        "quote": "Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item."
+      },
+      {
+        "id": "E2",
+        "line": 4,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00."
+      },
+      {
+        "id": "E3",
+        "line": 6,
+        "kind": "duplicate match",
+        "week": 2,
+        "quote": "Lines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E4",
+        "line": 7,
+        "kind": "vendor mismatch",
+        "week": 1,
+        "description": "Description references Acme Corp but matched reference belongs to Beta Ltd",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the vendor mismatch, covered in week 1 of the course."
+  }
+}

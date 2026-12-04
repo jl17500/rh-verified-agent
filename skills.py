@@ -6,6 +6,7 @@ DATA_DIR = Path(__file__).parent / "data"
 
 # Stands in for "Present" on current jobs. Pinned so results don't change with the calendar.
 REFERENCE_YEAR = 2026
+AS_OF = "2026-12-01"  # the demo's "now" for dated data; never the system clock
 
 # Explicit alias table: résumé wording (lowercased) -> canonical term.
 # Anything not listed is compared as written; there is no prefix or fuzzy matching.
