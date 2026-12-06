@@ -45,7 +45,7 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    band ("Candidates") lists the 3 résumés, one row each with "N of 6 skills on résumé", each one
    click from the submitted résumé. A search box ("Search by name or skill") sits on the band's
    title line and filters the rows by name, verdict, reason or a skill the résumé names ("No
-   candidates match." when none do). Under the rows, the one action: "Find who's one skill
+   candidates match." when none do). Under the rows, the one action as a full-width bar: "Find who's one skill
    short".
    Opening anyone (a résumé before matching, a person after) folds the candidates band to one
    line (names with their chip, "Show all") and the detail band opens below it; a round × at the

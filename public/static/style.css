@@ -111,7 +111,8 @@ h1, h2, h3, p { margin: 0; }
 .o-id { font-family: var(--mono); font-size: 14px; color: var(--ink-3); }
 
 /* Before matching: the one action that runs the model, under the résumés */
-.run-bar { margin: 14px 12px 6px; }
+.run-bar { margin: 12px 0 4px; }
+.run-bar .btn { width: 100%; height: 48px; font-size: 17px; }
 
 /* ---------- The submitted résumé, as a tab in the panel ---------- */
 .p-aside { display: flex; align-items: center; gap: 16px; }
