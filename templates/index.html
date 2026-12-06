@@ -15,24 +15,15 @@
     <p class="order-facts" id="order-facts"></p>
     <div class="title-row">
       <h1 class="job-title" id="job-title"></h1>
-      <span class="filled" id="status-text" hidden>Filled</span>
+      <p class="status" id="status" data-state="risk" aria-live="polite"><b id="proven-count">0</b>
+        <span id="proven-label">proven matches</span><span id="status-text" hidden></span></p>
     </div>
     <ul class="must" id="must" aria-label="Must-know skills"></ul>
   </header>
 
-  <main class="layout">
-    <section class="left" aria-label="Contractors">
-      <div class="left-head" id="status" data-state="risk" aria-live="polite">
-        <p class="proven"><span class="proven-count" id="proven-count">0</span><span class="meta-label" id="proven-label">proven matches</span></p>
-        <button class="toggle" id="osa-toggle" role="switch" aria-checked="false">
-          <span class="toggle-label">One skill away</span>
-          <span class="toggle-track"><span class="toggle-knob"></span></span>
-        </button>
-      </div>
-      <div class="left-body" id="left-body"></div>
-    </section>
-
-    <aside class="panel" id="panel" aria-live="polite"></aside>
+  <main class="stack">
+    <section class="band cands" id="cands" aria-label="Candidates"></section>
+    <section class="band panel" id="panel" aria-live="polite"></section>
   </main>
 
   <div class="caption" id="caption" hidden><span>Two weeks later</span></div>

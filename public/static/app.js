@@ -1,20 +1,21 @@
 // One Skill Away — page logic. Everything shown comes from the server, which replays cached data.
 // A reload always starts from the beginning: nothing here is stored.
-// Display rule: each beat shows one headline; anything else sits behind a click.
+// Layout: full-width bands stacked top to bottom: the order, the candidates, then one detail band.
 (() => {
   const data = JSON.parse(document.getElementById("page-data").textContent);
   const STEPS = ["Test the gap", "Close the gap", "Certify"];
   const CAPTION_MS = 1200;
-  const STAGGER_MS = 333;   // ending: badge, then the count, then Filled
+  const STAGGER_MS = 333;   // ending: badge, then the count, then the order filled
   const ANSWER_MIN = 18;    // demo: how long her saved answer took
   const STEP_MS = 650;      // each step of the analysis (~3 s in all)
   const state = {
-    on: false,           // "One skill away" toggle
-    analyzing: false,    // the analysis runs in the panel after the toggle
-    resumeOf: null,      // candidate id whose submitted résumé is open in the panel (before matching, or later beats)
-    peek: null,          // someone other than Danielle, open in the panel beside her flow
+    ran: false,          // "Find who's one skill short" was clicked: the model has run
+    analyzing: false,    // the analysis plays in the detail band
+    candsOpen: false,    // during the later beats the candidates fold to one line; this opens them
+    resumeOf: null,      // candidate id whose submitted résumé is open on its own
+    peek: null,          // someone other than Danielle, open in the detail band beside her flow
     look: "back",        // the open tab for a person: back | forward | ahead | resume
-    selected: null,      // candidate id in the right panel
+    selected: null,      // the one-skill-away candidate whose flow is running
     stage: "idle",       // idle | profile | sample | later | certified
     graded: false,
     courseCompleted: false,
@@ -30,6 +31,17 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const get = async (url) => (state.fetched[url] ??= await (await fetch(url)).json());
   const short = (kind) => String(kind).replace(/ mismatch$/, "");
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const money = (v) => `$${Math.round(v / 1000)}K`;
+  const people = () => [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
+  const byId = (id) => people().find((c) => c.candidate_id === id);
+  const resumeFor = (id) => data.resumes.find((r) => r.candidate_id === id);
+  const firstName = (c) => c.name.split(" ")[0];
+  const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
+  const inFlow = () => ["sample", "later", "certified"].includes(state.stage) && !state.peek && !state.resumeOf;
+
+  // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
+  const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
 
   // ---------- Icons ----------
   const ICON = {
@@ -45,23 +57,21 @@
       '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1F7A57"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
-  const byId = (id) =>
-    [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh].find((c) => c.candidate_id === id);
-
   // ---------- The order ----------
   function renderOrder() {
     const o = data.order;
     $("#job-title").textContent = o.title;
     $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate} bill rate`;
     renderMust();
+    renderCount();
     renderStatus();
   }
 
-  // With a one-skill-away contractor selected: "5 of 6", a tick on each skill she has, the gap dashed.
+  // With a one-skill-away contractor open: "5 of 6", a tick on each skill she has, the gap dashed.
   // Certified: the gap turns green.
   function renderMust() {
     const o = data.order;
-    const c = state.selected && data.one_skill_away.find((x) => x.candidate_id === state.selected);
+    const c = state.selected && !state.peek && data.one_skill_away.find((x) => x.candidate_id === state.selected);
     const done = c && isCertified(c);
     const has = (s) => c && (done || !c.missing.includes(s));
     const count = `<li class="count">Must know${c ? ` <b>${done ? o.must_know.length : c.has} of ${o.must_know.length}</b>` : ""}</li>`;
@@ -74,84 +84,91 @@
       .join("");
   }
 
+  // The count beside the title, then (last, when she is certified) what the order is worth.
+  function renderCount() {
+    const n = data.proven.length + (state.certified ? 1 : 0);
+    $("#proven-count").textContent = n;
+    $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
+  }
+
   function renderStatus() {
     const filled = Boolean(state.certified);
     $("#status").dataset.state = filled ? "filled" : "risk";
-    $("#status-text").textContent = `${money(data.order_value)} order filled`;
+    $("#status-text").textContent = `· ${money(data.order_value)} order filled`;
     $("#status-text").hidden = !filled;
   }
 
-  // ---------- Left column: the same people, compared on the same facts ----------
-  const pct = (x) => `${Math.round(x * 100)}%`;
-  const money = (v) => `$${Math.round(v / 1000)}K`;
-  const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
-  const people = () => [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
-  const resumeFor = (id) => data.resumes.find((r) => r.candidate_id === id);
-  const firstName = (c) => c.name.split(" ")[0];
-
-  // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
-  const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
-
-  // The verdict first: one chip per person, the same three kinds for everyone.
+  // ---------- The candidates: one row each, the same facts for everyone ----------
   function verdict(c) {
     if (isCertified(c)) return chip("Certified", "green pop");
     if (data.one_skill_away.includes(c)) return chip("One skill away", "amber");
     if (data.not_proven.includes(c)) return chip("Not a proven match");
     const first = state.firstRecord[c.candidate_id];
     if (first) return chip(`First record: ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber");
-    return chip(state.sent[c.candidate_id] ? "Sample sent" : "New to Robert Half", state.sent[c.candidate_id] ? "amber" : "");
+    return state.sent[c.candidate_id] ? chip("Sample sent", "amber") : chip("New to Robert Half");
   }
 
-  // The same four facts for every person, so the rows compare at a glance.
-  function statsHTML(c) {
-    const s = c.summary;
-    const cell = (v, k) => `<span class="stat"><b>${v}</b><i>${k}</i></span>`;
-    return `<span class="stats">
-        ${cell(s ? `${s.avg_rating}★` : "–", "Rating")}
-        ${cell(s ? `${s.placements - s.early_exits} of ${s.placements}` : "None yet", "Finished")}
-        ${cell(`${isCertified(c) ? c.of : c.has} of ${c.of}`, "Skills")}
-        ${cell(c.completion ? pct(c.completion.p) : "–", "Will finish")}</span>`;
-  }
+  const cell = (k, v, cls = "c-num") => `<span class="${cls}" data-k="${k}">${v}</span>`;
+  const nameCell = (name, title, years) =>
+    `<span class="c-name"><b>${esc(name)}</b><span>${esc(title)} · ${years} years</span></span>`;
 
-  function compareHTML() {
-    const on = state.peek || state.selected;
-    return `<section class="group">
-        <h2>Candidates <span class="count-pill">${people().length}</span></h2>
-        <ul class="rows">${people().map((c) => `
-          <li><button class="row person${on === c.candidate_id ? " on" : ""}" data-person="${c.candidate_id}">
-            <span class="person-top"><span class="row-name">${esc(c.name)}</span>${verdict(c)}</span>
-            <span class="row-meta">${esc(resumeFor(c.candidate_id).title)} · ${c.years_experience ?? resumeFor(c.candidate_id).years_experience} years</span>
-            ${statsHTML(c)}</button></li>`).join("")}
-        </ul>
-        <p class="key">Rating and Finished: Robert Half placement records. Skills: must-know skills on the résumé.
-          Will finish: chance of finishing a 6-month contract (completion model).</p>
-      </section>`;
-  }
-
-  // Before matching: every résumé, each one click from the submitted document.
+  // Before matching (and while it runs): every résumé, each one click from the document.
   function resumesHTML() {
     const n = data.proven.length;
-    return `<section class="group">
-        <h2>Résumés <span class="count-pill">${data.resumes.length}</span></h2>
-        <ul class="rows">${data.resumes.map((r) => `
-          <li><button class="row${state.resumeOf === r.candidate_id ? " on" : ""}" data-resume="${r.candidate_id}">
-            <span class="row-main"><span class="row-name">${esc(r.name)}</span>
-              <span class="row-meta">${esc(r.title)} · ${r.years_experience} years</span></span>
-            ${chip(`${r.skills.length} of ${r.of} on résumé`)}<span class="row-go" aria-hidden="true">›</span></button></li>`).join("")}
-        </ul>
-        <p class="resume-line">Every résumé looks qualified, but matching finds <b>${n} proven contractor${n === 1 ? "" : "s"}</b>.</p>
-      </section>`;
+    return `<div class="band-head"><h2>Résumés <span class="count-pill">${data.resumes.length}</span></h2>
+        <p class="band-line">Every résumé looks qualified, but matching finds <b>${n} proven contractor${n === 1 ? "" : "s"}</b>.</p></div>
+      <div class="ctable pre" role="table" aria-label="Résumés">
+        <div class="crow head" role="row"><span>Candidate</span><span>On the résumé</span><span>${state.analyzing ? "Status" : ""}</span><span></span></div>
+        ${data.resumes.map((r) => `
+        <button class="crow${state.resumeOf === r.candidate_id ? " on" : ""}" data-resume="${r.candidate_id}" role="row">
+          ${nameCell(r.name, r.title, r.years_experience)}
+          ${cell("On the résumé", chip(`${r.skills.length} of ${r.of} must-know skills`), "c-chip")}
+          <span class="c-status" id="st-${r.candidate_id}">${state.analyzing ? "Queued" : ""}</span>
+          <span class="c-go">${state.analyzing ? "" : "Résumé ›"}</span></button>`).join("")}
+      </div>`;
   }
 
-  function renderLeft() {
-    const n = data.proven.length + (state.certified ? 1 : 0);
-    $("#proven-count").textContent = n;
-    $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
+  // After matching: the same three people, now with what the record shows.
+  function compareHTML() {
+    const on = state.peek || (state.resumeOf ? null : state.selected);
+    return `<div class="band-head"><h2>Candidates <span class="count-pill">${people().length}</span></h2>
+        <p class="band-key">Rating and Finished: placement records · Skills: must-know skills on the résumé · Will finish: completion model</p>
+        ${inFlow() || state.candsOpen ? `<button class="link" data-cands>Hide</button>` : ""}</div>
+      <div class="ctable" role="table" aria-label="Candidates">
+        <div class="crow head" role="row"><span>Candidate</span><span>Verdict</span><span>Rating</span><span>Finished</span><span>Skills</span><span>Will finish</span></div>
+        ${people().map((c) => {
+          const s = c.summary, r = resumeFor(c.candidate_id);
+          return `
+        <button class="crow${on === c.candidate_id ? " on" : ""}" data-person="${c.candidate_id}" role="row">
+          ${nameCell(c.name, r.title, r.years_experience)}
+          <span class="c-chip">${verdict(c)}</span>
+          ${cell("Rating", s ? `${s.avg_rating}★` : "–")}
+          ${cell("Finished", s ? `${s.placements - s.early_exits} of ${s.placements}` : "None yet")}
+          ${cell("Skills", `${isCertified(c) ? c.of : c.has} of ${c.of}`)}
+          ${cell("Will finish", c.completion ? pct(c.completion.p) : "–")}</button>`;
+        }).join("")}
+      </div>`;
+  }
+
+  // During the later beats the candidates fold to one line, so the work sample has the room.
+  function foldedHTML() {
+    return `<div class="cands-line"><h2>Candidates</h2>
+        ${people().map((c) => `<button class="c-pick" data-person="${c.candidate_id}">${esc(c.name)}${verdict(c)}</button>`).join("")}
+        <button class="link" data-cands>Show all</button></div>`;
+  }
+
+  function renderCands() {
+    const band = $("#cands");
+    const folded = state.ran && !state.analyzing && inFlow() && !state.candsOpen;
+    band.className = `band cands${folded ? " folded" : ""}`;
+    band.innerHTML = !state.ran || state.analyzing ? resumesHTML() : folded ? foldedHTML() : compareHTML();
+    band.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.person)));
+    band.querySelectorAll("[data-resume]").forEach((b) => b.addEventListener("click", () => openResume(b.dataset.resume)));
+    band.querySelectorAll("[data-cands]").forEach((b) => b.addEventListener("click", () => {
+      state.candsOpen = !state.candsOpen;
+      renderCands();
+    }));
     renderMust();
-    const body = $("#left-body");
-    body.innerHTML = !state.on || state.analyzing ? resumesHTML() : compareHTML();
-    body.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.person)));
-    body.querySelectorAll("[data-resume]").forEach((b) => b.addEventListener("click", () => openResume(b.dataset.resume)));
   }
 
   // Danielle (one skill away) opens her flow where it stands; anyone else opens beside it,
@@ -161,32 +178,28 @@
     if (data.one_skill_away.some((c) => c.candidate_id === id)) {
       state.peek = null;
       if (state.selected !== id) { select(id); return; }
+      state.candsOpen = false;
     } else {
       state.peek = id;
     }
-    renderLeft();
+    renderCands();
     renderPanel();
   }
 
-  // ---------- Right panel ----------
-  function stepsHTML() {
-    const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
-    const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
-    return `<ol class="steps">${STEPS.map((s, i) =>
-      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(22) : `<span class="step-num">${i + 1}</span>`}${s}</li>`).join("")}</ol>`;
+  // ---------- The detail band ----------
+  // Opening frame: what is stuck and what it is worth, then the one action that runs the model.
+  // The value comes from the server (bill rate x 40 h x 52 / 12 x months).
+  function stakesHTML() {
+    const o = data.order;
+    return `<div class="stakes">
+        <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
+        <p class="stakes-num"><b>${money(data.order_value)}</b><span>order value, waiting</span></p>
+        <div class="stakes-act"><button class="btn big" id="run">Find who's one skill short</button>
+          <p class="hint">Checks Robert Half placement records, then predicts who can learn the missing skill.</p></div>
+      </div>`;
   }
 
-  // The steps run across the top of the panel; her name sits under them, with an optional note on the right.
-  function head(c, aside = "") {
-    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
-  }
-
-  // The selected candidate's two tabs: the One Skill Away flow and the submitted résumé.
-  const tabsHTML = (on) => `<div class="p-tabs" role="tablist">
-      <button role="tab" data-tab="osa" aria-selected="${on === "osa"}">One Skill Away</button>
-      <button role="tab" data-tab="resume" aria-selected="${on === "resume"}">Résumé</button></div>`;
-
-  // ---------- A person: verdict first, then one question per tab ----------
+  // A person: verdict first, then one question per tab.
   const LOOKS = [
     ["back", "Looks back", "Record"],
     ["forward", "Looks forward", "Success"],
@@ -209,14 +222,14 @@
       : look === "ahead" ? aheadHTML(c, task)
       : look === "resume" ? docHTML(resumeFor(c.candidate_id))
       : backHTML(c, rec);
-    return `<div class="p-head"><div><div class="p-name">${esc(c.name)}</div>
-          <p class="p-verdict">${verdict(c)}<span>${verdictLine(c)}</span></p></div></div>
-      <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t, sub]) =>
-        `<button role="tab" data-look="${k}" aria-selected="${k === look}"><b>${t}</b><span>${sub}</span></button>`).join("")}</div>
+    return `<div class="p-top"><div><div class="p-name">${esc(c.name)}</div>
+          <p class="p-verdict">${verdict(c)}<span>${verdictLine(c)}</span></p></div>
+        <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t, sub]) =>
+          `<button role="tab" data-look="${k}" aria-selected="${k === look}"><b>${t}</b><span>${sub}</span></button>`).join("")}</div></div>
       <div class="look-body">${body}</div>`;
   }
 
-  // Looks back: the record, as numbers, then each placement.
+  // Looks back: the record in one line, then each placement.
   function outcome(r) {
     if (r.ended_early) return `Left at month ${r.months_worked} of ${r.contract_months}`;
     if (r.extended) return `Finished, extended to ${r.months_worked} months`;
@@ -228,7 +241,7 @@
     if (!c.summary) {
       const first = state.firstRecord[c.candidate_id], sent = state.sent[c.candidate_id];
       const action = first
-        ? `${chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber pop")}`
+        ? chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber pop")
         : sent ? `${chip("Work sample sent", "amber")}<span class="hint">Graded result in two weeks</span>`
         : c.path === "work_sample" ? `<button class="btn" id="send-sample">Send work sample</button><span class="hint">A pass becomes the first record entry.</span>` : "";
       const note = first ? `The work sample scored ${first.result.score} of ${first.result.out_of}${first.first_record ? ", so it is the first record entry" : ""}.`
@@ -236,10 +249,10 @@
       return `${q}<p class="look-note">${esc(firstName(c))} has no Robert Half placements yet. ${note}</p><div class="actions">${action}</div>`;
     }
     const s = c.summary;
-    const fact = (v, k) => `<div class="fact"><b>${v}</b><span>${k}</span></div>`;
+    const n = (v, one, many) => `<b>${v}</b> ${v === 1 ? one : many}`;
     return `${q}
-      <div class="facts">${fact(`${s.avg_rating}★`, "average client rating")}${fact(`${s.placements - s.early_exits} of ${s.placements}`, "contracts finished")}
-        ${fact(s.extensions, s.extensions === 1 ? "extension" : "extensions")}${fact(s.rehire_requests, s.rehire_requests === 1 ? "rehire request" : "rehire requests")}</div>
+      <p class="look-sum"><b>${s.placements - s.early_exits} of ${s.placements}</b> contracts finished · <b>${s.avg_rating}★</b> average client rating ·
+        ${n(s.extensions, "extension", "extensions")} · ${n(s.rehire_requests, "rehire request", "rehire requests")}</p>
       <div class="table-wrap"><table class="rec">
         <thead><tr><th>Year</th><th>Client</th><th>Role</th><th>Outcome</th><th class="num">Rating</th></tr></thead>
         <tbody>${rec.work_record.rows.map((r) => `<tr class="${r.ended_early ? "early" : ""}"><td class="line">${r.start_year}</td>
@@ -267,7 +280,7 @@
         ${data.scan.skill_moves} past skill moves and ${data.scan.past_contracts} past ${ce.contract_months}-month contracts, without name, age or address.</p>`;
   }
 
-  // Looks ahead: is the missing skill in demand, and the recommended next step.
+  // Looks ahead: the recommended next step, why it is worth it, and the plan.
   function aheadHTML(c, task) {
     const t = c.trend, d = c.demand, course = c.course;
     const max = Math.max(t?.open_now || 0, t?.open_six_months_ago || 0, 1);
@@ -278,21 +291,34 @@
       `${STEPS[2]}: live retest with a recruiter`,
     ];
     return `<h2 class="q">What should ${esc(firstName(c))} learn next?</h2>
-      <div class="ahead">
-        ${t ? `<div class="demand-box"><p class="k2">Open orders that need ${esc(c.missing[0])}</p>
-          ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}
-          <p class="fine">Counted from open orders by the date each opened.</p></div>` : ""}
-        <div class="next">
-          <p class="next-k">Recommended next step</p>
-          <p class="next-gap">Skill gap ${chip(esc(c.missing[0]), "amber dashed")}</p>
-          <h3 class="next-title">${esc(course.course)}</h3>
-          <p class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</p>
-          ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders} open orders</b> that need it, this one included.</p>` : ""}
-          <ol class="plan">${plan.map((x, i) => `<li><span class="step-num">${i + 1}</span>${x}</li>`).join("")}</ol>
-          <button class="btn" id="test-gap">${STEPS[0]}</button>
-        </div>
+      <div class="next">
+        <p class="next-k">Recommended next step</p>
+        <p class="next-title">${esc(course.course)} <span class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</span></p>
+        ${t ? `<div class="demand"><p class="next-why">Open orders that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
+          ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}</div>` : ""}
+        ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
+        <div class="next-act"><ol class="plan">${plan.map((x, i) => `<li><span class="step-num">${i + 1}</span>${x}</li>`).join("")}</ol>
+          <button class="btn" id="test-gap">${STEPS[0]}</button></div>
       </div>`;
   }
+
+  // ---------- The later beats: Test the gap, Close the gap, Certify ----------
+  function stepsHTML() {
+    const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
+    const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
+    return `<ol class="steps">${STEPS.map((s, i) =>
+      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(22) : `<span class="step-num">${i + 1}</span>`}${s}</li>`).join("")}</ol>`;
+  }
+
+  // The steps run across the top; her name sits under them, with an optional note and her two tabs.
+  function head(c, aside = "") {
+    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
+  }
+
+  // Her two tabs during the later beats: the One Skill Away flow and the submitted résumé.
+  const tabsHTML = (on) => `<div class="p-tabs" role="tablist">
+      <button role="tab" data-tab="osa" aria-selected="${on === "osa"}">One Skill Away</button>
+      <button role="tab" data-tab="resume" aria-selected="${on === "resume"}">Résumé</button></div>`;
 
   // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
   const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
@@ -339,18 +365,15 @@
     const result = grade && state.graded ? grade.result : null;
     const missed = result?.missed?.[0];
     const course = c.course;
-    return `${head(c, `<div class="sent">Sent to ${esc(c.name.split(" ")[0])} · completed in ${ANSWER_MIN} min</div>`)}
+    return `${head(c, `<div class="sent">Sent to ${esc(firstName(c))} · completed in ${ANSWER_MIN} min</div>`)}
       ${tableHTML(task, result ? grade.marks : null)}
       ${result
         ? `<div class="result">
              <div class="result-num">${result.score} of ${result.out_of}</div>
-             <div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
-             <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
-           </div>
-           <div class="course">
-             <div><div class="course-title">Next step: ${esc(course.course)}</div>
-               <div class="course-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div></div>
+             <div><div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
+               <div class="course-meta">Next step: ${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div></div>
              <button class="btn ghost" id="skip">Demo: skip ahead two weeks</button>
+             <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>`
         : `<p class="grading">Grading…</p>`}`;
   }
@@ -378,45 +401,36 @@
 
   // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
   function demandHTML(d) {
-    const tile = (n, label) => `<div class="tile"><div class="tile-num">${n}</div><div class="tile-label">${label}</div></div>`;
-    return `<div class="tiles">${tile(d.open_orders - 1, "more open orders need this skill")}${tile(d.one_course_away - 1, "contractors one course away")}</div>`;
-  }
-
-  // Opening frame: what the order is worth and why it is stuck. The value comes from the server
-  // (bill rate x 40 h x 52 / 12 x months).
-  function stakesHTML() {
-    const o = data.order;
-    return `<div class="stakes">
-        <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
-        <div class="stakes-nums">
-          <div><b>${money(data.order_value)}</b><span>order value</span></div>
-        </div>
-      </div>`;
+    return `<div class="strip"><p><b>${d.open_orders - 1}</b>more open orders need this skill</p>
+        <p><b>${d.one_course_away - 1}</b>contractors one course away</p></div>`;
   }
 
   async function renderPanel() {
     const panel = $("#panel");
-    if (state.analyzing) return;   // analyze() owns the panel while it runs
+    if (state.analyzing) return;   // analyze() owns the band while it runs
+    panel.className = "band panel";
     if (state.resumeOf) {
-      panel.className = "panel";
       panel.innerHTML = resumeDocHTML(resumeFor(state.resumeOf));
+      return;
+    }
+    if (!state.ran) {
+      panel.className = "band panel stakes-panel";
+      panel.innerHTML = stakesHTML();
+      $("#run").addEventListener("click", run);
       return;
     }
     if (state.peek) {
       const p = byId(state.peek);
       const rec = p.summary ? await get(`/candidate/${p.candidate_id}`) : null;
-      panel.className = "panel";
       panel.innerHTML = personHTML(p, rec, null);
-      $("#send-sample")?.addEventListener("click", () => { state.sent[p.candidate_id] = true; renderPanel(); renderLeft(); });
+      $("#send-sample")?.addEventListener("click", () => { state.sent[p.candidate_id] = true; renderPanel(); renderCands(); });
       return;
     }
     const c = state.selected && byId(state.selected);
     if (!c || state.stage === "idle") {
-      panel.className = state.on ? "panel empty" : "panel empty stakes-panel";
-      panel.innerHTML = state.on ? "<p>Select a contractor.</p>" : stakesHTML();
+      panel.innerHTML = `<p class="empty">Select a candidate.</p>`;
       return;
     }
-    panel.className = "panel";
     if (state.stage === "profile") {
       const [rec, task] = await Promise.all([get(`/candidate/${c.candidate_id}`), get(`/worksample/${c.candidate_id}`)]);
       panel.innerHTML = personHTML(c, rec, task);
@@ -432,43 +446,29 @@
     }
   }
 
-  // ---------- Beats ----------
-  function setToggle(on) {
-    state.on = on;
-    $("#osa-toggle").setAttribute("aria-checked", String(on));
-    Object.assign(state, { selected: null, stage: "idle", graded: false, courseCompleted: false, certified: null,
-                           firstRecord: {}, resumeOf: null, peek: null, look: "back", sent: {} });
-    if (on) { analyze(); return; }
-    run++;
-    state.analyzing = false;
-    renderStatus();
-    renderLeft();
-    renderPanel();
-  }
-
   // ---------- The analysis: what matching and the models do, step by step (~3 s) ----------
   // Every count is read from the page data, which the server counts from the data files.
-  let run = 0;
+  // Each candidate's status shows in their own row in the candidates band above.
+  let runId = 0;
   function analysisPlan() {
     const d = data.one_skill_away[0];
-    const people = [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
-    const resume = (c) => data.resumes.find((r) => r.candidate_id === c.candidate_id);
     const record = (c) => c.completion ? c.completion.reason : "No Robert Half placements";
-    const verdict = (c) => data.one_skill_away.includes(c) ? [`One skill short: ${c.missing[0]}`, "amber"]
+    const verdictText = (c) => data.one_skill_away.includes(c) ? [`One skill short: ${c.missing[0]}`, "amber"]
       : data.not_proven.includes(c) ? ["Not a proven match", ""] : ["New to Robert Half", ""];
+    const n = data.order.must_know.length;
     return {
-      people,
       steps: [
         { text: `Searching ${data.scan.contractors} contractors`, count: 0,
-          sub: `Reading each résumé for the ${data.order.must_know.length} must-know skills`,
-          status: (c) => [`${resume(c).skills.length} of ${resume(c).of} skills on résumé`, ""] },
-        { text: "Checking Robert Half placement records", count: 1, status: (c) => [record(c), ""],
-          sub: `${data.scan.placement_records} past placements: ratings and finished contracts` },
-        { text: "Finding who's one skill short", status: verdict,
-          sub: `Strong placement record and ${data.order.must_know.length - 1} of ${data.order.must_know.length} skills` },
+          sub: `Reading each résumé for the ${n} must-know skills`,
+          status: (c) => [`${resumeFor(c.candidate_id).skills.length} of ${n} skills on résumé`, ""] },
+        { text: "Checking Robert Half placement records", count: 1,
+          sub: `${data.scan.placement_records} past placements: ratings and finished contracts`,
+          status: (c) => [record(c), ""] },
+        { text: "Finding who's one skill short",
+          sub: `Strong placement record and ${n - 1} of ${n} skills`, status: verdictText },
         { text: `Predicting who can learn it (trained on ${data.scan.skill_moves} past skill moves)`, count: 2,
-          sub: d ? `Comparing ${d.name.split(" ")[0]} with ${d.evidence.total} similar contractors` : "",
-          status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdict(c) },
+          sub: d ? `Comparing ${firstName(d)} with ${d.evidence.total} similar contractors` : "",
+          status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdictText(c) },
       ],
       counters: [
         [data.scan.contractors, "résumés read"],
@@ -480,9 +480,9 @@
   }
 
   function countUp(el, to, ms) {
-    const t0 = performance.now(), me = run;
+    const t0 = performance.now(), me = runId;
     const tick = (t) => {
-      if (me !== run) return;
+      if (me !== runId) return;
       const k = Math.min(1, (t - t0) / ms);
       el.textContent = Math.round(to * (1 - (1 - k) ** 2)).toLocaleString("en-US");
       if (k < 1) requestAnimationFrame(tick);
@@ -490,14 +490,18 @@
     requestAnimationFrame(tick);
   }
 
+  function run() {
+    state.ran = true;
+    analyze();
+  }
+
   async function analyze() {
-    const me = ++run;
+    const me = ++runId;
     const plan = analysisPlan();
     state.analyzing = true;
-    renderStatus();
-    renderLeft();
+    renderCands();
     const panel = $("#panel");
-    panel.className = "panel analysis";
+    panel.className = "band panel analysis";
     panel.innerHTML = `
       <div class="an-head">
         <h2 class="an-title">Checking ${data.scan.contractors} résumés against Robert Half records</h2>
@@ -505,12 +509,8 @@
       <div class="an-progress"><div class="an-bar"><i id="an-fill"></i></div><span id="an-step">Step 1 of ${plan.steps.length}</span></div>
       <div class="an-counters">${plan.counters.map(([, label], i) =>
         `<div class="an-counter"><b id="an-c${i}">0</b><span>${label}</span></div>`).join("")}</div>
-      <div class="an-cols">
-        <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
-          <span><span class="st-t">${esc(s.text)}</span><span class="st-s">${esc(s.sub)}</span></span></li>`).join("")}</ol>
-        <ul class="an-people">${plan.people.map((c) => `<li><span class="an-name">${esc(c.name)}</span>
-          <span class="an-status" id="an-p-${c.candidate_id}">Queued</span></li>`).join("")}</ul>
-      </div>`;
+      <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
+        <span><span class="st-t">${esc(s.text)}</span><span class="st-s">${esc(s.sub)}</span></span></li>`).join("")}</ol>`;
     $("#an-skip").addEventListener("click", finishAnalysis);
     const fill = $("#an-fill");
     for (let i = 0; i < plan.steps.length; i++) {
@@ -523,45 +523,48 @@
       if (step.count === 1) countUp($("#an-c1"), plan.counters[1][0], STEP_MS);
       if (step.count === 2) { countUp($("#an-c2"), plan.counters[2][0], STEP_MS); countUp($("#an-c3"), plan.counters[3][0], STEP_MS); }
       await wait(STEP_MS);
-      if (me !== run) return;
+      if (me !== runId) return;
       const li = $(`#an-s${i}`);
       li.className = "ok";
       li.querySelector(".dot").outerHTML = ICON.solid(22);
-      for (const c of plan.people) {
+      for (const c of people()) {
         const [text, tone] = step.status(c);
-        const el = $(`#an-p-${c.candidate_id}`);
+        const el = $(`#st-${c.candidate_id}`);
+        if (!el) continue;
         el.textContent = text;
-        el.className = `an-status ${tone}`;
+        el.className = `c-status ${tone}`;
       }
     }
     $("#an-step").textContent = "Done";
     await wait(700);
-    if (me === run) finishAnalysis();
+    if (me === runId) finishAnalysis();
   }
 
   function finishAnalysis() {
-    run++;
+    runId++;
     state.analyzing = false;
     if (data.one_skill_away.length) {
       state.selected = data.one_skill_away[0].candidate_id;
       state.stage = "profile";
       state.look = "back";
     }
-    renderStatus();
-    renderLeft();
+    renderCands();
     renderPanel();
   }
 
   function select(id) {
     if (state.selected === id) return;
     Object.assign(state, { selected: id, stage: "profile", look: "back", peek: null, graded: false, courseCompleted: false, certified: null, firstRecord: {} });
+    renderCount();
     renderStatus();
-    renderLeft();
+    renderCands();
     renderPanel();
   }
 
   async function testGap() {
     state.stage = "sample";
+    state.candsOpen = false;   // the candidates fold to one line; the work sample takes the room
+    renderCands();
     await renderPanel();
     await wait(1200);
     state.graded = true;
@@ -582,7 +585,7 @@
       state.firstRecord[n.candidate_id] = await get(`/first-record/${n.candidate_id}`);
     }
     renderPanel();
-    renderLeft();
+    renderCands();
   }
 
   async function certify() {
@@ -602,9 +605,10 @@
     state.stage = "certified";
     await renderPanel();      // the badge
     await wait(STAGGER_MS);
-    renderLeft();             // the count goes to 1, her pill, the sixth chip
+    renderCount();            // the count goes to 1, her verdict, the sixth chip
+    renderCands();
     await wait(STAGGER_MS);
-    renderStatus();           // Filled, last
+    renderStatus();           // the order filled, last
   }
 
   // ---------- The submitted résumé ----------
@@ -635,9 +639,10 @@
   }
 
   function openResume(id) {
+    if (state.analyzing) return;
     state.resumeOf = state.resumeOf === id ? null : id;
     renderPanel();
-    renderLeft();
+    renderCands();
   }
 
   $("#panel").addEventListener("click", (e) => {
@@ -649,15 +654,14 @@
     } else if (tab) {
       state.resumeOf = tab.dataset.tab === "resume" ? state.selected : null;
       renderPanel();
-      renderLeft();
+      renderCands();
     } else if (e.target.closest("[data-close]")) {
       state.resumeOf = null;
       renderPanel();
-      renderLeft();
+      renderCands();
     }
   });
-  $("#osa-toggle").addEventListener("click", () => setToggle(!state.on));
   renderOrder();
-  renderLeft();
+  renderCands();
   renderPanel();
 })();
