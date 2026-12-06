@@ -6,7 +6,7 @@ A staffing firm can already match candidates on past performance. It can't fill 
 
 The 30-second demo, at 1440x900:
 
-1. Open jobs: 20 open job orders, 19 with no proven match. Open O-001: 6 must-know skills, 0 proven matches, $57K waiting.
+1. Open jobs: 20 open job orders, 19 with no proven match. Open O-001: 6 must-know skills, 0 proven matches, $57K at risk.
 2. "Find who's one skill short", then click Danielle Okafor (rated 4.8/5, 0 early exits, 5 of 6 skills). Looks forward shows readiness ("Rated 4+ after the course", from `data/transitions.csv`) and completion ("Finishes the 6-month contract", from `data/placement_history.csv`) against their averages. Looks ahead shows the missing skill in 14 open orders, up from 3 in June (counted from dated orders).
 3. "Test the gap": the work sample's table marks the three errors she found and the one she missed (intercompany, week 1 of the course).
 4. "Demo: skip ahead two weeks": three ticks (work sample, course, live retest), Certify. The badge is dated two weeks ahead and the header reads "$57K job filled".

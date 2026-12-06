@@ -26,7 +26,7 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    (sentence case, like every label on the page; in the data and code these are open orders):
    the title, its pill and, at the right of the same row, a search box ("Search by title, city
    or skill"); then one table of the 20 rows in open_orders.csv in file order, with column
-   headers (Job, Title, Location, Opened, Skills, Proven matches). The pill reads "19 of 20 have
+   headers (ID, Title, Location, Opened, Skills needed, Proven matches). The pill reads "19 of 20 have
    no proven match". Proven matches per order are counted on the server with the same rule as
    find() (every must-know skill of that order and the record bar). O-001 is the order this
    demo opens (same title, location and must-know skills as job_order.json): its row is peach
@@ -36,26 +36,26 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    bill rate", the title "Contract Senior Accountant". Must know: SAP, month-end close, account
    reconciliation, intercompany accounting, variance analysis, AI-assisted reconciliation
    (reviewing auto-matched output). Beside the title a pill reads "0 proven matches · $57K
-   waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
+   at risk" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
    server); at the end it turns green: "1 proven match · $57K job filled".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
    skill is coloured (amber, green once she is certified).
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
    then the candidates band, then (only once someone is opened) one detail band. The candidates
-   band lists the 3 résumés ("Résumés"), one row each with "N of 6 skills on résumé", each one
+   band ("Candidates") lists the 3 résumés, one row each with "N of 6 skills on résumé", each one
    click from the submitted résumé. A search box ("Search by name or skill") sits on the band's
    title line and filters the rows by name, verdict, reason or a skill the résumé names ("No
    candidates match." when none do). Under the rows, the one action: "Find who's one skill
    short".
    Opening anyone (a résumé before matching, a person after) folds the candidates band to one
-   line (names with their chip, "Show all") and the detail band opens below it; "Close" in the
-   detail band hides it and the full list comes back.
+   line (names with their chip, "Show all") and the detail band opens below it; a round × at the
+   detail band's top right (labelled "Close") hides it and the full list comes back.
 2. 6-16s. The recruiter clicks "Find who's one skill short". A detail band shows the analysis
    for about 3 s (Skip ends it): a progress bar, one strip of four counters (résumés read,
-   placement records checked, past skill moves compared, similar contractors found) and four
+   past placements checked, contractors who learned a new skill, similar contractors found) and four
    steps, titles only; each candidate's status appears in their own row of the candidates band
-   above: "Searching P contractors", "Checking Robert Half placement records", "Finding who's one
-   skill short", "Predicting who can learn it (trained on N past skill moves)". P = résumé files
+   above: "Reading P résumés", "Checking Robert Half placement records", "Finding who's one
+   skill short", "Predicting who can learn it (from N contractors who learned a new skill)". P = résumé files
    (3), N = transitions.csv rows (= model.json training_rows); the counters also show the
    placements.csv rows and her evidence total.
    Then each row reads: name, verdict chip, one plain reason. Danielle: "One skill away ·
@@ -63,10 +63,10 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    · Rated 3.1★ · left 2 of 2 contracts early". Marcus: "New to Robert Half · No Robert Half
    placements yet". The numbers behind each reason are in Looks back. The search box stays.
    The analysis band then closes; nobody is opened until clicked. The recruiter clicks Danielle:
-   the list folds to one line and the detail band shows her name and verdict chip, four tabs
-   beside them and "Close":
-   Looks back, Looks forward, Looks ahead, Résumé. Each tab opens with one plain question, then
-   the answer:
+   the list folds to one line and the detail band shows her name and verdict chip, three tabs
+   beside them (Looks back, Looks forward, Looks ahead), then a round document icon for her
+   résumé (labelled "Résumé"; dark while open, pressed again it returns to the tab she was on)
+   and the ×. Each tab opens with one plain question, then the answer:
    - Looks back, "Has Danielle done this work?": one line, "9 of 9 contracts finished · 4.8★
      average client rating · 4 extensions · 4 rehire requests", then one row per placement
      (year, client, role, outcome, rating) from placements.csv.
@@ -82,9 +82,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
      "AI-assisted reconciliation in SAP · 2 weeks · $450 · paid by Robert Half"; two bars, "Open jobs that need"
      the skill, in June (3) and now (14), counted from open_orders.csv by date
      (no forecast); "Once certified, she qualifies for all 14, this one included."; the plan in
-     one line (1 Test the gap: work sample, 8 lines; 2 Close the gap: the 2-week course; 3
+     one line (1 Test the gap: 8-line work sample; 2 Close the gap: the 2-week course; 3
      Certify: live retest with a recruiter) and the button "Test the gap".
-   - Résumé: the submitted résumé (summary, highlights, must-know skills named, experience).
+   - The résumé icon: the submitted résumé (summary, highlights, must-know skills named, experience).
    In the video the recruiter clicks Looks forward, then Looks ahead (about 2 s each), then
    "Test the gap".
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
@@ -112,7 +112,7 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 Not in the video: clicking Jessica or Marcus in the list opens them in the panel beside
 Danielle's flow, without resetting it (clicking Danielle returns to where her flow stands).
-They get only Looks back and Résumé. Jessica claims all 6 skills on her résumé but is not a
+They get only Looks back and the résumé icon. Jessica claims all 6 skills on her résumé but is not a
 proven match ("Not a proven match"), then her two placements. Marcus is new to Robert Half:
 "No Robert Half placements yet." and the button "Send work sample" (on click: "Work sample
 sent", his chip "Sample sent", his reason "Work sample sent"; nothing is stored). If his sample
@@ -260,11 +260,11 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   the résumés before matching and name · verdict · reason after; "Find who's one skill short"
   under the rows until it runs; folded to one line whenever someone is open below.
 - Detail band (hidden until someone is opened): the analysis -> the selected
-  person: name, verdict, four tabs (Looks back / Looks forward / Looks ahead / Résumé), one
-  question per tab. Looks ahead ends in the recommended next step and "Test the gap" -> work
+  person: name, verdict, three tabs (Looks back / Looks forward / Looks ahead), the round
+  résumé icon and the ×, one question per tab. Looks ahead ends in the recommended next step and "Test the gap" -> work
   sample table (one line per row) + graded result with the course and "Demo: skip ahead two
-  weeks" in one band -> Certify -> badge and the closing band. From beat 3 on, "One Skill Away |
-  Résumé" tabs sit beside her name.
+  weeks" in one band -> Certify -> badge and the closing band. From beat 3 on, the same résumé icon
+  sits beside her name and toggles between her résumé and the flow.
 - People get it in 30 seconds: the story reads top to bottom (many orders, this one stuck ->
   who is one skill short -> why we trust it -> next step -> filled).
 - Plain over clever: every section says what it answers in words; no number depends on a

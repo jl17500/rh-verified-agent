@@ -96,9 +96,9 @@ h1, h2, h3, p { margin: 0; }
 .link:hover { color: var(--ink); }
 
 /* ---------- The first screen: open orders ---------- */
-.orow { grid-template-columns: 64px minmax(0, 1fr) 190px 110px 70px 140px 70px; min-height: 33px; padding: 0 12px; cursor: default; }
+.orow { grid-template-columns: 64px minmax(0, 1fr) 180px 100px 110px 140px 70px; min-height: 33px; padding: 0 12px; cursor: default; }
 .orow .num { justify-self: end; font-variant-numeric: tabular-nums; }
-.ohead { min-height: 28px; font-size: 13px; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line); border-radius: 0; }
+.ohead { white-space: nowrap; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line); border-radius: 0; }
 .o-proven { font-size: 16px; font-weight: 600; color: var(--ink-3); }
 .o-proven.some { color: var(--green); }
 .orow:hover { background: none; }
@@ -115,10 +115,15 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- The submitted résumé, as a tab in the panel ---------- */
 .p-aside { display: flex; align-items: center; gap: 16px; }
-.p-tabs { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--rail); }
-.p-tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
-.p-tabs button:hover { color: var(--ink); }
-.p-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(23, 61, 53, 0.12); }
+/* The résumé: a round icon beside the Looks; dark while the résumé is open */
+.doc-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s; }
+.doc-btn:hover { color: var(--ink); background: var(--line); }
+.doc-btn[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; }
+.doc-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.p-aside .doc-btn { width: 36px; height: 36px; }
+.x-btn { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; }
+.x-btn:hover { background: var(--fill); color: var(--ink); }
+.x-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 .doc-head { align-items: flex-start; margin-top: 0; }
 .doc-meta { margin-top: 4px; font-size: 16px; color: var(--ink-2); }
 .doc { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; margin-top: 24px; animation: rise .35s ease-out both; }

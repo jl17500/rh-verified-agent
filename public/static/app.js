@@ -61,6 +61,10 @@
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     warn: (s = 16) =>
       `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B2402A" stroke="#B2402A" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
+    doc: (s = 19) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2.5V6h3.5M7.7 9.5h4.8M7.7 12.2h4.8M7.7 14.9h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    x: (s = 16) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
     seal:
       '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1F7A57"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
@@ -73,8 +77,8 @@
     const all = data.orders, none = all.filter((o) => proven(o) === 0).length;
     $("#orders-status").innerHTML = `<b>${none}</b> of ${all.length} have no proven match`;
     const band = $("#orders");
-    band.innerHTML = `<div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>Job</span><span>Title</span><span>Location</span>
-          <span>Opened</span><span class="num">Skills</span><span class="num">Proven matches</span><span></span></div>
+    band.innerHTML = `<div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>ID</span><span>Title</span><span>Location</span>
+          <span>Opened</span><span class="num">Skills needed</span><span class="num">Proven matches</span><span></span></div>
         ${all.map((o) => {
         const cells = `<span class="o-id">${esc(o.order_id)}</span><span class="c-name">${esc(o.title)}</span>
           <span class="c-text">${esc(o.location)}</span><span class="c-text">${day(o.opened)}</span>
@@ -150,7 +154,7 @@
   function renderStatus() {
     const filled = Boolean(state.certified);
     $("#status").dataset.state = filled ? "filled" : "risk";
-    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : "waiting"}`;
+    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : "at risk"}`;
   }
 
   // ---------- The candidates: one row each, the same facts for everyone ----------
@@ -200,7 +204,7 @@
   // Before matching (and while it runs): every résumé, each one click from the document.
   // While matching runs, each person's status replaces what their résumé claims.
   function resumesHTML() {
-    return `<div class="band-head"><h2>Résumés</h2>${searchHTML()}
+    return `<div class="band-head"><h2>Candidates</h2>${searchHTML()}
         ${panelOpen() && !state.analyzing ? `<button class="link" data-cands>Hide</button>` : ""}</div>
       <div class="rows">${data.resumes.map((r) => row(
         `data-resume="${r.candidate_id}" data-q="${skillsOf(r.candidate_id)}"${state.resumeOf === r.candidate_id ? ' aria-current="true"' : ""}`, r.name,
@@ -271,11 +275,17 @@
 
   // ---------- The detail band ----------
   // A person: verdict first, then one question per tab.
-  const LOOKS = [["back", "Looks back"], ["forward", "Looks forward"], ["ahead", "Looks ahead"], ["resume", "Résumé"]];
+  const LOOKS = [["back", "Looks back"], ["forward", "Looks forward"], ["ahead", "Looks ahead"]];
+
+  // The submitted résumé: one round icon beside the three Looks, not a step of its own.
+  // Close: a round × at the band's top right; the full candidate list comes back.
+  const closeBtn = () => `<button class="x-btn" data-close aria-label="Close" title="Close">${ICON.x()}</button>`;
+  const docBtn = (open, attr) =>
+    `<button class="doc-btn" ${attr} aria-pressed="${open}" aria-label="Résumé" title="Résumé">${ICON.doc()}</button>`;
 
   function personHTML(c, rec, task) {
-    const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back" || k === "resume");
-    const look = tabs.some(([k]) => k === state.look) ? state.look : "back";
+    const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back");
+    const look = state.look === "resume" ? "resume" : tabs.some(([k]) => k === state.look) ? state.look : "back";
     const body = look === "forward" ? forwardHTML(c)
       : look === "ahead" ? aheadHTML(c, task)
       : look === "resume" ? docHTML(resumeFor(c.candidate_id))
@@ -283,7 +293,8 @@
     return `<div class="p-top"><div class="p-who"><span class="p-name">${esc(c.name)}</span>${verdict(c)}</div>
         <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t]) =>
           `<button role="tab" data-look="${k}" aria-selected="${k === look}">${t}</button>`).join("")}</div>
-        <button class="link p-close" data-close>Close</button></div>
+        ${docBtn(look === "resume", 'data-look="resume"')}
+        ${closeBtn()}</div>
       <div class="look-body">${body}</div>`;
   }
 
@@ -341,7 +352,7 @@
     const max = Math.max(t?.open_now || 0, t?.open_six_months_ago || 0, 1);
     const bar = (label, n) => `<div class="dbar"><span>${label}</span><span class="dbar-track"><i style="width:${(n / max) * 100}%"></i></span><b>${n}</b></div>`;
     const plan = [
-      `${STEPS[0]}: work sample, ${task.rows.length} lines`,
+      `${STEPS[0]}: ${task.rows.length}-line work sample`,
       `${STEPS[1]}: the ${course.weeks}-week course`,
       `${STEPS[2]}: live retest with a recruiter`,
     ];
@@ -370,10 +381,8 @@
     return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
   }
 
-  // Her two tabs during the later beats: the One Skill Away flow and the submitted résumé.
-  const tabsHTML = (on) => `<div class="p-tabs" role="tablist">
-      <button role="tab" data-tab="osa" aria-selected="${on === "osa"}">One Skill Away</button>
-      <button role="tab" data-tab="resume" aria-selected="${on === "resume"}">Résumé</button></div>`;
+  // During the later beats the same résumé icon opens her résumé; pressed again, it returns to the flow.
+  const tabsHTML = (on) => docBtn(on === "resume", `data-tab="${on === "resume" ? "osa" : "resume"}"`);
 
   // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
   const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
@@ -509,19 +518,19 @@
     const n = data.order.must_know.length;
     return {
       steps: [
-        { text: `Searching ${data.scan.contractors} contractors`, count: 0,
+        { text: `Reading ${data.scan.contractors} résumés`, count: 0,
           status: (c) => [`${resumeFor(c.candidate_id).skills.length} of ${n} skills on résumé`, ""] },
         { text: "Checking Robert Half placement records", count: 1,
           status: (c) => [record(c), ""] },
         { text: "Finding who's one skill short",
           status: verdictText },
-        { text: `Predicting who can learn it (trained on ${data.scan.skill_moves} past skill moves)`, count: 2,
+        { text: `Predicting who can learn it (from ${data.scan.skill_moves} contractors who learned a new skill)`, count: 2,
           status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdictText(c) },
       ],
       counters: [
         [data.scan.contractors, "résumés read"],
-        [data.scan.placement_records, "placement records checked"],
-        [data.scan.skill_moves, "past skill moves compared"],
+        [data.scan.placement_records, "past placements checked"],
+        [data.scan.skill_moves, "contractors who learned a new skill"],
         [d ? d.evidence.total : 0, "similar contractors found"],
       ],
     };
@@ -553,7 +562,7 @@
     panel.className = "band panel analysis";
     panel.innerHTML = `
       <div class="an-head">
-        <h2 class="an-title">Checking ${data.scan.contractors} résumés against Robert Half records</h2>
+        <h2 class="an-title">Checking ${data.scan.contractors} résumés against Robert Half's past placements</h2>
         <button class="skip" id="an-skip">Skip</button></div>
       <div class="an-progress"><div class="an-bar"><i id="an-fill"></i></div><span id="an-step">Step 1 of ${plan.steps.length}</span></div>
       <div class="an-counters">${plan.counters.map(([, label], i) =>
@@ -661,7 +670,7 @@
     const mine = state.selected === r.candidate_id && state.stage !== "idle";  // her One Skill Away tab is beside it
     return `<div class="p-head doc-head"><div><div class="p-name">${esc(r.name)}</div>
           <p class="doc-meta">Submitted résumé · ${esc(r.title)} · ${r.years_experience} years</p></div>
-        <div class="p-aside">${mine ? tabsHTML("resume") : `<button class="btn ghost" data-close>Close</button>`}</div></div>
+        <div class="p-aside">${mine ? tabsHTML("resume") : closeBtn()}</div></div>
       ${docHTML(r)}`;
   }
 
@@ -693,7 +702,9 @@
     const look = e.target.closest("[data-look]");
     const tab = e.target.closest("[data-tab]");
     if (look) {
-      state.look = look.dataset.look;
+      const k = look.dataset.look;
+      if (k === "resume" && state.look === "resume") state.look = state.prevLook || "back";  // the icon toggles
+      else { if (k === "resume") state.prevLook = state.look; state.look = k; }
       renderPanel();
     } else if (tab) {
       state.resumeOf = tab.dataset.tab === "resume" ? state.selected : null;
