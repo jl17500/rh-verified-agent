@@ -20,7 +20,8 @@ from datetime import date, timedelta
 from flask import Flask, abort, jsonify, render_template, request
 
 from grading import CACHE_DIR, load_cached
-from matching import certify_rule, find, first_record_entry, load_candidates, load_order, order_value, resume_card
+from matching import (certify_rule, find, first_record_entry, load_candidates, load_order, open_orders_board,
+                      order_value, resume_card)
 from predict import load_completion_model, load_model
 from record import load_placements, work_record
 
@@ -82,7 +83,9 @@ def _page_data() -> dict:
     scan = {"contractors": len(candidates), "placement_records": len(load_placements()),
             "skill_moves": load_model()["training_rows"],
             "past_contracts": load_completion_model()["training_rows"]}
-    return {"order": order, "order_value": order_value(order), "skip_ahead_to": skip_ahead_to,
+    # The first screen: every open order and how many proven matches each has.
+    return {"orders": open_orders_board(order, candidates), "order": order, "order_value": order_value(order),
+            "skip_ahead_to": skip_ahead_to,
             "resumes": resumes, "scan": scan, "status": result["status"], **result}
 
 

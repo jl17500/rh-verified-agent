@@ -6,8 +6,8 @@ A staffing firm can already match candidates on past performance. It can't fill 
 
 The 30-second demo, at 1440x900:
 
-1. The order: 6 must-know skills, no proven match, "order at risk".
-2. Turn on "One skill away": Danielle Okafor (rated 4.8/5, 0 early exits) has 5 of 6 skills. Two model outputs sit side by side: readiness ("Rated 4+ after the course", from `data/transitions.csv`) and completion ("Will finish the contract", from `data/placement_history.csv`). The missing skill blocks 14 open orders, up from 3 in June (counted from dated orders).
+1. Open orders: 20 open orders, 19 with no proven match. Open O-001: 6 must-know skills, 0 proven matches, $57K waiting.
+2. "Find who's one skill short", then click Danielle Okafor (rated 4.8/5, 0 early exits, 5 of 6 skills). Looks forward shows readiness ("Rated 4+ after the course", from `data/transitions.csv`) and completion ("Finishes the 6-month contract", from `data/placement_history.csv`) against their averages. Looks ahead shows the missing skill in 14 open orders, up from 3 in June (counted from dated orders).
 3. "Test the gap": the work sample's table marks the three errors she found and the one she missed (intercompany, week 1 of the course).
 4. "Demo: skip ahead two weeks": three ticks (work sample, course, live retest), Certify. The badge is dated two weeks ahead and the header reads "$57K order filled".
 
@@ -47,5 +47,5 @@ The tests never call the network.
 - `scripts/`: `make_transitions.py`, `train.py`, `make_placement_history.py`, `train_completion.py`, `make_cache.py` (dev only)
 - `data/`: order, résumés, placements, transitions, placement history, dated open orders, courses, both models, cache, saved answers
 - `templates/`, `public/static/`: the page, as stacked bands (the order, the candidates, one detail band with Looks back / forward / ahead and the next step)
-- `tests/`: one file per area; `test_explain.py` covers the résumé cards, analysis counts and averages
+- `tests/`: one file per area; `test_explain.py` covers the résumé cards, analysis counts and averages; `test_orders.py` the open-orders board
 - `SPEC.md`: what the demo shows and why

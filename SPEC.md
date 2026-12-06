@@ -20,22 +20,34 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 ## 2. The 30-second video (4 beats)
 
-1. 0-6s. The order: "Contract Senior Accountant, 6 months, NYC hybrid, $55/hr bill rate". Must know: SAP,
-   month-end close, account reconciliation, intercompany accounting, variance analysis,
-   AI-assisted reconciliation (reviewing auto-matched output). Beside the title a pill reads
-   "0 proven matches"; at the end it turns green: "1 proven match · $57K order filled". The
-   header's top right reads "Class project · not affiliated with Robert Half".
+1. 0-6s. The page opens on "Open orders": one table of the 20 rows in open_orders.csv in file
+   order, with column headers (Order, Title, Location, Opened, Skills, Proven matches) and a
+   search box ("Search by title, city or skill"). The pill beside the title reads "19 of 20 have
+   no proven match". Proven matches per order are counted on the server with the same rule as
+   find() (every must-know skill of that order and the record bar). O-001 is the order this
+   demo opens (same title, location and must-know skills as job_order.json): its row is peach
+   with "Open ›"; the other rows are not clickable. After she is certified, going back shows
+   O-001 at 1 and the pill at 18 of 20.
+   Clicking O-001 opens the order: "‹ Open orders" (back), "6-month contract · NYC hybrid · $55/hr
+   bill rate", the title "Contract Senior Accountant". Must know: SAP, month-end close, account
+   reconciliation, intercompany accounting, variance analysis, AI-assisted reconciliation
+   (reviewing auto-matched output). Beside the title a pill reads "0 proven matches · $57K
+   waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
+   server); at the end it turns green: "1 proven match · $57K order filled". The header's top
+   right reads "Class project · not affiliated with Robert Half".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
    skill is coloured (amber, green once she is certified).
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
-   then the candidates band, then one detail band. The candidates band lists the 3 résumés
-   ("Résumés"), one row each with "N of 6 skills on résumé", each one click from the submitted
-   résumé. A search box ("Search by name or skill") sits on the band's title line and filters
-   the rows by name, verdict, reason or a skill the résumé names ("No candidates match." when
-   none do). The detail band (peach) shows the stakes: "No proven contractor has all 6 skills",
-   "$57K order value, waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json;
-   computed once on the server) and the one action, "Find who's one skill short".
-2. 6-16s. The recruiter clicks "Find who's one skill short". The detail band shows the analysis
+   then the candidates band, then (only once someone is opened) one detail band. The candidates
+   band lists the 3 résumés ("Résumés"), one row each with "N of 6 skills on résumé", each one
+   click from the submitted résumé. A search box ("Search by name or skill") sits on the band's
+   title line and filters the rows by name, verdict, reason or a skill the résumé names ("No
+   candidates match." when none do). Under the rows, the one action: "Find who's one skill
+   short".
+   Opening anyone (a résumé before matching, a person after) folds the candidates band to one
+   line (names with their chip, "Show all") and the detail band opens below it; "Close" in the
+   detail band hides it and the full list comes back.
+2. 6-16s. The recruiter clicks "Find who's one skill short". A detail band shows the analysis
    for about 3 s (Skip ends it): a progress bar, one strip of four counters (résumés read,
    placement records checked, past skill moves compared, similar contractors found) and four
    steps, titles only; each candidate's status appears in their own row of the candidates band
@@ -47,7 +59,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    Finished 9 of 9 contracts · missing AI-assisted reconciliation". Jessica: "Not a proven match
    · Rated 3.1★ · left 2 of 2 contracts early". Marcus: "New to Robert Half · No Robert Half
    placements yet". The numbers behind each reason are in Looks back. The search box stays.
-   The detail band opens on Danielle: her name and verdict chip, and four tabs beside them:
+   The analysis band then closes; nobody is opened until clicked. The recruiter clicks Danielle:
+   the list folds to one line and the detail band shows her name and verdict chip, four tabs
+   beside them and "Close":
    Looks back, Looks forward, Looks ahead, Résumé. Each tab opens with one plain question, then
    the answer:
    - Looks back, "Has Danielle done this work?": one line, "9 of 9 contracts finished · 4.8★
@@ -90,8 +104,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    green; then the pill adds "· $57K order filled". Under the badge, one lime band:
    N−1 "more open orders need this skill" and K−1 "contractors one course away" (K from
    bench.csv, which includes her, so both drop by one: 13 and 9). The badge and band are the
-   closing frame. From "Test the gap" on, the candidates band folds to one line (names and
-   verdicts, "Show all") so the work sample has the room.
+   closing frame. The candidates band stays folded to one line (names and verdicts, "Show
+   all") while she is open, so the work sample has the room.
 
 Not in the video: clicking Jessica or Marcus in the list opens them in the panel beside
 Danielle's flow, without resetting it (clicking Danielle returns to where her flow stands).
@@ -224,25 +238,30 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   first two bullets, must-know skills named on the résumé, jobs; all read from the résumé
   files) and scan (résumé files, placements.csv rows, both models' training rows) for the
   analysis and the Looks forward note. Looks back reads GET /candidate/<id>.
+- The page data also carries orders (matching.open_orders_board()): each open_orders.csv row with
+  its must-know skills, its proven-match count and whether it is the demo order.
 
 ## 7. Page
 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
 - Bands stacked top to bottom, each the full width; never two boxes side by side.
-- Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title with the proven-matches
-  pill beside it, then one quiet "Must know" line (plain text; only the missing skill coloured).
+- First screen: "Open orders", the pill, then one table band (headers, 20 rows, search). One
+  click opens O-001; "‹ Open orders" goes back without resetting anything.
+- Top: "‹ Open orders", "6-month contract · NYC hybrid · $55/hr bill rate", the title with the
+  proven-matches pill beside it, then one quiet "Must know" line (plain text; only the missing
+  skill coloured).
 - Candidates band: a search box on its title line; one row per person (name, chip, one line),
-  the résumés before matching and name · verdict · reason after; folded to one line from beat 3
-  on.
-- Detail band: the stakes and "Find who's one skill short" -> the analysis -> the selected
+  the résumés before matching and name · verdict · reason after; "Find who's one skill short"
+  under the rows until it runs; folded to one line whenever someone is open below.
+- Detail band (hidden until someone is opened): the analysis -> the selected
   person: name, verdict, four tabs (Looks back / Looks forward / Looks ahead / Résumé), one
   question per tab. Looks ahead ends in the recommended next step and "Test the gap" -> work
   sample table (one line per row) + graded result with the course and "Demo: skip ahead two
   weeks" in one band -> Certify -> badge and the closing band. From beat 3 on, "One Skill Away |
   Résumé" tabs sit beside her name.
-- People get it in 30 seconds: the story reads top to bottom (order stuck -> who is one skill
-  short -> why we trust it -> next step -> filled).
+- People get it in 30 seconds: the story reads top to bottom (many orders, this one stuck ->
+  who is one skill short -> why we trust it -> next step -> filled).
 - Plain over clever: every section says what it answers in words; no number depends on a
   tooltip or hover to make sense.
 - Type: Figtree, body 16px at weight 450, display sizes at 500. Read from the back of a room:
@@ -258,6 +277,8 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 ## 8. Tests (pytest, one command, all pass, no network)
 
 - The proven-match finder returns 0 for the demo order.
+- Open orders: every open_orders.csv row in file order; each proven-match count equals what
+  find() returns for that order; exactly one demo order, O-001, with 0.
 - One-skill-away returns Danielle; Jessica is in not_proven with the reason; Marcus is in
   new_to_rh and is never scored.
 - Swap test: swap Danielle's and Jessica's placement rows and the result follows the rows,

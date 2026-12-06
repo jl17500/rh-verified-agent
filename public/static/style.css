@@ -85,6 +85,26 @@ h1, h2, h3, p { margin: 0; }
 .link { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--ink); }
 
+/* ---------- The first screen: open orders ---------- */
+.orow { grid-template-columns: 64px minmax(0, 1fr) 190px 110px 70px 140px 70px; min-height: 33px; padding: 0 12px; cursor: default; }
+.orow .num { justify-self: end; font-variant-numeric: tabular-nums; }
+.ohead { min-height: 28px; font-size: 13px; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line); border-radius: 0; }
+.o-proven { font-size: 16px; font-weight: 600; color: var(--ink-3); }
+.o-proven.some { color: var(--green); }
+.orow:hover { background: none; }
+.orow .c-name { font-size: 16px; font-weight: 450; }
+.orow .c-text { font-size: 15px; }
+.orow.open { cursor: pointer; background: var(--peach); }
+.orow.open:hover { background: #F5B78D; }
+.orow.open .c-name { font-weight: 600; }
+.orow.open .c-go { color: var(--ink); font-weight: 600; }
+.o-id { font-family: var(--mono); font-size: 14px; color: var(--ink-3); }
+.back { padding: 0; margin-right: 14px; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.back:hover { color: var(--action-hover); }
+
+/* Before matching: the one action that runs the model, under the résumés */
+.run-bar { margin: 14px 12px 6px; }
+
 /* ---------- The submitted résumé, as a tab in the panel ---------- */
 .p-aside { display: flex; align-items: center; gap: 16px; }
 .p-tabs { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--rail); }
@@ -172,14 +192,6 @@ h1, h2, h3, p { margin: 0; }
 .panel > * { animation: rise .3s ease-out both; }
 .empty { margin: auto; font-size: 18px; color: var(--ink-3); }
 
-/* Opening: the stakes on peach, then the one action that runs the model. */
-.panel.stakes-panel { background: var(--peach); justify-content: center; padding: 32px 48px; }
-.stakes { display: flex; flex-direction: column; gap: 20px; color: var(--ink); }
-.stakes-head { font-size: 44px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
-.stakes-num { display: flex; align-items: baseline; gap: 14px; }
-.stakes-num b { font-size: 56px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
-.stakes-num span { font-size: 18px; color: var(--ink-2); }
-.stakes-act { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
 .btn.big { height: 60px; padding: 0 30px; font-size: 19px; }
 
 .p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -205,7 +217,8 @@ h1, h2, h3, p { margin: 0; }
 /* A person: name and verdict, the tabs beside them, then the answer */
 .p-top .p-name { font-size: 28px; }
 .p-who { display: flex; align-items: center; gap: 14px; }
-.p-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.p-top { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.p-top .look-tabs { margin-left: auto; }
 .look-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(110px, 1fr)); flex: 0 1 560px; gap: 4px; padding: 4px; border-radius: 14px; background: var(--fill); }
 .look-tabs button { height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .look-tabs button:hover { color: var(--ink); }
@@ -369,9 +382,12 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
   .c-text:has(.c-status:empty), .c-go { display: none; }
   .p-who { flex-wrap: wrap; gap: 6px 12px; }
   .panel { padding: 18px 16px; }
-  .panel.stakes-panel { padding: 24px 20px; }
-  .stakes-head { font-size: 30px; }
-  .stakes-num b { font-size: 44px; }
+  .run-bar { margin: 12px 0 4px; }
+  .ohead, .orow .o-id, .orow .c-go:empty { display: none; }
+  .orow .num { justify-self: start; }
+  .orow .c-text.num::after { content: " must-know skills"; }
+  .o-proven::after { content: " proven matches"; font-weight: 450; }
+  .p-top .look-tabs { margin-left: 0; }
   .btn.big { width: 100%; }
   .an-title { font-size: 22px; }
   .an-counters { grid-template-columns: 1fr 1fr; gap: 12px 0; }

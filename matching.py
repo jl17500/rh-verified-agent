@@ -281,3 +281,23 @@ def certify_rule(record_summary: dict | None, score: int | None, course_complete
     if not retest_passed:
         return False, "Retest on the missed item not passed"
     return True, "Record, work sample, course and retest all check out"
+
+
+def open_orders_board(order: dict | None = None, candidates: list[dict] | None = None,
+                      placements: pd.DataFrame | None = None, open_orders: pd.DataFrame | None = None) -> list[dict]:
+    """Every open order with its count of proven matches (same rule as find()), in file order.
+    The order this demo opens (job_order.json) is marked: same title, location and must-know skills."""
+    order = load_order() if order is None else order
+    candidates = load_candidates() if candidates is None else candidates
+    placements = load_placements() if placements is None else placements
+    open_orders = load_open_orders() if open_orders is None else open_orders
+    proven_record = [c for c in candidates if meets_record_bar(
+        (work_record(c["candidate_id"], placements) or {}).get("summary"))[0]]
+    board = []
+    for _, row in open_orders.iterrows():
+        must = [s.strip() for s in str(row["must_know"]).split(";") if s.strip()]
+        board.append({"order_id": row["order_id"], "title": row["title"], "location": row["location"],
+                      "opened": row["opened"], "must_know": must,
+                      "proven": sum(not missing_skills(c, must) for c in proven_record),
+                      "demo": (row["title"], row["location"], must) == (order["title"], order["location"], order["must_know"])})
+    return board
