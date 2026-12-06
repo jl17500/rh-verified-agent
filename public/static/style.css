@@ -89,8 +89,12 @@ h1, h2, h3, p { margin: 0; }
 .cands.folded { padding: 8px 16px 8px 24px; }
 .cands-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cands-line h2 { margin-right: 8px; }
-.c-pick { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 12px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: 16px; font-weight: 500; }
+.c-pick { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: 16px; font-weight: 500; }
 .c-pick:hover { background: var(--fill); }
+.c-pick[aria-current="true"] { font-weight: 700; background: var(--fill); }
+/* After the analysis: the one-skill-away row is the one to open */
+.crow.pick { background: var(--peach); }
+.crow.pick:hover { background: #F5B78D; }
 .cands-line .link { margin-left: auto; }
 .link { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--ink); }

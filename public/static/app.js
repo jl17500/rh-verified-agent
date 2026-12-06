@@ -138,6 +138,7 @@
     const o = data.order;
     const c = state.selected && !state.peek && data.one_skill_away.find((x) => x.candidate_id === state.selected);
     const done = c && isCertified(c);
+    $("#must").hidden = panelOpen();   // once someone is open, their gap shows in the detail band
     $("#must").innerHTML = `<span class="must-k">Must know</span> ${o.must_know.map((s) => {
       const cls = c && c.missing.includes(s) ? (done ? "closed" : "gap") : "";
       return `<span${cls ? ` class="${cls}"` : ""} title="${esc(o.skill_notes?.[s] || "")}">${esc(s)}</span>`;
@@ -223,17 +224,21 @@
         ${panelOpen() ? `<button class="link" data-cands>Hide</button>` : ""}</div>
       <div class="rows">${people().map((c) => row(
         `data-person="${c.candidate_id}" data-q="${skillsOf(c.candidate_id)}"${on === c.candidate_id ? ' aria-current="true"' : ""}`, c.name,
-        verdict(c), reason(c), "›")).join("")}
+        verdict(c), reason(c), "›").replace('class="crow"',
+          !panelOpen() && data.one_skill_away.includes(c) ? 'class="crow pick"' : 'class="crow"')).join("")}
         <p class="no-match" id="no-match" hidden>No candidates match.</p>
       </div>`;
   }
 
-  // During the later beats the candidates fold to one line, so the work sample has the room.
+  // With someone open below, the candidates fold to one line of names; the open one is bold.
   function foldedHTML() {
+    const on = state.peek || state.resumeOf || state.selected;
+    const pick = (attr, id, name) =>
+      `<button class="c-pick" ${attr}="${id}"${on === id ? ' aria-current="true"' : ""}>${esc(name)}</button>`;
     return `<div class="cands-line"><h2>Candidates</h2>
         ${state.ran
-          ? people().map((c) => `<button class="c-pick" data-person="${c.candidate_id}">${esc(c.name)}${verdict(c)}</button>`).join("")
-          : data.resumes.map((r) => `<button class="c-pick" data-resume="${r.candidate_id}">${esc(r.name)}${chip(`${r.skills.length} of ${r.of} skills`)}</button>`).join("")}
+          ? people().map((c) => pick("data-person", c.candidate_id, c.name)).join("")
+          : data.resumes.map((r) => pick("data-resume", r.candidate_id, r.name)).join("")}
         <button class="link" data-cands>Show all</button></div>`;
   }
 
@@ -351,11 +356,6 @@
     const t = c.trend, d = c.demand, course = c.course;
     const max = Math.max(t?.open_now || 0, t?.open_six_months_ago || 0, 1);
     const bar = (label, n) => `<div class="dbar"><span>${label}</span><span class="dbar-track"><i style="width:${(n / max) * 100}%"></i></span><b>${n}</b></div>`;
-    const plan = [
-      `${STEPS[0]}: ${task.rows.length}-line work sample`,
-      `${STEPS[1]}: the ${course.weeks}-week course`,
-      `${STEPS[2]}: live retest with a recruiter`,
-    ];
     return `<h2 class="q">What should ${esc(firstName(c))} learn next?</h2>
       <div class="next">
         <p class="next-k">Recommended next step</p>
@@ -363,8 +363,7 @@
         ${t ? `<div class="demand"><p class="next-why">Open jobs that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
           ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}</div>` : ""}
         ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
-        <div class="next-act"><ol class="plan">${plan.map((x, i) => `<li><span class="step-num">${i + 1}</span>${x}</li>`).join("")}</ol>
-          <button class="btn" id="test-gap">${STEPS[0]}</button></div>
+        <div class="next-act"><button class="btn" id="test-gap">${STEPS[0]}</button></div>
       </div>`;
   }
 
@@ -460,7 +459,7 @@
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date(`${data.skip_ahead_to}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
       ${certified && c.demand ? demandHTML(c.demand) : ""}
-      <details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`;
+      ${certified ? "" : `<details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`}`;
   }
 
   // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
@@ -563,18 +562,16 @@
     panel.innerHTML = `
       <div class="an-head">
         <h2 class="an-title">Checking ${data.scan.contractors} résumés against Robert Half's past placements</h2>
-        <button class="skip" id="an-skip">Skip</button></div>
-      <div class="an-progress"><div class="an-bar"><i id="an-fill"></i></div><span id="an-step">Step 1 of ${plan.steps.length}</span></div>
+      </div>
+      <div class="an-progress"><div class="an-bar"><i id="an-fill"></i></div></div>
       <div class="an-counters">${plan.counters.map(([, label], i) =>
         `<div class="an-counter"><b id="an-c${i}">0</b><span>${label}</span></div>`).join("")}</div>
       <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
         <span class="st-t">${esc(s.text)}</span></li>`).join("")}</ol>`;
-    $("#an-skip").addEventListener("click", finishAnalysis);
     const fill = $("#an-fill");
     for (let i = 0; i < plan.steps.length; i++) {
       const step = plan.steps[i];
       $(`#an-s${i}`).className = "on";
-      $("#an-step").textContent = `Step ${i + 1} of ${plan.steps.length}`;
       fill.style.transition = `width ${STEP_MS}ms linear`;
       fill.style.width = `${((i + 1) / plan.steps.length) * 100}%`;
       if (step.count === 0) countUp($("#an-c0"), plan.counters[0][0], STEP_MS);
@@ -593,7 +590,6 @@
         el.className = `c-status ${tone}`;
       }
     }
-    $("#an-step").textContent = "Done";
     await wait(700);
     if (me === runId) finishAnalysis();
   }

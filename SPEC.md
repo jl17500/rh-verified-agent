@@ -39,7 +39,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    at risk" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
    server); at the end it turns green: "1 proven match · $57K job filled".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
-   skill is coloured (amber, green once she is certified).
+   skill is coloured (amber). The line shows only while nobody is open below: once a person or
+   résumé is open, it hides so the detail band has the room.
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
    then the candidates band, then (only once someone is opened) one detail band. The candidates
    band ("Candidates") lists the 3 résumés, one row each with "N of 6 skills on résumé", each one
@@ -48,10 +49,10 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    candidates match." when none do). Under the rows, the one action as a full-width bar: "Find who's one skill
    short".
    Opening anyone (a résumé before matching, a person after) folds the candidates band to one
-   line (names with their chip, "Show all") and the detail band opens below it; a round × at the
+   line (names only, the open one in bold; "Show all") and the detail band opens below it; a round × at the
    detail band's top right (labelled "Close") hides it and the full list comes back.
 2. 6-16s. The recruiter clicks "Find who's one skill short". A detail band shows the analysis
-   for about 3 s (Skip ends it): a progress bar, one strip of four counters (résumés read,
+   for about 3 s: a progress bar (no step counter, no Skip), one strip of four counters (résumés read,
    past placements checked, contractors who learned a new skill, similar contractors found) and four
    steps, titles only; each candidate's status appears in their own row of the candidates band
    above: "Reading P résumés", "Checking Robert Half placement records", "Finding who's one
@@ -62,7 +63,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    Finished 9 of 9 contracts · missing AI-assisted reconciliation". Jessica: "Not a proven match
    · Rated 3.1★ · left 2 of 2 contracts early". Marcus: "New to Robert Half · No Robert Half
    placements yet". The numbers behind each reason are in Looks back. The search box stays.
-   The analysis band then closes; nobody is opened until clicked. The recruiter clicks Danielle:
+   The analysis band then closes; nobody is opened until clicked. Danielle's row turns peach
+   (the same "open this" colour as O-001 on the first screen). The recruiter clicks Danielle:
    the list folds to one line and the detail band shows her name and verdict chip, three tabs
    beside them (Looks back, Looks forward, Looks ahead), then a round document icon for her
    résumé (labelled "Résumé"; dark while open, pressed again it returns to the tab she was on)
@@ -81,9 +83,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    - Looks ahead, "What should Danielle learn next?": one peach band, "Recommended next step":
      "AI-assisted reconciliation in SAP · 2 weeks · $450 · paid by Robert Half"; two bars, "Open jobs that need"
      the skill, in June (3) and now (14), counted from open_orders.csv by date
-     (no forecast); "Once certified, she qualifies for all 14, this one included."; the plan in
-     one line (1 Test the gap: 8-line work sample; 2 Close the gap: the 2-week course; 3
-     Certify: live retest with a recruiter) and the button "Test the gap".
+     (no forecast); "Once certified, she qualifies for all 14, this one included."; and the button
+     "Test the gap" (the three steps show next, as the stepper).
    - The résumé icon: the submitted résumé (summary, highlights, must-know skills named, experience).
    In the video the recruiter clicks Looks forward, then Looks ahead (about 2 s each), then
    "Test the gap".
@@ -101,13 +102,12 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
 4. 22-30s. Caption "Two weeks later". Three ticks: "Work sample / Scored 3 of 4", "Course /
    Finished the 2-week course" and "Live retest with recruiter / Passed: caught the intercompany
-   error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
+   error she missed"; "Show live retest" opens it (gone once she is certified). Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
    Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands); then the
-   count goes 0 to 1, her verdict to "Certified" and the missing skill in the must-know line
-   green; then the pill reads "· $57K job filled". Under the badge, one lime band:
+   count goes 0 to 1, her verdict to "Certified"; then the pill reads "· $57K job filled". Under the badge, one lime band:
    N−1 "more open jobs need this skill" and K−1 "contractors one course away" (K from
    bench.csv, which includes her, so both drop by one: 13 and 9). The badge and band are the
-   closing frame. The candidates band stays folded to one line (names and verdicts, "Show
+   closing frame. The candidates band stays folded to one line (names only, "Show
    all") while she is open, so the work sample has the room.
 
 Not in the video: clicking Jessica or Marcus in the list opens them in the panel beside
@@ -273,7 +273,7 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   nothing under 14px except the fine print. No outlines on cards or tiles.
 - Alignment: text is left-aligned; items in a row are centred on each other. In the panel, a
   numbered stepper (1 Test the gap, 2 Close the gap, 3 Certify) runs across the top from beat 3
-  on (in beat 2 the same three steps are the plan in Looks ahead), her name sits under it, and each beat's
+  on, her name sits under it, and each beat's
   content starts right under the name.
 - Under 768px: the same bands, narrower; each candidate row stacks name, chip and reason, and
   the search box takes the full width.
