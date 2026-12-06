@@ -328,8 +328,9 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
 .course-meta { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
 
 /* Beat 4: certify */
-.ticks { display: grid; gap: 14px; }
-.tick { display: flex; align-items: center; gap: 16px; animation: rise .4s ease-out both; }
+/* The three checks after two weeks, side by side in one row, in the order they happened */
+.ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 18px 24px; border-radius: 18px; background: var(--fill); }
+.tick { display: flex; align-items: flex-start; gap: 14px; animation: rise .4s ease-out both; }
 .tick svg { flex-shrink: 0; width: 28px; height: 28px; }
 .tick-title { display: block; font-size: 24px; font-weight: 500; line-height: 1.25; }
 .tick-sub { display: block; font-size: 17px; color: var(--ink-2); }
@@ -406,6 +407,7 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
   .steps li .step-num { width: 18px; height: 18px; font-size: 11px; }
   .steps li svg { width: 18px; height: 18px; }
   .sent { white-space: normal; }
+  .ticks { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
   .tick-title { font-size: 19px; }
   .badge-title { font-size: 21px; }
   .badge-sub { font-size: 12px; }
