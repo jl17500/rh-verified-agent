@@ -1,0 +1,87 @@
+{
+  "skill": "AI cash application review",
+  "retests": "E1",
+  "retest_kind": "customer mismatch",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "323b19730035aab8521a4ded963a88f2bda1408b44a2fe17dc1357f756369609",
+  "title": "AI Cash Application Review Sample",
+  "instructions": "Identify the row where the AI matched the payment to the wrong customer.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "PAY-1001",
+      "description": "Fairmont Hotels payment",
+      "gl_amount": "15,000.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-2301-FAIRMONT",
+      "matched_amount": "15,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-07",
+      "gl_entry": "PAY-1002",
+      "description": "Lakeshore Clinics payment",
+      "gl_amount": "8,250.00",
+      "gl_currency": "EUR",
+      "matched_to": "INV-2302-LAKESHORE",
+      "matched_amount": "8,250.00",
+      "matched_currency": "EUR",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-10",
+      "gl_entry": "PAY-1003",
+      "description": "Lakeshore Clinics payment",
+      "gl_amount": "5,500.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-2303-FAIRMONT",
+      "matched_amount": "5,500.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-15",
+      "gl_entry": "PAY-1004",
+      "description": "Fairmont Hotels payment",
+      "gl_amount": "12,400.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-2304-FAIRMONT",
+      "matched_amount": "12,400.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 3,
+      "kind": "customer mismatch",
+      "description": "The payment from Lakeshore Clinics was matched to a Fairmont Hotels invoice.",
+      "evidence_terms": [
+        "PAY-1003",
+        "5,500.00",
+        "INV-2303-FAIRMONT"
+      ],
+      "week": 1
+    }
+  ]
+}

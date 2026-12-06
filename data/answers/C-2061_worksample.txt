@@ -1,0 +1,3 @@
+Line 3: Harlow Dental Supply payment JE-1003 was matched to INV-1105-BAYVIEW, a Bayview Freight item.
+Line 5: the GL shows 4,500.00 but the bank line is 4,400.00.
+Line 7: 4,800.00 USD was matched to 4,800.00 CAD.

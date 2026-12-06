@@ -1,0 +1,3 @@
+Line 3: MX-3001 is a sale to Arden DE but was paired with UK-2001, an Arden UK entry.
+Lines 4 and 5: MX-4001 is paired twice, with US-4001 and DE-5001.
+Line 7: US-7001 is 4,800.00 USD but MX-7001 is 4,800.00 CAD.

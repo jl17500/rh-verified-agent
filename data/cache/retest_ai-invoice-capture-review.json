@@ -1,0 +1,87 @@
+{
+  "skill": "AI invoice capture review",
+  "retests": "E3",
+  "retest_kind": "currency mismatch",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "c570079cbb58fbbd70be60cab597f8ddcd99f53c9ffbcab9ea78744f60a04be9",
+  "title": "AI Invoice Capture Review – Identify the Mismatch",
+  "instructions": "Find the row where the AI got the currency wrong.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "PO-1001",
+      "description": "Linwood Office Supply - Paper",
+      "gl_amount": "1,200.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-9001",
+      "matched_amount": "1,200.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-10",
+      "gl_entry": "PO-1002",
+      "description": "Corbel Software - License Renewal",
+      "gl_amount": "3,500.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-9002",
+      "matched_amount": "3,500.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-17",
+      "gl_entry": "PO-1003",
+      "description": "Linwood Office Supply - Ink Cartridges",
+      "gl_amount": "750.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-9003",
+      "matched_amount": "750.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-24",
+      "gl_entry": "PO-1004",
+      "description": "Acme Consulting Services - Advisory",
+      "gl_amount": "5,000.00",
+      "gl_currency": "EUR",
+      "matched_to": "INV-9004",
+      "matched_amount": "5,000.00",
+      "matched_currency": "GBP",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 4,
+      "kind": "currency mismatch",
+      "description": "The AI captured the amount correctly but used GBP instead of EUR for the invoice currency.",
+      "evidence_terms": [
+        "PO-1004",
+        "5,000.00",
+        "INV-9004"
+      ],
+      "week": 1
+    }
+  ]
+}

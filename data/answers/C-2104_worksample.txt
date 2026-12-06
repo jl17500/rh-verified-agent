@@ -1,0 +1,3 @@
+Lines 1 and 2: INV-2001-BAYVIEW is matched twice, to JE-1001 and JE-1002.
+Line 5: the refund is booked at 4,500.00 but matched to 4,400.00.
+Line 7: INV-1107-HARLOW is in CAD while the GL entry is in USD.

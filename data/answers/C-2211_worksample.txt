@@ -1,0 +1,3 @@
+Line 5: Lakeshore paid 5,000.00 but INV-2205-LAKESHORE is 4,800.00.
+Lines 6 and 7: INV-2206-LAKESHORE is applied twice, to GL-1006 and GL-1007.
+Line 8: GL-1008 is in USD but INV-2207-FAIRMONT is in CAD.

@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2142",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "054e1d3bda5fd17ba0e783e674397724d9bbe02ae948301085c18dd3c4052de2",
+  "answer": "Line 3: MX-3001 is a sale to Arden DE but was paired with UK-2001, an Arden UK entry.\nLines 4 and 5: MX-4001 is paired twice, with US-4001 and DE-5001.\nLine 7: US-7001 is 4,800.00 USD but MX-7001 is 4,800.00 CAD.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 3: MX-3001 is a sale to Arden DE but was paired with UK-2001, an Arden UK entry."
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Lines 4 and 5: MX-4001 is paired twice, with US-4001 and DE-5001."
+    },
+    {
+      "id": "E3",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Line 7: US-7001 is 4,800.00 USD but MX-7001 is 4,800.00 CAD."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E1",
+        "line": 3,
+        "kind": "counterparty mismatch",
+        "week": 1,
+        "quote": "Line 3: MX-3001 is a sale to Arden DE but was paired with UK-2001, an Arden UK entry."
+      },
+      {
+        "id": "E2",
+        "line": 4,
+        "kind": "duplicate match",
+        "week": 1,
+        "quote": "Lines 4 and 5: MX-4001 is paired twice, with US-4001 and DE-5001."
+      },
+      {
+        "id": "E4",
+        "line": 7,
+        "kind": "currency mismatch",
+        "week": 2,
+        "quote": "Line 7: US-7001 is 4,800.00 USD but MX-7001 is 4,800.00 CAD."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E3",
+        "line": 6,
+        "kind": "amount mismatch",
+        "week": 2,
+        "description": "gl_amount 9,300.00 differs from matched_amount 9,500.00",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the amount mismatch, covered in week 2 of the course."
+  }
+}

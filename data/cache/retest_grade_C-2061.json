@@ -1,0 +1,31 @@
+{
+  "candidate_id": "C-2061",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "bc8040ec3271b5523edf2d528ec5fd8cb85a0613c8b6f410cb23dee538ad3b06",
+  "answer": "Lines 1 and 4: BankLine-001 is matched to both GL1001 and GL1004, so one bank line clears two ledger entries.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Lines 1 and 4: BankLine-001 is matched to both GL1001 and GL1004, so one bank line clears two ledger entries."
+    }
+  ],
+  "result": {
+    "score": 1,
+    "out_of": 1,
+    "found": [
+      {
+        "id": "E1",
+        "line": 1,
+        "kind": "duplicate match",
+        "week": 1,
+        "quote": "Lines 1 and 4: BankLine-001 is matched to both GL1001 and GL1004, so one bank line clears two ledger entries."
+      }
+    ],
+    "missed": [],
+    "summary": "1 of 1."
+  },
+  "passed": true
+}

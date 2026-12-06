@@ -1,0 +1,31 @@
+{
+  "candidate_id": "C-2302",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "1f19fdcc7af4a07c7651a08597966bf2107c01bdd0e2b46825c694f7929f950c",
+  "answer": "Line 4: PO-1004 is 5,000.00 EUR but INV-9004 was captured as 5,000.00 GBP; the figures match but the currency is wrong.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 4: PO-1004 is 5,000.00 EUR but INV-9004 was captured as 5,000.00 GBP; the figures match but the currency is wrong."
+    }
+  ],
+  "result": {
+    "score": 1,
+    "out_of": 1,
+    "found": [
+      {
+        "id": "E1",
+        "line": 4,
+        "kind": "currency mismatch",
+        "week": 1,
+        "quote": "Line 4: PO-1004 is 5,000.00 EUR but INV-9004 was captured as 5,000.00 GBP; the figures match but the currency is wrong."
+      }
+    ],
+    "missed": [],
+    "summary": "1 of 1."
+  },
+  "passed": true
+}

@@ -50,8 +50,9 @@ def validate_extraction(out: dict, resume: str) -> list[dict]:
 
 
 def validate_worksample(ws: dict, n_errors: int, lines: tuple[int, int], weeks: set[int],
-                        required_kind: str | None = None) -> dict:
-    """A table of auto-matched lines with exactly n_errors planted errors and an answer key."""
+                        required_kind: str | None = None, kinds: dict[str, int] | None = None) -> dict:
+    """A table of auto-matched lines with exactly n_errors planted errors and an answer key.
+    kinds, when given: the exact error kinds the task must plant, each with its course week."""
     _need(isinstance(ws, dict), "not an object")
     for key in ("title", "instructions", "columns", "rows", "answer_key"):
         _need(key in ws, f"missing {key}")
@@ -79,27 +80,87 @@ def validate_worksample(ws: dict, n_errors: int, lines: tuple[int, int], weeks: 
     if required_kind:
         hits = [k for k in key if required_kind in normalize(k["kind"])]
         _need(len(hits) == 1, f"need exactly one {required_kind} error, got {len(hits)}")
+    if kinds:
+        got = {normalize(k["kind"]): k["week"] for k in key}
+        _need(got == {normalize(k): w for k, w in kinds.items()}, f"kinds/weeks {got} are not {kinds}")
+        _check_party(ws)
+        _check_distinct_terms(ws)
+        _check_refs(ws)
     _check_currency(ws)
     return ws
+
+
+PARTY_KINDS = ("vendor", "customer", "counterparty")
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z]+", normalize(text)))
+
+
+def _check_party(ws: dict) -> None:
+    """A wrong party must show: the party error's matched_to names a party (a word from the
+    table's descriptions) that its own description does not. Every other matched_to names only
+    its own description's party, so no other row looks like a party error."""
+    names = set().union(*(_words(r["description"]) for r in ws["rows"]))
+    party = {k["line"] for k in ws["answer_key"] if any(p in normalize(k["kind"]) for p in PARTY_KINDS)}
+    for r in ws["rows"]:
+        tags = _words(str(r["matched_to"])) & names
+        own = _words(r["description"])
+        if r["line"] in party:
+            _need(tags - own, f"party error row {r['line']}: {r['matched_to']!r} names no other party")
+        else:
+            _need(tags <= own, f"row {r['line']}: {r['matched_to']!r} names a party its description does not")
+
+
+def _check_refs(ws: dict) -> None:
+    """A matched_to repeats only on the duplicate error's pair, so no other row reads as one."""
+    pair = set()
+    for k in ws["answer_key"]:
+        if "duplicate" in normalize(k["kind"]):
+            pair = {r["line"] for r in accepted_rows(k, ws["rows"])}
+            _need(len(pair) == 2, f"the duplicate must be a pair of rows, got lines {sorted(pair)}")
+    seen = {}
+    for r in ws["rows"]:
+        seen.setdefault(normalize(str(r["matched_to"])), []).append(r["line"])
+    for ref, lines in seen.items():
+        _need(len(lines) == 1 or set(lines) == pair, f"{ref!r} is matched on lines {lines}")
+
+
+def _check_distinct_terms(ws: dict) -> None:
+    """Each evidence term is on its error's row only (a duplicate: its pair), so a quote about one
+    error cannot be credited to another."""
+    for k in ws["answer_key"]:
+        ok = {r["line"] for r in accepted_rows(k, ws["rows"])}
+        for t in k["evidence_terms"]:
+            other = [r["line"] for r in ws["rows"]
+                     if r["line"] not in ok and normalize(str(t)) in normalize(_cells(r))]
+            _need(not other, f"evidence term {t!r} of {k['id']} is also on line(s) {other}")
 
 
 def _amount(text) -> str:
     return re.sub(r"[^0-9.\-]", "", str(text))
 
 
+def _is_currency_kind(kind: str) -> bool:
+    """The errors that show as a currency mismatch: the intercompany mismatch (AI-assisted
+    reconciliation) and the currency mismatch of the other skills."""
+    k = normalize(kind)
+    return "intercompany" in k or "currency" in k
+
+
 def _check_currency(ws: dict) -> None:
-    """The intercompany error must be visible: equal-looking amounts in different currencies.
+    """A currency error must be visible: equal-looking amounts in different currencies.
     Every other row keeps one currency on both sides, so the mismatch points at one row only."""
     _need({"gl_currency", "matched_currency"} <= set(ws["columns"]), "currency columns missing")
-    ic_lines = {k["line"] for k in ws["answer_key"] if "intercompany" in normalize(k["kind"])}
+    ic_lines = {k["line"] for k in ws["answer_key"] if _is_currency_kind(k["kind"])}
     for r in ws["rows"]:
         differs = normalize(r["gl_currency"]) != normalize(r["matched_currency"])
         if r["line"] in ic_lines:
-            _need(differs, f"intercompany row {r['line']} has one currency on both sides")
+            _need(differs, f"currency error row {r['line']} has one currency on both sides")
             _need(_amount(r["gl_amount"]) == _amount(r["matched_amount"]),
-                  f"intercompany row {r['line']} amounts differ; the mismatch must be the currency")
+                  f"currency error row {r['line']} amounts differ; the mismatch must be the currency")
         else:
-            _need(not differs, f"row {r['line']} changes currency but is not the intercompany error")
+            _need(not differs, f"row {r['line']} changes currency but is not the currency error")
 
 
 def _ic_row(task: dict) -> dict:
@@ -121,6 +182,25 @@ def validate_retest_differs(retest: dict, worksample: dict) -> dict:
     _need(_amount(new["gl_amount"]) != _amount(old["gl_amount"]), "retest reuses the work sample amount")
     pair = lambda r: {normalize(r["gl_currency"]), normalize(r["matched_currency"])}  # noqa: E731
     _need(pair(new) != pair(old), f"retest reuses the currency pair {sorted(pair(old))}")
+    return retest
+
+
+def _kind_row(task: dict, kind: str) -> dict:
+    [k] = [k for k in task["answer_key"] if normalize(k["kind"]) == normalize(kind)]
+    return next(r for r in task["rows"] if r["line"] == k["line"])
+
+
+def validate_retest_new_case(retest: dict, worksample: dict, kind: str) -> dict:
+    """For the other skills: the retest's one error is the kind that was missed, on a new row
+    (another description and amount; for a currency error, another currency pair)."""
+    _need([normalize(k["kind"]) for k in retest["answer_key"]] == [normalize(kind)],
+          f"retest must test {kind!r}")
+    new, old = _kind_row(retest, kind), _kind_row(worksample, kind)
+    _need(normalize(new["description"]) != normalize(old["description"]), "retest reuses the row's description")
+    _need(_amount(new["gl_amount"]) != _amount(old["gl_amount"]), "retest reuses the work sample amount")
+    if _is_currency_kind(kind):
+        pair = lambda r: {normalize(r["gl_currency"]), normalize(r["matched_currency"])}  # noqa: E731
+        _need(pair(new) != pair(old), f"retest reuses the currency pair {sorted(pair(old))}")
     return retest
 
 

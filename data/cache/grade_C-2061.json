@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2061",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "cfc7579595bcbd392e5b83706d24ed891f20b72870501f8945977c18ae44f89b",
+  "answer": "Line 3: Harlow Dental Supply payment JE-1003 was matched to INV-1105-BAYVIEW, a Bayview Freight item.\nLine 5: the GL shows 4,500.00 but the bank line is 4,400.00.\nLine 7: 4,800.00 USD was matched to 4,800.00 CAD.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 3: Harlow Dental Supply payment JE-1003 was matched to INV-1105-BAYVIEW, a Bayview Freight item."
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Line 5: the GL shows 4,500.00 but the bank line is 4,400.00."
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Line 7: 4,800.00 USD was matched to 4,800.00 CAD."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E2",
+        "line": 3,
+        "kind": "vendor mismatch",
+        "week": 1,
+        "quote": "Line 3: Harlow Dental Supply payment JE-1003 was matched to INV-1105-BAYVIEW, a Bayview Freight item."
+      },
+      {
+        "id": "E3",
+        "line": 5,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 5: the GL shows 4,500.00 but the bank line is 4,400.00."
+      },
+      {
+        "id": "E4",
+        "line": 7,
+        "kind": "currency mismatch",
+        "week": 2,
+        "quote": "Line 7: 4,800.00 USD was matched to 4,800.00 CAD."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E1",
+        "line": 2,
+        "kind": "duplicate match",
+        "week": 1,
+        "description": "matched_to INV-2001-BAYVIEW appears on another row",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the duplicate match, covered in week 1 of the course."
+  }
+}

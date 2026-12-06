@@ -1,0 +1,165 @@
+{
+  "skill": "AI invoice capture review",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "20268db9ff233d7cdf2c68902cd3a87d8f4198b122dc5883c8a220d4b18c90c6",
+  "title": "AI Invoice Capture Review Sample",
+  "instructions": "Identify the rows where the AI captured invoice data incorrectly.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "PO-1001",
+      "description": "Payment to Linwood Office Supply",
+      "gl_amount": "5,000.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1001-CORBEL",
+      "matched_amount": "5,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-04",
+      "gl_entry": "PO-1002",
+      "description": "Payment to Corbel Software",
+      "gl_amount": "7,250.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1002-CORBEL",
+      "matched_amount": "7,300.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-05",
+      "gl_entry": "PO-1003",
+      "description": "Payment to Linwood Office Supply",
+      "gl_amount": "4,800.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1003-LINWOOD",
+      "matched_amount": "4,800.00",
+      "matched_currency": "CAD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-06",
+      "gl_entry": "PO-1004",
+      "description": "Payment to Corbel Software",
+      "gl_amount": "3,200.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1004-CORBEL",
+      "matched_amount": "3,200.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 5,
+      "date": "2026-11-07",
+      "gl_entry": "PO-1005",
+      "description": "Payment to Corbel Software",
+      "gl_amount": "3,200.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1004-CORBEL",
+      "matched_amount": "3,200.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 6,
+      "date": "2026-11-08",
+      "gl_entry": "PO-1006",
+      "description": "Payment to Linwood Office Supply",
+      "gl_amount": "2,150.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1006-LINWOOD",
+      "matched_amount": "2,150.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 7,
+      "date": "2026-11-09",
+      "gl_entry": "PO-1007",
+      "description": "Payment to Corbel Software",
+      "gl_amount": "9,500.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1007-CORBEL",
+      "matched_amount": "9,500.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 8,
+      "date": "2026-11-10",
+      "gl_entry": "PO-1008",
+      "description": "Payment to Linwood Office Supply",
+      "gl_amount": "1,750.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1008-LINWOOD",
+      "matched_amount": "1,750.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 1,
+      "kind": "vendor mismatch",
+      "description": "Vendor name in description does not match vendor indicated by matched_to reference.",
+      "evidence_terms": [
+        "PO-1001",
+        "INV-1001-CORBEL"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E2",
+      "line": 2,
+      "kind": "amount mismatch",
+      "description": "Amount captured does not match GL amount.",
+      "evidence_terms": [
+        "7,250.00",
+        "7,300.00"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E3",
+      "line": 3,
+      "kind": "currency mismatch",
+      "description": "Currency captured differs from GL currency.",
+      "evidence_terms": [
+        "INV-1003-LINWOOD",
+        "CAD"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E4",
+      "line": 5,
+      "kind": "duplicate match",
+      "description": "Matched_to reference appears on another row.",
+      "evidence_terms": [
+        "INV-1004-CORBEL",
+        "PO-1005"
+      ],
+      "week": 2
+    }
+  ]
+}

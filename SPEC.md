@@ -106,10 +106,10 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 3. 16-22s. "Test the gap". An AI-generated work sample appears: an auto-matched
    reconciliation with 4 planted errors, "find what the matching got wrong". Her answer is
    already filled in: "Sent to Danielle · completed in 18 min". Columns: #, Description, Amount,
-   AI match, Status (ledger refs are in each row's tooltip). In a flagged row the AI's wrong value
-   (12,500, CAD) is in the row's colour.
-   Each flagged row says why in a few words, read from the row: "Off by $100", "Duplicate
-   invoice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
+   Matched to, AI match, Status. In a flagged row the AI's wrong value (BETA-INV-2026-04,
+   12,500, CAD) is in the row's colour.
+   Each flagged row says why in a few words, read from the row: "Off by $100", "Matched
+   twice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
    intercompany mismatch, covered in week 1 of the course." Course card: "Next step: AI-assisted
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
 4. 22-30s. Caption "Two weeks later". Three ticks: "Work sample / Scored 3 of 4", "Course /
@@ -210,6 +210,10 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
 - data/cache/: saved LLM outputs for the demo (section 5). data/answers/: Danielle's
   hand-written work-sample and retest answers, and Marcus's work-sample answer (he catches
   the intercompany mismatch and misses the wrong vendor, so he does not mirror Danielle).
+  For the other four jobs: one work sample and one retest per skill
+  (worksample_<skill>.json, retest_<skill>.json), and hand-written answers that each find 3
+  of 4. Priya misses the duplicate, Marco the amount, Grace the customer, Jamal the currency;
+  each retests on that kind and passes. Aisha misses the vendor, Tomás the currency.
 
 ## 5. AI pieces
 
@@ -241,6 +245,13 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
    (make_cache.py grade C-1103). Cached.
 5. **LLM: retest.** A one-item task on the kind she missed, plus her pre-written retest
    answer graded the same way. Cached.
+
+The other four skills use the same table and columns, with four error kinds each (from
+duplicate, amount, currency, vendor, customer, counterparty), each tied to a course week.
+Extra checks keep every error readable from the table: a wrong party shows in "Matched to"
+(INV-1105-BAYVIEW on a Harlow payment), a correct row never names another party, a
+reference repeats only on the duplicate pair, and each evidence term is on its error's row
+only, so a quote about one error is never credited to another.
 
 LLM rules (the demo is a 30-second recording, so the LLM runs once and the site replays):
 - The LLM runs once per output, from scripts/make_cache.py on a dev machine: Groq's
@@ -361,6 +372,9 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - Certify refuses: no course, score 2 of 4, retest not passed, Jessica, Marcus. Certify accepts Danielle with
   the course done and leaves O-001 open (Rachel fills it), with qualifies_for 14. A fresh GET
   never shows certified.
+- The other four jobs (tests/test_other_jobs.py): each cache's hash matches its prompt or
+  answer file; each score and retest pass recomputes from the judgements; each one-skill-away
+  person's Certify fills the job; Aisha and Tomás get a first record; Nadia and Sofia get none.
 
 ## 9. Build order (stop after each step and report pytest output)
 

@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2190",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "ff33b75bdebbf869bdb8da24f833a0f5d6431c1f8fb86d820670152821c27436",
+  "answer": "Line 3: UK-2001 belongs to Arden UK, not Arden DE.\nLine 5: MX-4001 is already used on line 4.\nLine 6: UK-6001 shows 9,300.00 but DE-6001 is 9,500.00.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 3: UK-2001 belongs to Arden UK, not Arden DE."
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 5: MX-4001 is already used on line 4."
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Line 6: UK-6001 shows 9,300.00 but DE-6001 is 9,500.00."
+    },
+    {
+      "id": "E4",
+      "found": false,
+      "quote": ""
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E1",
+        "line": 3,
+        "kind": "counterparty mismatch",
+        "week": 1,
+        "quote": "Line 3: UK-2001 belongs to Arden UK, not Arden DE."
+      },
+      {
+        "id": "E2",
+        "line": 5,
+        "kind": "duplicate match",
+        "week": 1,
+        "quote": "Line 5: MX-4001 is already used on line 4."
+      },
+      {
+        "id": "E3",
+        "line": 6,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 6: UK-6001 shows 9,300.00 but DE-6001 is 9,500.00."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E4",
+        "line": 7,
+        "kind": "currency mismatch",
+        "week": 2,
+        "description": "matched_currency CAD differs from gl_currency USD despite identical amount",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the currency mismatch, covered in week 2 of the course."
+  }
+}

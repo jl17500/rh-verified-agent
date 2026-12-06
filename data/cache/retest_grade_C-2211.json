@@ -1,0 +1,31 @@
+{
+  "candidate_id": "C-2211",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "ac87b07f794b97b1fbede2cd6be2bb152fd25d66f7794eb4969cc1bcc58e828d",
+  "answer": "Line 3: the Lakeshore Clinics payment PAY-1003 was applied to INV-2303-FAIRMONT, a Fairmont Hotels invoice.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 3: the Lakeshore Clinics payment PAY-1003 was applied to INV-2303-FAIRMONT, a Fairmont Hotels invoice."
+    }
+  ],
+  "result": {
+    "score": 1,
+    "out_of": 1,
+    "found": [
+      {
+        "id": "E1",
+        "line": 3,
+        "kind": "customer mismatch",
+        "week": 1,
+        "quote": "Line 3: the Lakeshore Clinics payment PAY-1003 was applied to INV-2303-FAIRMONT, a Fairmont Hotels invoice."
+      }
+    ],
+    "missed": [],
+    "summary": "1 of 1."
+  },
+  "passed": true
+}

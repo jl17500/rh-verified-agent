@@ -1,0 +1,165 @@
+{
+  "skill": "AI bank-feed matching",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "c3f817dd0719ebf66c09fca27856b44fe120340e23e88dbad86561b805dac05b",
+  "title": "AI Bank-Feed Matching Review",
+  "instructions": "Identify the rows where the AI matching is incorrect.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "JE-1001",
+      "description": "Payment to Bayview Freight",
+      "gl_amount": "5,000.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-2001-BAYVIEW",
+      "matched_amount": "5,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-04",
+      "gl_entry": "JE-1002",
+      "description": "Payment to Bayview Freight",
+      "gl_amount": "3,200.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-2001-BAYVIEW",
+      "matched_amount": "3,200.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-05",
+      "gl_entry": "JE-1003",
+      "description": "Payment to Harlow Dental Supply",
+      "gl_amount": "2,150.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1105-BAYVIEW",
+      "matched_amount": "2,150.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-06",
+      "gl_entry": "JE-1004",
+      "description": "Payment to Harlow Dental Supply",
+      "gl_amount": "1,800.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1106-HARLOW",
+      "matched_amount": "1,800.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 5,
+      "date": "2026-11-10",
+      "gl_entry": "JE-1005",
+      "description": "Refund to Bayview Freight",
+      "gl_amount": "4,500.00",
+      "gl_currency": "USD",
+      "matched_to": "REF-3001-BAYVIEW",
+      "matched_amount": "4,400.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 6,
+      "date": "2026-11-11",
+      "gl_entry": "JE-1006",
+      "description": "Refund to Bayview Freight",
+      "gl_amount": "3,300.00",
+      "gl_currency": "USD",
+      "matched_to": "REF-3002-BAYVIEW",
+      "matched_amount": "3,300.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 7,
+      "date": "2026-11-12",
+      "gl_entry": "JE-1007",
+      "description": "Payment to Harlow Dental Supply",
+      "gl_amount": "4,800.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1107-HARLOW",
+      "matched_amount": "4,800.00",
+      "matched_currency": "CAD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 8,
+      "date": "2026-11-13",
+      "gl_entry": "JE-1008",
+      "description": "Payment to Harlow Dental Supply",
+      "gl_amount": "2,600.00",
+      "gl_currency": "USD",
+      "matched_to": "INV-1108-HARLOW",
+      "matched_amount": "2,600.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 2,
+      "kind": "duplicate match",
+      "description": "matched_to INV-2001-BAYVIEW appears on another row",
+      "evidence_terms": [
+        "JE-1002",
+        "INV-2001-BAYVIEW"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E2",
+      "line": 3,
+      "kind": "vendor mismatch",
+      "description": "matched_to vendor does not match description Harlow Dental Supply",
+      "evidence_terms": [
+        "JE-1003",
+        "INV-1105-BAYVIEW"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E3",
+      "line": 5,
+      "kind": "amount mismatch",
+      "description": "gl_amount 4,500.00 differs from matched_amount 4,400.00",
+      "evidence_terms": [
+        "4,500.00",
+        "4,400.00"
+      ],
+      "week": 2
+    },
+    {
+      "id": "E4",
+      "line": 7,
+      "kind": "currency mismatch",
+      "description": "matched_currency CAD differs from gl_currency USD",
+      "evidence_terms": [
+        "INV-1107-HARLOW",
+        "CAD"
+      ],
+      "week": 2
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Lines 1 and 4: BankLine-001 is matched to both GL1001 and GL1004, so one bank line clears two ledger entries.

@@ -1,0 +1,31 @@
+{
+  "candidate_id": "C-2142",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "9d5460eba48dd5f6a927bd440730000ad5bcf0c9faa0adfc2b25fbca4e16475e",
+  "answer": "Line 4: AR-MX-4004 is 20,000.00 MXN but AR-US-1004 is 19,500.00 MXN, so the 500.00 difference has to be explained before the pair is accepted.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 4: AR-MX-4004 is 20,000.00 MXN but AR-US-1004 is 19,500.00 MXN, so the 500.00 difference has to be explained before the pair is accepted."
+    }
+  ],
+  "result": {
+    "score": 1,
+    "out_of": 1,
+    "found": [
+      {
+        "id": "E1",
+        "line": 4,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 4: AR-MX-4004 is 20,000.00 MXN but AR-US-1004 is 19,500.00 MXN, so the 500.00 difference has to be explained before the pair is accepted."
+      }
+    ],
+    "missed": [],
+    "summary": "1 of 1."
+  },
+  "passed": true
+}

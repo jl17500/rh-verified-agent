@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2104",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "a5492ba8c710d2f690250a7e169c2da1734812bc8df55fad08520b008f799f38",
+  "answer": "Lines 1 and 2: INV-2001-BAYVIEW is matched twice, to JE-1001 and JE-1002.\nLine 5: the refund is booked at 4,500.00 but matched to 4,400.00.\nLine 7: INV-1107-HARLOW is in CAD while the GL entry is in USD.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Lines 1 and 2: INV-2001-BAYVIEW is matched twice, to JE-1001 and JE-1002."
+    },
+    {
+      "id": "E2",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Line 5: the refund is booked at 4,500.00 but matched to 4,400.00."
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Line 7: INV-1107-HARLOW is in CAD while the GL entry is in USD."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E1",
+        "line": 1,
+        "kind": "duplicate match",
+        "week": 1,
+        "quote": "Lines 1 and 2: INV-2001-BAYVIEW is matched twice, to JE-1001 and JE-1002."
+      },
+      {
+        "id": "E3",
+        "line": 5,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 5: the refund is booked at 4,500.00 but matched to 4,400.00."
+      },
+      {
+        "id": "E4",
+        "line": 7,
+        "kind": "currency mismatch",
+        "week": 2,
+        "quote": "Line 7: INV-1107-HARLOW is in CAD while the GL entry is in USD."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E2",
+        "line": 3,
+        "kind": "vendor mismatch",
+        "week": 1,
+        "description": "matched_to vendor does not match description Harlow Dental Supply",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the vendor mismatch, covered in week 1 of the course."
+  }
+}

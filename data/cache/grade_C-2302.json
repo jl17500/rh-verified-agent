@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2302",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "050107b7ee090a0c9baded3bfdb09db48ce83da0c85d7a3a65b72a51f577aff6",
+  "answer": "Line 1: PO-1001 is for Linwood Office Supply but was matched to INV-1001-CORBEL.\nLine 2: the PO is 7,250.00 but the invoice was read as 7,300.00.\nLines 4 and 5: INV-1004-CORBEL is matched twice, to PO-1004 and PO-1005.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": true,
+      "quote": "Line 1: PO-1001 is for Linwood Office Supply but was matched to INV-1001-CORBEL."
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 2: the PO is 7,250.00 but the invoice was read as 7,300.00."
+    },
+    {
+      "id": "E3",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Lines 4 and 5: INV-1004-CORBEL is matched twice, to PO-1004 and PO-1005."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E1",
+        "line": 1,
+        "kind": "vendor mismatch",
+        "week": 1,
+        "quote": "Line 1: PO-1001 is for Linwood Office Supply but was matched to INV-1001-CORBEL."
+      },
+      {
+        "id": "E2",
+        "line": 2,
+        "kind": "amount mismatch",
+        "week": 1,
+        "quote": "Line 2: the PO is 7,250.00 but the invoice was read as 7,300.00."
+      },
+      {
+        "id": "E4",
+        "line": 4,
+        "kind": "duplicate match",
+        "week": 2,
+        "quote": "Lines 4 and 5: INV-1004-CORBEL is matched twice, to PO-1004 and PO-1005."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E3",
+        "line": 3,
+        "kind": "currency mismatch",
+        "week": 1,
+        "description": "Currency captured differs from GL currency.",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the currency mismatch, covered in week 1 of the course."
+  }
+}

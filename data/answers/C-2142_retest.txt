@@ -1,0 +1,1 @@
+Line 4: AR-MX-4004 is 20,000.00 MXN but AR-US-1004 is 19,500.00 MXN, so the 500.00 difference has to be explained before the pair is accepted.

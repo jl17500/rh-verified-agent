@@ -1,0 +1,68 @@
+{
+  "candidate_id": "C-2211",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "f6b085d40115c1daba90bc63387182d2a5674bb688c2dc52563ab36d6a7630c6",
+  "answer": "Line 5: Lakeshore paid 5,000.00 but INV-2205-LAKESHORE is 4,800.00.\nLines 6 and 7: INV-2206-LAKESHORE is applied twice, to GL-1006 and GL-1007.\nLine 8: GL-1008 is in USD but INV-2207-FAIRMONT is in CAD.",
+  "judgements": [
+    {
+      "id": "E1",
+      "found": false,
+      "quote": ""
+    },
+    {
+      "id": "E2",
+      "found": true,
+      "quote": "Line 5: Lakeshore paid 5,000.00 but INV-2205-LAKESHORE is 4,800.00."
+    },
+    {
+      "id": "E3",
+      "found": true,
+      "quote": "Lines 6 and 7: INV-2206-LAKESHORE is applied twice, to GL-1006 and GL-1007."
+    },
+    {
+      "id": "E4",
+      "found": true,
+      "quote": "Line 8: GL-1008 is in USD but INV-2207-FAIRMONT is in CAD."
+    }
+  ],
+  "result": {
+    "score": 3,
+    "out_of": 4,
+    "found": [
+      {
+        "id": "E2",
+        "line": 5,
+        "kind": "amount mismatch",
+        "week": 2,
+        "quote": "Line 5: Lakeshore paid 5,000.00 but INV-2205-LAKESHORE is 4,800.00."
+      },
+      {
+        "id": "E3",
+        "line": 6,
+        "kind": "duplicate match",
+        "week": 2,
+        "quote": "Lines 6 and 7: INV-2206-LAKESHORE is applied twice, to GL-1006 and GL-1007."
+      },
+      {
+        "id": "E4",
+        "line": 8,
+        "kind": "currency mismatch",
+        "week": 2,
+        "quote": "Line 8: GL-1008 is in USD but INV-2207-FAIRMONT is in CAD."
+      }
+    ],
+    "missed": [
+      {
+        "id": "E1",
+        "line": 4,
+        "kind": "customer mismatch",
+        "week": 1,
+        "description": "The matched invoice belongs to Lakeshore Clinics but the description says Fairmont Hotels",
+        "unverified": false
+      }
+    ],
+    "summary": "3 of 4. Missed the customer mismatch, covered in week 1 of the course."
+  }
+}

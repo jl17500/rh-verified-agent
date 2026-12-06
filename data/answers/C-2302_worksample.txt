@@ -1,0 +1,3 @@
+Line 1: PO-1001 is for Linwood Office Supply but was matched to INV-1001-CORBEL.
+Line 2: the PO is 7,250.00 but the invoice was read as 7,300.00.
+Lines 4 and 5: INV-1004-CORBEL is matched twice, to PO-1004 and PO-1005.

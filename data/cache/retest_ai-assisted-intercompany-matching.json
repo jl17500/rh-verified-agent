@@ -1,0 +1,87 @@
+{
+  "skill": "AI-assisted intercompany matching",
+  "retests": "E3",
+  "retest_kind": "amount mismatch",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "20016337880390a309b788f1b69f0b1745d98e33605743726d94379bb6f90657",
+  "title": "Intercompany Matching Review",
+  "instructions": "Identify the row where the AI matched the wrong amount.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "AR-US-1001",
+      "description": "Sale of goods to Arden UK",
+      "gl_amount": "15,000.00",
+      "gl_currency": "USD",
+      "matched_to": "AR-UK-2001",
+      "matched_amount": "15,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-10",
+      "gl_entry": "AR-UK-2002",
+      "description": "Purchase of services from Arden DE",
+      "gl_amount": "9,500.00",
+      "gl_currency": "GBP",
+      "matched_to": "AR-DE-3002",
+      "matched_amount": "9,500.00",
+      "matched_currency": "GBP",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-17",
+      "gl_entry": "AR-DE-3003",
+      "description": "Royalty payment to Arden MX",
+      "gl_amount": "12,400.00",
+      "gl_currency": "EUR",
+      "matched_to": "AR-MX-4003",
+      "matched_amount": "12,400.00",
+      "matched_currency": "EUR",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-24",
+      "gl_entry": "AR-MX-4004",
+      "description": "Intercompany loan repayment to Arden US",
+      "gl_amount": "20,000.00",
+      "gl_currency": "MXN",
+      "matched_to": "AR-US-1004",
+      "matched_amount": "19,500.00",
+      "matched_currency": "MXN",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 4,
+      "kind": "amount mismatch",
+      "description": "The matched amount differs from the GL amount",
+      "evidence_terms": [
+        "AR-MX-4004",
+        "20,000.00",
+        "19,500.00"
+      ],
+      "week": 2
+    }
+  ]
+}

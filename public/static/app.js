@@ -425,15 +425,17 @@
   // During the later beats the same résumé icon opens her résumé; pressed again, it returns to the flow.
   const tabsHTML = (on) => docBtn(on === "resume", `data-tab="${on === "resume" ? "osa" : "resume"}"`);
 
-  // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
-  const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
+  // Both sides of the match, so every planted error shows: a wrong party or a reuse in "Matched to",
+  // a wrong amount or currency in "AI match".
+  const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_to", "Matched to"], ["matched_amount", "AI match"]];
   const num = (s) => Number(String(s).replace(/,/g, ""));
 
   // What was wrong with a flagged row, in a few words, read from the row itself.
   function why(kind, r) {
     if (/amount/.test(kind)) return `Off by $${Math.abs(num(r.gl_amount) - num(r.matched_amount)).toLocaleString("en-US")}`;
-    if (/duplicate/.test(kind)) return "Duplicate invoice";
+    if (/duplicate/.test(kind)) return "Matched twice";
     if (/vendor/.test(kind)) return "Wrong vendor";
+    if (/counterparty/.test(kind)) return "Wrong entity";
     if (/intercompany|currency/.test(kind)) return `${r.gl_currency} matched to ${r.matched_currency}`;
     if (/customer/.test(kind)) return "Wrong customer";
     return short(kind);
@@ -441,7 +443,7 @@
 
   function tableHTML(task, marks) {
     const byLine = Object.fromEntries((marks || []).map((m) => [m.line, m]));
-    const cls = { line: "line", gl_amount: "num", matched_amount: "num", description: "desc" };
+    const cls = { line: "line", gl_amount: "num", matched_amount: "num", description: "desc", matched_to: "ref" };
     const rows = task.rows.map((r) => {
       const m = byLine[r.line];
       const mark = !m ? "" : m.status === "found"
@@ -450,8 +452,10 @@
       // In a flagged row, the AI's value that differs from the ledger is marked.
       const diffAmt = m && num(r.gl_amount) !== num(r.matched_amount);
       const diffCur = m && r.gl_currency !== r.matched_currency;
+      const diffRef = m && /duplicate|vendor|customer|counterparty/.test(m.kind);
       const cell = (k) => {
         if (k === "line") return esc(r.line);
+        if (k === "matched_to") return diffRef ? `<span class="diff">${esc(r.matched_to)}</span>` : esc(r.matched_to);
         if (k === "matched_amount") {
           const amt = esc(String(r[k]).replace(/\.00$/, ""));
           return `${diffAmt ? `<span class="diff">${amt}</span>` : amt} <span class="cur${diffCur ? " diff" : ""}">${esc(r.matched_currency)}</span>`;
@@ -539,8 +543,9 @@
       return;
     }
     if (state.stage === "profile") {
-      const [rec, task] = await Promise.all([get(`/candidate/${c.candidate_id}`), get(`/worksample/${c.candidate_id}`)]);
-      panel.innerHTML = personHTML(c, rec, task);
+      // Her profile needs only her record; the work sample loads at "Test the gap".
+      const rec = await get(`/candidate/${c.candidate_id}`);
+      panel.innerHTML = personHTML(c, rec, null);
       $("#test-gap")?.addEventListener("click", testGap);
     } else if (state.stage === "sample") {
       const [task, grade] = await Promise.all([get(`/worksample/${c.candidate_id}`), get(`/grade/${c.candidate_id}`)]);

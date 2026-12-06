@@ -1,0 +1,86 @@
+{
+  "skill": "AI bank-feed matching",
+  "retests": "E1",
+  "retest_kind": "duplicate match",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "7cafd89788acf99563fa73f95fc386fd14fcc1564c6466461d091f2ea08c3e77",
+  "title": "AI Bank-Feed Matching Review",
+  "instructions": "Identify the row where the AI made an error.",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "GL1001",
+      "description": "Invoice 4501 - Harlow Dental Supply",
+      "gl_amount": "5,200.00",
+      "gl_currency": "USD",
+      "matched_to": "BankLine-001",
+      "matched_amount": "5,200.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-05",
+      "gl_entry": "GL1002",
+      "description": "Freight charge - Bayview Freight",
+      "gl_amount": "1,150.00",
+      "gl_currency": "USD",
+      "matched_to": "BankLine-002",
+      "matched_amount": "1,150.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-10",
+      "gl_entry": "GL1003",
+      "description": "Consulting services - Apex Consulting",
+      "gl_amount": "3,750.00",
+      "gl_currency": "USD",
+      "matched_to": "BankLine-003",
+      "matched_amount": "3,750.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-12",
+      "gl_entry": "GL1004",
+      "description": "Invoice 4602 - Harlow Dental Supply",
+      "gl_amount": "2,300.00",
+      "gl_currency": "USD",
+      "matched_to": "BankLine-001",
+      "matched_amount": "2,300.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 4,
+      "kind": "duplicate match",
+      "description": "The AI matched two different GL entries to the same bank line (BankLine-001).",
+      "evidence_terms": [
+        "GL1004",
+        "2,300.00"
+      ],
+      "week": 1
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "skill": "AI-assisted intercompany matching",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "fa88a017d1db2b6f5440e565a0187a56b5d16b0416960277cfa5f3a2f7c13643",
+  "title": "AI-assisted Intercompany Matching Review",
+  "instructions": "Identify the rows where the AI matching is incorrect",
+  "columns": [
+    "line",
+    "date",
+    "gl_entry",
+    "description",
+    "gl_amount",
+    "gl_currency",
+    "matched_to",
+    "matched_amount",
+    "matched_currency",
+    "status"
+  ],
+  "rows": [
+    {
+      "line": 1,
+      "date": "2026-11-03",
+      "gl_entry": "US-1001",
+      "description": "Intercompany sale to Arden UK",
+      "gl_amount": "10,000.00",
+      "gl_currency": "USD",
+      "matched_to": "UK-1001",
+      "matched_amount": "10,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 2,
+      "date": "2026-11-04",
+      "gl_entry": "DE-2001",
+      "description": "Intercompany purchase from Arden US",
+      "gl_amount": "8,500.00",
+      "gl_currency": "EUR",
+      "matched_to": "US-2001",
+      "matched_amount": "8,500.00",
+      "matched_currency": "EUR",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 3,
+      "date": "2026-11-05",
+      "gl_entry": "MX-3001",
+      "description": "Intercompany sale to Arden DE",
+      "gl_amount": "12,000.00",
+      "gl_currency": "MXN",
+      "matched_to": "UK-2001",
+      "matched_amount": "12,000.00",
+      "matched_currency": "MXN",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 4,
+      "date": "2026-11-06",
+      "gl_entry": "US-4001",
+      "description": "Intercompany purchase from Arden MX",
+      "gl_amount": "5,000.00",
+      "gl_currency": "USD",
+      "matched_to": "MX-4001",
+      "matched_amount": "5,000.00",
+      "matched_currency": "USD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 5,
+      "date": "2026-11-07",
+      "gl_entry": "DE-5001",
+      "description": "Intercompany sale to Arden MX",
+      "gl_amount": "7,200.00",
+      "gl_currency": "EUR",
+      "matched_to": "MX-4001",
+      "matched_amount": "7,200.00",
+      "matched_currency": "EUR",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 6,
+      "date": "2026-11-08",
+      "gl_entry": "UK-6001",
+      "description": "Intercompany purchase from Arden DE",
+      "gl_amount": "9,300.00",
+      "gl_currency": "GBP",
+      "matched_to": "DE-6001",
+      "matched_amount": "9,500.00",
+      "matched_currency": "GBP",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 7,
+      "date": "2026-11-09",
+      "gl_entry": "US-7001",
+      "description": "Intercompany sale to Arden MX",
+      "gl_amount": "4,800.00",
+      "gl_currency": "USD",
+      "matched_to": "MX-7001",
+      "matched_amount": "4,800.00",
+      "matched_currency": "CAD",
+      "status": "Auto-matched"
+    },
+    {
+      "line": 8,
+      "date": "2026-11-10",
+      "gl_entry": "UK-8001",
+      "description": "Intercompany purchase from Arden US",
+      "gl_amount": "6,600.00",
+      "gl_currency": "GBP",
+      "matched_to": "US-8001",
+      "matched_amount": "6,600.00",
+      "matched_currency": "GBP",
+      "status": "Auto-matched"
+    }
+  ],
+  "answer_key": [
+    {
+      "id": "E1",
+      "line": 3,
+      "kind": "counterparty mismatch",
+      "description": "matched_to UK-2001 belongs to Arden UK, not Arden DE as described",
+      "evidence_terms": [
+        "MX-3001",
+        "UK-2001",
+        "12,000.00"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E2",
+      "line": 5,
+      "kind": "duplicate match",
+      "description": "matched_to MX-4001 appears a second time, causing a duplicate match",
+      "evidence_terms": [
+        "DE-5001",
+        "MX-4001",
+        "7,200.00"
+      ],
+      "week": 1
+    },
+    {
+      "id": "E3",
+      "line": 6,
+      "kind": "amount mismatch",
+      "description": "gl_amount 9,300.00 differs from matched_amount 9,500.00",
+      "evidence_terms": [
+        "UK-6001",
+        "DE-6001",
+        "9,300.00"
+      ],
+      "week": 2
+    },
+    {
+      "id": "E4",
+      "line": 7,
+      "kind": "currency mismatch",
+      "description": "matched_currency CAD differs from gl_currency USD despite identical amount",
+      "evidence_terms": [
+        "US-7001",
+        "MX-7001",
+        "CAD"
+      ],
+      "week": 2
+    }
+  ]
+}
