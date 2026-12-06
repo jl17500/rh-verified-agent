@@ -25,35 +25,31 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    AI-assisted reconciliation (reviewing auto-matched output). Beside the title a pill reads
    "0 proven matches"; at the end it turns green: "1 proven match · $57K order filled". The
    header's top right reads "Class project · not affiliated with Robert Half".
+   Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
+   skill is coloured (amber, green once she is certified).
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
    then the candidates band, then one detail band. The candidates band lists the 3 résumés
-   ("Résumés"), one row each with "N of 6 must-know skills", each one click from the submitted
-   résumé, under "Every résumé looks qualified, but matching finds 0 proven contractors." The
-   detail band (peach) shows the stakes: "No proven contractor has all 6 skills", "$57K order
-   value, waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on
-   the server) and the one action, "Find who's one skill short" ("Checks Robert Half placement
-   records, then predicts who can learn the missing skill.").
+   ("Résumés"), one row each with "N of 6 skills on résumé", each one click from the submitted
+   résumé. A search box ("Search by name or skill") sits on the band's title line and filters
+   the rows by name, verdict, reason or a skill the résumé names ("No candidates match." when
+   none do). The detail band (peach) shows the stakes: "No proven contractor has all 6 skills",
+   "$57K order value, waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json;
+   computed once on the server) and the one action, "Find who's one skill short".
 2. 6-16s. The recruiter clicks "Find who's one skill short". The detail band shows the analysis
    for about 3 s (Skip ends it): a progress bar, one strip of four counters (résumés read,
    placement records checked, past skill moves compared, similar contractors found) and four
-   steps, each with a plain subtitle; each candidate's status appears in their own row of the
-   candidates band above, in a Status column:
-   "Searching P contractors" / "Reading each résumé for the 6 must-know skills";
-   "Checking Robert Half placement records" / "R past placements: ratings and finished contracts";
-   "Finding who's one skill short" / "Strong placement record and 5 of 6 skills";
-   "Predicting who can learn it (trained on N past skill moves)" / "Comparing Danielle with S
-   similar contractors". P = résumé files (3), R = placements.csv rows, N = transitions.csv rows
-   (= model.json training_rows), S = her evidence total.
-   Then the candidates band becomes one comparison table: one row per candidate, the same
-   columns for everyone: Candidate (name, title, years), Verdict ("One skill away", "Not a
-   proven match", "New to Robert Half"), Rating, Finished (contracts finished of placements),
-   Skills (must-know skills on the résumé) and Will finish (the completion model). Danielle:
-   4.8★, 9 of 9, 5 of 6, 94%. Jessica: 3.1★, 0 of 2, 6 of 6, 17%. Marcus: –, None yet, 5 of 6,
-   –. A key on the band's title line says where each column comes from.
-   The detail band opens on Danielle, verdict first: "One skill away · Strong record, one skill
-   short: AI-assisted reconciliation". Beside it, four tabs: Looks back (Record), Looks forward
-   (Success), Looks ahead (Next step), Résumé (As submitted). Each tab opens with one plain
-   question, then the answer:
+   steps, titles only; each candidate's status appears in their own row of the candidates band
+   above: "Searching P contractors", "Checking Robert Half placement records", "Finding who's one
+   skill short", "Predicting who can learn it (trained on N past skill moves)". P = résumé files
+   (3), N = transitions.csv rows (= model.json training_rows); the counters also show the
+   placements.csv rows and her evidence total.
+   Then each row reads: name, verdict chip, one plain reason. Danielle: "One skill away ·
+   Finished 9 of 9 contracts · missing AI-assisted reconciliation". Jessica: "Not a proven match
+   · Rated 3.1★ · left 2 of 2 contracts early". Marcus: "New to Robert Half · No Robert Half
+   placements yet". The numbers behind each reason are in Looks back. The search box stays.
+   The detail band opens on Danielle: her name and verdict chip, and four tabs beside them:
+   Looks back, Looks forward, Looks ahead, Résumé. Each tab opens with one plain question, then
+   the answer:
    - Looks back, "Has Danielle done this work?": one line, "9 of 9 contracts finished · 4.8★
      average client rating · 4 extensions · 4 rehire requests", then one row per placement
      (year, client, role, outcome, rating) from placements.csv.
@@ -63,8 +59,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
      94% likely. Average 90% (43 of 48) · 4 points above" (completion). Her numbers and labels
      are whatever the models return; each average is counted from the file the model learned
      from (transitions.csv rows with had_adjacent_skill = 1 and rating >= 4.5;
-     placement_history.csv 6-month rows with rating >= 4.5). A note names both training sets
-     (400 skill moves, 202 six-month contracts) and says neither sees name, age or address.
+     placement_history.csv 6-month rows with rating >= 4.5). One line of fine print: "Line =
+     average for contractors rated 4.5+ · sample data · no name, age or address used".
    - Looks ahead, "What should Danielle learn next?": one peach band, "Recommended next step":
      "AI-assisted reconciliation in SAP · 2 weeks · $450 · paid by Robert Half"; two bars, open
      orders that need the skill in June (3) and now (14), counted from open_orders.csv by date
@@ -74,7 +70,6 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    - Résumé: the submitted résumé (summary, highlights, must-know skills named, experience).
    In the video the recruiter clicks Looks forward, then Looks ahead (about 2 s each), then
    "Test the gap".
-   With her selected, the header chips read "5 of 6": a tick on the five she has, the sixth dashed.
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
    by hand).
@@ -91,8 +86,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    Finished the 2-week course" and "Live retest with recruiter / Passed: caught the intercompany
    error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
    Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands); then the
-   count goes 0 to 1, her verdict to "Certified" and the sixth chip
-   green ("6 of 6"); then the pill adds "· $57K order filled". Under the badge, one lime band:
+   count goes 0 to 1, her verdict to "Certified" and the missing skill in the must-know line
+   green; then the pill adds "· $57K order filled". Under the badge, one lime band:
    N−1 "more open orders need this skill" and K−1 "contractors one course away" (K from
    bench.csv, which includes her, so both drop by one: 13 and 9). The badge and band are the
    closing frame. From "Test the gap" on, the candidates band folds to one line (names and
@@ -101,12 +96,11 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 Not in the video: clicking Jessica or Marcus in the list opens them in the panel beside
 Danielle's flow, without resetting it (clicking Danielle returns to where her flow stands).
 They get only Looks back and Résumé. Jessica claims all 6 skills on her résumé but is not a
-proven match: "Not a proven match · Rated 3.1/5 · 2 early exits (needs 4.0+ and none)", then
-her two placements. Marcus is new to Robert Half: "Marcus has no Robert Half placements yet.
-The résumé names 5 of 6 must-know skills, but none has been tested." and the button "Send work
-sample" (on click: "Work sample sent", his chip "Sample sent"; nothing is stored). If his sample
+proven match ("Not a proven match"), then her two placements. Marcus is new to Robert Half:
+"No Robert Half placements yet." and the button "Send work sample" (on click: "Work sample
+sent", his chip "Sample sent", his reason "Work sample sent"; nothing is stored). If his sample
 was sent, "skip ahead two weeks" shows his graded result as his first record entry: chip "First
-record: 3 of 4". He gets no rating or completion (no record) and still cannot be certified (no
+record: 3 of 4", reason "Work sample scored 3 of 4". He gets no rating or completion (no record) and still cannot be certified (no
 placement).
 
 Card style: chips for labels and statuses, in the job's skill-chip shape. The one headline number
@@ -237,10 +231,10 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   during the 4 beats.
 - Bands stacked top to bottom, each the full width; never two boxes side by side.
 - Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title with the proven-matches
-  pill beside it, then "Must know" and the 6 chips (one line at 1440).
-- Candidates band: the résumés before matching, the comparison table after (the same columns for
-  everyone, a verdict chip on each, a key saying where each column comes from); folded to one
-  line from beat 3 on.
+  pill beside it, then one quiet "Must know" line (plain text; only the missing skill coloured).
+- Candidates band: a search box on its title line; one row per person (name, chip, one line),
+  the résumés before matching and name · verdict · reason after; folded to one line from beat 3
+  on.
 - Detail band: the stakes and "Find who's one skill short" -> the analysis -> the selected
   person: name, verdict, four tabs (Looks back / Looks forward / Looks ahead / Résumé), one
   question per tab. Looks ahead ends in the recommended next step and "Test the gap" -> work
@@ -257,7 +251,8 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   numbered stepper (1 Test the gap, 2 Close the gap, 3 Certify) runs across the top from beat 3
   on (in beat 2 the same three steps are the plan in Looks ahead), her name sits under it, and each beat's
   content starts right under the name.
-- Under 768px: the same bands, narrower; table rows become small cards with their column names.
+- Under 768px: the same bands, narrower; each candidate row stacks name, chip and reason, and
+  the search box takes the full width.
   Check at 375x812.
 
 ## 8. Tests (pytest, one command, all pass, no network)

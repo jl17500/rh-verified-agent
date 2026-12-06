@@ -12,6 +12,7 @@
     ran: false,          // "Find who's one skill short" was clicked: the model has run
     analyzing: false,    // the analysis plays in the detail band
     candsOpen: false,    // during the later beats the candidates fold to one line; this opens them
+    query: "",           // the candidates search box
     resumeOf: null,      // candidate id whose submitted résumé is open on its own
     peek: null,          // someone other than Danielle, open in the detail band beside her flow
     look: "back",        // the open tab for a person: back | forward | ahead | resume
@@ -67,21 +68,16 @@
     renderStatus();
   }
 
-  // With a one-skill-away contractor open: "5 of 6", a tick on each skill she has, the gap dashed.
-  // Certified: the gap turns green.
+  // The must-know skills as one quiet line. With a one-skill-away contractor open, only her missing
+  // skill is marked (amber); once she is certified it turns green.
   function renderMust() {
     const o = data.order;
     const c = state.selected && !state.peek && data.one_skill_away.find((x) => x.candidate_id === state.selected);
     const done = c && isCertified(c);
-    const has = (s) => c && (done || !c.missing.includes(s));
-    const count = `<li class="count">Must know${c ? ` <b>${done ? o.must_know.length : c.has} of ${o.must_know.length}</b>` : ""}</li>`;
-    $("#must").innerHTML = count + o.must_know
-      .map((s) => {
-        const note = o.skill_notes?.[s];
-        const cls = [note ? "new" : "", !c ? "" : !has(s) ? "gap" : done && c.missing.includes(s) ? "has closed" : "has"].join(" ").trim();
-        return `<li${cls ? ` class="${cls}"` : ""} title="${esc(note || "")}">${has(s) ? ICON.check(16) : ""}${esc(s)}</li>`;
-      })
-      .join("");
+    $("#must").innerHTML = `<span class="must-k">Must know</span> ${o.must_know.map((s) => {
+      const cls = c && c.missing.includes(s) ? (done ? "closed" : "gap") : "";
+      return `<span${cls ? ` class="${cls}"` : ""} title="${esc(o.skill_notes?.[s] || "")}">${esc(s)}</span>`;
+    }).join(" · ")}`;
   }
 
   // The count beside the title, then (last, when she is certified) what the order is worth.
@@ -108,45 +104,62 @@
     return state.sent[c.candidate_id] ? chip("Sample sent", "amber") : chip("New to Robert Half");
   }
 
-  const cell = (k, v, cls = "c-num") => `<span class="${cls}" data-k="${k}">${v}</span>`;
-  const nameCell = (name, title, years) =>
-    `<span class="c-name"><b>${esc(name)}</b><span>${esc(title)} · ${years} years</span></span>`;
+  const searchHTML = () =>
+    `<input class="search" id="find" type="search" placeholder="Search by name or skill" aria-label="Search candidates" autocomplete="off">`;
+
+  // Show only the rows that match the search box (name, verdict or reason).
+  function filterRows() {
+    const q = state.query.trim().toLowerCase();
+    let shown = 0;
+    $("#cands").querySelectorAll(".crow").forEach((r) => {
+      r.hidden = Boolean(q) && !`${r.textContent} ${r.dataset.q}`.toLowerCase().includes(q);
+      shown += !r.hidden;
+    });
+    const none = $("#no-match");
+    if (none) none.hidden = shown > 0;
+  }
+
+  // One plain reason per person, from their record (the numbers behind it are in Looks back).
+  function reason(c) {
+    const s = c.summary;
+    if (data.one_skill_away.includes(c)) {
+      const done = `Finished ${s.placements - s.early_exits} of ${s.placements} contracts`;
+      return isCertified(c) ? `${done} · all ${c.of} skills` : `${done} · missing ${esc(c.missing[0])}`;
+    }
+    if (s) return `Rated ${s.avg_rating}★ · left ${s.early_exits} of ${s.placements} contracts early`;
+    const first = state.firstRecord[c.candidate_id];
+    if (first) return `Work sample scored ${first.result.score} of ${first.result.out_of}`;
+    return state.sent[c.candidate_id] ? "Work sample sent" : "No Robert Half placements yet";
+  }
+
+  // Each row also searches on the skills its résumé names.
+  const skillsOf = (id) => esc(resumeFor(id).skills.join(" "));
+  const row = (attrs, name, mid, text, end = "") =>
+    `<button class="crow" ${attrs}><span class="c-name">${esc(name)}</span><span class="c-mid">${mid}</span>
+      <span class="c-text">${text}</span><span class="c-go" aria-hidden="true">${end}</span></button>`;
 
   // Before matching (and while it runs): every résumé, each one click from the document.
+  // While matching runs, each person's status replaces what their résumé claims.
   function resumesHTML() {
-    const n = data.proven.length;
-    return `<div class="band-head"><h2>Résumés <span class="count-pill">${data.resumes.length}</span></h2>
-        <p class="band-line">Every résumé looks qualified, but matching finds <b>${n} proven contractor${n === 1 ? "" : "s"}</b>.</p></div>
-      <div class="ctable pre" role="table" aria-label="Résumés">
-        <div class="crow head" role="row"><span>Candidate</span><span>On the résumé</span><span>${state.analyzing ? "Status" : ""}</span><span></span></div>
-        ${data.resumes.map((r) => `
-        <button class="crow${state.resumeOf === r.candidate_id ? " on" : ""}" data-resume="${r.candidate_id}" role="row">
-          ${nameCell(r.name, r.title, r.years_experience)}
-          ${cell("On the résumé", chip(`${r.skills.length} of ${r.of} must-know skills`), "c-chip")}
-          <span class="c-status" id="st-${r.candidate_id}">${state.analyzing ? "Queued" : ""}</span>
-          <span class="c-go">${state.analyzing ? "" : "Résumé ›"}</span></button>`).join("")}
+    return `<div class="band-head"><h2>Résumés</h2>${searchHTML()}</div>
+      <div class="rows">${data.resumes.map((r) => row(
+        `data-resume="${r.candidate_id}" data-q="${skillsOf(r.candidate_id)}"${state.resumeOf === r.candidate_id ? ' aria-current="true"' : ""}`, r.name,
+        chip(`${r.skills.length} of ${r.of} skills on résumé`),
+        `<span class="c-status" id="st-${r.candidate_id}">${state.analyzing ? "Checking…" : ""}</span>`,
+        state.analyzing ? "" : "Résumé ›")).join("")}
+        <p class="no-match" id="no-match" hidden>No candidates match.</p>
       </div>`;
   }
 
-  // After matching: the same three people, now with what the record shows.
+  // After matching: the same three people, each with a verdict and one reason.
   function compareHTML() {
     const on = state.peek || (state.resumeOf ? null : state.selected);
-    return `<div class="band-head"><h2>Candidates <span class="count-pill">${people().length}</span></h2>
-        <p class="band-key">Rating and Finished: placement records · Skills: must-know skills on the résumé · Will finish: completion model</p>
+    return `<div class="band-head"><h2>Candidates</h2>${searchHTML()}
         ${inFlow() || state.candsOpen ? `<button class="link" data-cands>Hide</button>` : ""}</div>
-      <div class="ctable" role="table" aria-label="Candidates">
-        <div class="crow head" role="row"><span>Candidate</span><span>Verdict</span><span>Rating</span><span>Finished</span><span>Skills</span><span>Will finish</span></div>
-        ${people().map((c) => {
-          const s = c.summary, r = resumeFor(c.candidate_id);
-          return `
-        <button class="crow${on === c.candidate_id ? " on" : ""}" data-person="${c.candidate_id}" role="row">
-          ${nameCell(c.name, r.title, r.years_experience)}
-          <span class="c-chip">${verdict(c)}</span>
-          ${cell("Rating", s ? `${s.avg_rating}★` : "–")}
-          ${cell("Finished", s ? `${s.placements - s.early_exits} of ${s.placements}` : "None yet")}
-          ${cell("Skills", `${isCertified(c) ? c.of : c.has} of ${c.of}`)}
-          ${cell("Will finish", c.completion ? pct(c.completion.p) : "–")}</button>`;
-        }).join("")}
+      <div class="rows">${people().map((c) => row(
+        `data-person="${c.candidate_id}" data-q="${skillsOf(c.candidate_id)}"${on === c.candidate_id ? ' aria-current="true"' : ""}`, c.name,
+        verdict(c), reason(c), "›")).join("")}
+        <p class="no-match" id="no-match" hidden>No candidates match.</p>
       </div>`;
   }
 
@@ -168,6 +181,12 @@
       state.candsOpen = !state.candsOpen;
       renderCands();
     }));
+    const find = $("#find", band);
+    if (find) {
+      find.value = state.query;
+      find.addEventListener("input", () => { state.query = find.value; filterRows(); });
+      filterRows();
+    }
     renderMust();
   }
 
@@ -194,26 +213,12 @@
     return `<div class="stakes">
         <p class="stakes-head">No proven contractor has all ${o.must_know.length} skills</p>
         <p class="stakes-num"><b>${money(data.order_value)}</b><span>order value, waiting</span></p>
-        <div class="stakes-act"><button class="btn big" id="run">Find who's one skill short</button>
-          <p class="hint">Checks Robert Half placement records, then predicts who can learn the missing skill.</p></div>
+        <div class="stakes-act"><button class="btn big" id="run">Find who's one skill short</button></div>
       </div>`;
   }
 
   // A person: verdict first, then one question per tab.
-  const LOOKS = [
-    ["back", "Looks back", "Record"],
-    ["forward", "Looks forward", "Success"],
-    ["ahead", "Looks ahead", "Next step"],
-    ["resume", "Résumé", "As submitted"],
-  ];
-
-  function verdictLine(c) {
-    if (data.one_skill_away.includes(c)) return `Strong record, one skill short: ${esc(c.missing[0])}`;
-    if (data.not_proven.includes(c)) return esc(c.reason);
-    const first = state.firstRecord[c.candidate_id];
-    if (first) return first.first_record ? "First record entry from the work sample. Needs a first placement." : "Work sample not passed yet.";
-    return "No Robert Half record yet. A work sample starts one.";
-  }
+  const LOOKS = [["back", "Looks back"], ["forward", "Looks forward"], ["ahead", "Looks ahead"], ["resume", "Résumé"]];
 
   function personHTML(c, rec, task) {
     const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back" || k === "resume");
@@ -222,10 +227,9 @@
       : look === "ahead" ? aheadHTML(c, task)
       : look === "resume" ? docHTML(resumeFor(c.candidate_id))
       : backHTML(c, rec);
-    return `<div class="p-top"><div><div class="p-name">${esc(c.name)}</div>
-          <p class="p-verdict">${verdict(c)}<span>${verdictLine(c)}</span></p></div>
-        <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t, sub]) =>
-          `<button role="tab" data-look="${k}" aria-selected="${k === look}"><b>${t}</b><span>${sub}</span></button>`).join("")}</div></div>
+    return `<div class="p-top"><div class="p-who"><span class="p-name">${esc(c.name)}</span>${verdict(c)}</div>
+        <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t]) =>
+          `<button role="tab" data-look="${k}" aria-selected="${k === look}">${t}</button>`).join("")}</div></div>
       <div class="look-body">${body}</div>`;
   }
 
@@ -242,11 +246,9 @@
       const first = state.firstRecord[c.candidate_id], sent = state.sent[c.candidate_id];
       const action = first
         ? chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber pop")
-        : sent ? `${chip("Work sample sent", "amber")}<span class="hint">Graded result in two weeks</span>`
-        : c.path === "work_sample" ? `<button class="btn" id="send-sample">Send work sample</button><span class="hint">A pass becomes the first record entry.</span>` : "";
-      const note = first ? `The work sample scored ${first.result.score} of ${first.result.out_of}${first.first_record ? ", so it is the first record entry" : ""}.`
-        : `The résumé names ${c.has} of ${c.of} must-know skills, but none has been tested.`;
-      return `${q}<p class="look-note">${esc(firstName(c))} has no Robert Half placements yet. ${note}</p><div class="actions">${action}</div>`;
+        : sent ? chip("Work sample sent", "amber")
+        : c.path === "work_sample" ? `<button class="btn" id="send-sample">Send work sample</button>` : "";
+      return `${q}<p class="look-note">No Robert Half placements yet.</p><div class="actions">${action}</div>`;
     }
     const s = c.summary;
     const n = (v, one, many) => `<b>${v}</b> ${v === 1 ? one : many}`;
@@ -276,8 +278,7 @@
     return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
       ${meter("Rated 4+ by the client after learning the new skill", r.p, r.label, ev.rated_4_plus, ev.total)}
       ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
-      <p class="fine">The dark line is the average. Similar = rated ${ev.like_her.min_rating}+ before. Sample data: the models learned from
-        ${data.scan.skill_moves} past skill moves and ${data.scan.past_contracts} past ${ce.contract_months}-month contracts, without name, age or address.</p>`;
+      <p class="fine">Line = average for contractors rated ${ev.like_her.min_rating}+ · sample data · no name, age or address used</p>`;
   }
 
   // Looks ahead: the recommended next step, why it is worth it, and the plan.
@@ -459,15 +460,12 @@
     return {
       steps: [
         { text: `Searching ${data.scan.contractors} contractors`, count: 0,
-          sub: `Reading each résumé for the ${n} must-know skills`,
           status: (c) => [`${resumeFor(c.candidate_id).skills.length} of ${n} skills on résumé`, ""] },
         { text: "Checking Robert Half placement records", count: 1,
-          sub: `${data.scan.placement_records} past placements: ratings and finished contracts`,
           status: (c) => [record(c), ""] },
         { text: "Finding who's one skill short",
-          sub: `Strong placement record and ${n - 1} of ${n} skills`, status: verdictText },
+          status: verdictText },
         { text: `Predicting who can learn it (trained on ${data.scan.skill_moves} past skill moves)`, count: 2,
-          sub: d ? `Comparing ${firstName(d)} with ${d.evidence.total} similar contractors` : "",
           status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdictText(c) },
       ],
       counters: [
@@ -510,7 +508,7 @@
       <div class="an-counters">${plan.counters.map(([, label], i) =>
         `<div class="an-counter"><b id="an-c${i}">0</b><span>${label}</span></div>`).join("")}</div>
       <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
-        <span><span class="st-t">${esc(s.text)}</span><span class="st-s">${esc(s.sub)}</span></span></li>`).join("")}</ol>`;
+        <span class="st-t">${esc(s.text)}</span></li>`).join("")}</ol>`;
     $("#an-skip").addEventListener("click", finishAnalysis);
     const fill = $("#an-fill");
     for (let i = 0; i < plan.steps.length; i++) {
