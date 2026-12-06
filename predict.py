@@ -36,6 +36,10 @@ def load_transitions(path=DATA_DIR / "transitions.csv") -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def load_placement_history(path=DATA_DIR / "placement_history.csv") -> pd.DataFrame:
+    return pd.read_csv(path)
+
+
 def readiness_label(p: float) -> str:
     if p >= LIKELY:
         return "Likely"
@@ -96,6 +100,18 @@ def evidence(features: dict, transitions: pd.DataFrame | None = None) -> dict:
     line = (f"{SOURCE}, {good} of {total} similar contractors were rated {RECORD_BAR_RATING:.1f}+ "
             f"after learning a new skill.")
     return {"total": total, "rated_4_plus": good, "like_her": f, "line": line}
+
+
+def completion_evidence(features: dict, history: pd.DataFrame | None = None, months: int | None = None) -> dict:
+    """Contracts of the order's length in placement_history.csv taken by contractors like her:
+    rated at least her rating minus RATING_BAND before (the same band as evidence()).
+    Counted straight from the file."""
+    df = load_placement_history() if history is None else history
+    months = load_completion_model()["contract_months"] if months is None else months
+    min_rating = round(float(features["avg_rating_before"]) - RATING_BAND, 1)
+    rows = df[(df["contract_months"] == months) & (df["avg_rating_before"] >= min_rating)]
+    return {"total": len(rows), "finished": int(rows["finished"].sum()),
+            "min_rating": min_rating, "contract_months": months}
 
 
 def years_experience(jobs: list[dict]) -> int | None:

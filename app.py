@@ -20,8 +20,9 @@ from datetime import date, timedelta
 from flask import Flask, abort, jsonify, render_template, request
 
 from grading import CACHE_DIR, load_cached
-from matching import certify_rule, find, first_record_entry, load_candidates, load_order, order_value
-from record import work_record
+from matching import certify_rule, find, first_record_entry, load_candidates, load_order, order_value, resume_card
+from predict import load_model
+from record import load_placements, work_record
 
 BADGE = "Robert Half Certified"
 SKIP_AHEAD = timedelta(days=14)  # "Demo: skip ahead two weeks": the badge is dated then
@@ -73,8 +74,14 @@ def _page_data() -> dict:
     order = load_order()
     # "Demo: skip ahead two weeks" lands here, so the badge is dated then.
     skip_ahead_to = (date.today() + SKIP_AHEAD).isoformat()
+    candidates = load_candidates()
+    # What each résumé alone says (the résumé tab), and what the analysis counts: the résumés
+    # matching searches, the placement rows it checks, the skill moves the readiness model learned from.
+    resumes = [resume_card(c, order["must_know"]) for c in candidates]
+    scan = {"contractors": len(candidates), "placement_records": len(load_placements()),
+            "skill_moves": load_model()["training_rows"]}
     return {"order": order, "order_value": order_value(order), "skip_ahead_to": skip_ahead_to,
-            "status": result["status"], **result}
+            "resumes": resumes, "scan": scan, "status": result["status"], **result}
 
 
 @app.get("/")

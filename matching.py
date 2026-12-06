@@ -14,8 +14,9 @@ import re
 
 import pandas as pd
 
-from predict import (completion, completion_features, completion_reason, evidence, load_completion_model,
-                     load_model, load_transitions, readiness, years_experience)
+from predict import (completion, completion_evidence, completion_features, completion_reason, evidence,
+                     load_completion_model, load_model, load_placement_history, load_transitions, readiness,
+                     years_experience)
 from record import load_placements, meets_record_bar, work_record
 from skills import AS_OF, DATA_DIR, GAPS, canonical_skill
 
@@ -130,6 +131,34 @@ def load_candidates() -> list[dict]:
     return candidates
 
 
+def resume_summary(text: str) -> str:
+    """The SUMMARY paragraph of a résumé, as one line."""
+    lines = text.splitlines()
+    start = lines.index("SUMMARY") + 1
+    out = []
+    for line in lines[start:]:
+        if not line.strip():
+            break
+        out.append(line.strip())
+    return " ".join(out)
+
+
+def resume_highlights(text: str, n: int = 2) -> list[str]:
+    """The first n bullet lines of the résumé, in its own order (most recent job first)."""
+    return [line.strip()[2:] for line in text.splitlines() if line.strip().startswith("- ")][:n]
+
+
+def resume_card(candidate: dict, must_know: list[str]) -> dict:
+    """What the résumé alone says: built from the résumé file and its cached skill extraction."""
+    have = {s.casefold() for s in candidate["skills"]}
+    claimed = [s for s in must_know if canonical_skill(s).casefold() in have]
+    return {"candidate_id": candidate["candidate_id"], "name": candidate["name"], "title": candidate["title"],
+            "years_experience": candidate["years_experience"], "summary": resume_summary(candidate["resume"]),
+            "highlights": resume_highlights(candidate["resume"]), "skills": claimed, "of": len(must_know),
+            "jobs": [{"title": j["title"], "company": j["company"],
+                      "years": f"{j['start_year']} – {j['end_year'] or 'Present'}"} for j in candidate["jobs"]]}
+
+
 # --- Rules ---------------------------------------------------------------------------------
 
 def missing_skills(candidate: dict, must_know: list[str]) -> list[str]:
@@ -177,6 +206,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
     model = load_model() if model is None else model
     transitions = load_transitions() if transitions is None else transitions
     completion_model = load_completion_model() if completion_model is None else completion_model
+    history = load_placement_history()
     must_know = order["must_know"]
 
     result = {"proven": [], "one_skill_away": [], "not_proven": [], "new_to_rh": []}
@@ -212,6 +242,7 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
                 "readiness": readiness(features, model),
                 "readiness_reason": readiness_reason(features, gap),
                 "evidence": evidence(features, transitions),
+                "completion_evidence": completion_evidence(features, history, completion_model["contract_months"]),
                 "demand": demand(missing[0], order, open_orders, bench),
                 "trend": demand_trend(missing[0], open_orders),
             })
