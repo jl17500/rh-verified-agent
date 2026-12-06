@@ -14,3 +14,32 @@ B-011,4.4,1,SAP;month-end close;account reconciliation;intercompany accounting;v
 B-012,4.5,0,SAP;month-end close;account reconciliation;variance analysis
 B-013,4.2,0,SAP;month-end close;account reconciliation;intercompany accounting;AI-assisted reconciliation
 B-014,3.9,2,SAP;month-end close;account reconciliation
+C-2061,4.8,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+C-2142,4.7,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+C-2211,4.8,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+C-2302,4.7,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-015,4.5,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-016,4.2,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-017,4.6,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-018,4.1,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-019,4.4,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-020,4.7,0,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-021,4.3,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+B-022,4.0,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+B-023,4.9,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+B-024,4.5,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+B-025,4.2,0,SAP;intercompany accounting;consolidation;FX translation;account reconciliation
+B-026,4.6,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+B-027,4.4,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+B-028,4.8,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+B-029,4.3,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+B-030,4.1,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-031,4.6,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-032,4.5,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-033,4.2,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-034,4.7,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-035,4.4,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-036,4.0,0,accounts payable;3-way match;Coupa;vendor management;Excel
+B-037,4.5,1,NetSuite;bank reconciliation;cash application;account reconciliation;Excel
+B-038,3.8,0,cash forecasting;bank portals;Kyriba;cash application;Excel
+B-039,4.6,0,accounts payable;3-way match;vendor management;Excel

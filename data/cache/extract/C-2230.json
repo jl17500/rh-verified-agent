@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-2230",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "41363b04e7653b638cdd19031fbf495f7a14570471a761158004b7954754a922",
+  "skills": [
+    {
+      "skill": "cash forecasting",
+      "line": "Ran cash forecasting and bank portal reporting in Kyriba."
+    },
+    {
+      "skill": "bank portals",
+      "line": "Ran cash forecasting and bank portal reporting in Kyriba."
+    },
+    {
+      "skill": "Kyriba",
+      "line": "Ran cash forecasting and bank portal reporting in Kyriba."
+    },
+    {
+      "skill": "cash application",
+      "line": "Handled cash application and built treasury reports in Excel."
+    },
+    {
+      "skill": "Excel",
+      "line": "Handled cash application and built treasury reports in Excel."
+    },
+    {
+      "skill": "AI cash application review",
+      "line": "Reviewed the customer payments the AI applied to invoices and fixed the misapplied ones."
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import random
 import pandas as pd
 import pytest
 
-from conftest import DANIELLE, JESSICA, MARCUS
+from conftest import DANIELLE, JESSICA, MARCUS, RACHEL
 from matching import (NEW_TO_RH_NOTE, certify_rule, demand, find, first_record_entry, load_candidates,
                       missing_skills, load_order)
 from predict import evidence, readiness
@@ -23,9 +23,10 @@ def result(placements):
     return find(placements=placements)
 
 
-def test_no_proven_match_for_the_demo_order(result):
-    assert result["proven"] == []
-    assert result["status"] == "Proven matches: 0 · order at risk"
+# Requirement change (TalentNext port): Rachel is O-001's proven match, ready to submit.
+def test_rachel_is_the_proven_match_for_the_demo_order(result):
+    assert ids(result["proven"]) == [RACHEL]
+    assert result["status"] == "Proven matches: 1 · ready to fill"
 
 
 def test_danielle_is_one_skill_away(result):
@@ -84,12 +85,13 @@ def test_swap_test_result_follows_the_rows_not_the_names(placements):
     swapped.loc[is_j, "candidate_id"] = DANIELLE
 
     result = find(placements=swapped)
-    # Jessica (all 6 skills) now has the strong rows: a proven match. Danielle has the weak ones.
-    assert ids(result["proven"]) == [JESSICA]
-    assert result["proven"][0]["name"] == "Jessica Thornton"
+    # Jessica (all 6 skills) now has the strong rows: a proven match beside Rachel (requirement
+    # change: Rachel was added to O-001). Danielle has the weak ones.
+    assert ids(result["proven"]) == [RACHEL, JESSICA]
+    assert result["proven"][1]["name"] == "Jessica Thornton"
     assert ids(result["not_proven"]) == [DANIELLE]
     assert result["one_skill_away"] == []
-    assert result["status"] == "Filled"
+    assert result["status"] == "Proven matches: 2 · ready to fill"
 
 
 def test_same_input_gives_same_result_in_any_order(placements, result):

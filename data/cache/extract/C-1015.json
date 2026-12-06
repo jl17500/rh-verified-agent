@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-1015",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "032bf499f08543ec962a53fc6d64ceda7ce76db47fe9fc4c557807c9dc213dbc",
+  "skills": [
+    {
+      "skill": "SAP",
+      "line": "Reviewed AI auto-matched reconciliations in SAP S/4HANA for 6 entities, clearing exceptions before close."
+    },
+    {
+      "skill": "month-end close",
+      "line": "Ran month-end close and intercompany reconciliations for a 3-country logistics group."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "SAP S/4HANA, month-end close, account reconciliation, intercompany reconciliation, variance analysis, AI-assisted reconciliation, Excel"
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Handled intercompany accounting with the UK subsidiary, including monthly intercompany reconciliations."
+    },
+    {
+      "skill": "variance analysis",
+      "line": "Prepared monthly variance analysis for the CFO and the board pack."
+    },
+    {
+      "skill": "AI-assisted reconciliation",
+      "line": "Reviewed the AI-assisted reconciliation output in SAP each close: auto-matched entries and matching exceptions."
+    }
+  ]
+}

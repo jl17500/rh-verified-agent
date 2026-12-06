@@ -38,6 +38,13 @@ SKILL_ALIASES = {
     "bank reconciliation": "account reconciliation",
     "ai-assisted reconciliation": "AI-assisted reconciliation",
     "reviewing auto-matched reconciliations": "AI-assisted reconciliation",
+    "microsoft excel": "Excel",
+    "three-way match": "3-way match",
+    "3-way matching": "3-way match",
+    "foreign currency translation": "FX translation",
+    "consolidations": "consolidation",
+    "cash forecast": "cash forecasting",
+    "accounts payable (ap)": "accounts payable",
     # Deliberately NOT an alias: "sap automation". It is the transitions.csv name for the
     # skill gained (see GAPS), so a résumé that mentions it does not close the gap by itself.
 }
@@ -50,6 +57,28 @@ GAPS = {
         "added_skill": "SAP automation",
         "from_label": "manual close",
         "requires": ["SAP", "month-end close"],
+    },
+    # The other jobs' AI skills. transitions.csv has no rows for them (evidence() does not
+    # depend on the skill); "requires" is what makes had_adjacent_skill 1.
+    "AI bank-feed matching": {
+        "from_skill": "bank reconciliation in NetSuite",
+        "from_label": "bank reconciliation",
+        "requires": ["NetSuite", "bank reconciliation"],
+    },
+    "AI-assisted intercompany matching": {
+        "from_skill": "intercompany matching in SAP",
+        "from_label": "intercompany matching",
+        "requires": ["SAP", "intercompany accounting"],
+    },
+    "AI cash application review": {
+        "from_skill": "cash application in Kyriba",
+        "from_label": "cash application",
+        "requires": ["Kyriba", "cash application"],
+    },
+    "AI invoice capture review": {
+        "from_skill": "invoice entry in Coupa",
+        "from_label": "invoice entry",
+        "requires": ["Coupa", "accounts payable"],
     },
 }
 

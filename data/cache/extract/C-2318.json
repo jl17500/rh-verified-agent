@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-2318",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "c133828b9a2aec6f6ddf3da2950f59dd98397e13b8c06d473a7883090950d9e5",
+  "skills": [
+    {
+      "skill": "accounts payable",
+      "line": "Managed accounts payable and the Excel accrual file for 40 stores."
+    },
+    {
+      "skill": "3-way match",
+      "line": "Ran 3-way match and vendor management for a lab supplier base."
+    },
+    {
+      "skill": "Coupa",
+      "line": "Led an AI invoice capture rollout in Coupa."
+    },
+    {
+      "skill": "vendor management",
+      "line": "Ran 3-way match and vendor management for a lab supplier base."
+    },
+    {
+      "skill": "Excel",
+      "line": "Managed accounts payable and the Excel accrual file for 40 stores."
+    },
+    {
+      "skill": "AI invoice capture review",
+      "line": "Checked the invoice fields the AI capture read from PDFs before they posted."
+    }
+  ]
+}

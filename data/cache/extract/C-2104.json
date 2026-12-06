@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C-2104",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "283837e00d580d5a02aa9db9eb4b96ebbdfab47b54271c86a29ba4d01ca75069",
+  "skills": [
+    {
+      "skill": "NetSuite",
+      "line": "Ran bank reconciliation and cash application in Oracle NetSuite."
+    },
+    {
+      "skill": "bank reconciliation",
+      "line": "Ran bank reconciliation and cash application in Oracle NetSuite."
+    },
+    {
+      "skill": "cash application",
+      "line": "Ran bank reconciliation and cash application in Oracle NetSuite."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Prepared month-end account reconciliation for the general ledger."
+    },
+    {
+      "skill": "Excel",
+      "line": "Built an Excel tracker for unapplied cash."
+    }
+  ]
+}

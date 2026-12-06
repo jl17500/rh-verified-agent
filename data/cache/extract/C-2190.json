@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-2190",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "012fb4675146e500ac880542259830f9bf122ed3b449eca9eaeea6d4291fbdf5",
+  "skills": [
+    {
+      "skill": "SAP",
+      "line": "Handles intercompany, FX translation and monthly consolidation in SAP."
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Booked and reconciled intercompany accounting entries in SAP S/4HANA."
+    },
+    {
+      "skill": "consolidation",
+      "line": "Ran monthly consolidation for 8 entities."
+    },
+    {
+      "skill": "FX translation",
+      "line": "Built FX translation checks in Excel."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Prepared account reconciliation for the consolidation accounts."
+    },
+    {
+      "skill": "SAP S/4HANA",
+      "line": "Booked and reconciled intercompany accounting entries in SAP S/4HANA."
+    }
+  ]
+}

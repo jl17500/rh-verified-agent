@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-2078",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "16682ab1f0344440376e99f8c90f6910a5560a499a98660056725c68f73706a8",
+  "skills": [
+    {
+      "skill": "NetSuite",
+      "line": "Reviewed the bank lines the AI bank-feed matching paired to the ledger in NetSuite."
+    },
+    {
+      "skill": "bank reconciliation",
+      "line": "Prepared bank reconciliation for 12 hospital accounts."
+    },
+    {
+      "skill": "cash application",
+      "line": "Owned cash application for $200M in annual receipts."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Kept account reconciliation schedules in Excel for the month-end close."
+    },
+    {
+      "skill": "Excel",
+      "line": "Kept account reconciliation schedules in Excel for the month-end close."
+    },
+    {
+      "skill": "AI bank-feed matching",
+      "line": "Reviewed the bank lines the AI bank-feed matching paired to the ledger in NetSuite."
+    }
+  ]
+}

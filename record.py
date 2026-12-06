@@ -52,7 +52,8 @@ def work_record(candidate_id: str, placements: pd.DataFrame | None = None) -> di
     return {
         "candidate_id": candidate_id,
         "summary": {
-            "avg_rating": round(sum(r["client_rating"] for r in rows) / len(rows), 2),
+            # One decimal, like the client ratings themselves (4.6, 4.8, ...).
+            "avg_rating": round(sum(r["client_rating"] for r in rows) / len(rows), 1),
             "placements": len(rows),
             "extensions": sum(r["extended"] for r in rows),
             "rehire_requests": sum(r["rehire_request"] for r in rows),

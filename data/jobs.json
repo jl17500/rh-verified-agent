@@ -1,0 +1,102 @@
+{
+  "O-001": {
+    "title": "Contract Senior Accountant",
+    "role": "Senior Accountant",
+    "terms": "6 months",
+    "location": "NYC hybrid",
+    "rate": "$55/hr",
+    "must_know": [
+      "SAP",
+      "month-end close",
+      "account reconciliation",
+      "intercompany accounting",
+      "variance analysis",
+      "AI-assisted reconciliation"
+    ],
+    "skill_notes": {
+      "AI-assisted reconciliation": "reviewing auto-matched output"
+    },
+    "extract_note": "\"AI-assisted reconciliation\" means reviewing the output of automated or AI matching (auto-matched reconciliations, matching exceptions). Doing reconciliations by hand, or closing the books in a system, is NOT AI-assisted reconciliation.",
+    "applicants": ["C-1015", "C-1042", "C-1077", "C-1103"]
+  },
+  "O-006": {
+    "title": "Contract Reconciliation Specialist",
+    "role": "Reconciliation Specialist",
+    "terms": "3 months",
+    "location": "Remote",
+    "rate": "$42/hr",
+    "must_know": [
+      "NetSuite",
+      "bank reconciliation",
+      "cash application",
+      "account reconciliation",
+      "Excel",
+      "AI bank-feed matching"
+    ],
+    "skill_notes": {
+      "AI bank-feed matching": "reviewing bank lines the AI matched to the ledger"
+    },
+    "extract_note": "\"AI bank-feed matching\" means reviewing bank lines that an AI or bank-feed tool matched to the ledger. Reconciling bank accounts by hand is NOT AI bank-feed matching.",
+    "applicants": ["C-2061", "C-2078", "C-2104"]
+  },
+  "O-009": {
+    "title": "Contract Intercompany Accountant",
+    "role": "Intercompany Accountant",
+    "terms": "6 months",
+    "location": "NYC hybrid",
+    "rate": "$60/hr",
+    "must_know": [
+      "SAP",
+      "intercompany accounting",
+      "consolidation",
+      "FX translation",
+      "account reconciliation",
+      "AI-assisted intercompany matching"
+    ],
+    "skill_notes": {
+      "AI-assisted intercompany matching": "reviewing intercompany pairs the AI matched across entities"
+    },
+    "extract_note": "\"AI-assisted intercompany matching\" means reviewing intercompany pairs that an AI matching tool matched across entities. Matching or eliminating intercompany by hand is NOT AI-assisted intercompany matching.",
+    "applicants": ["C-2142", "C-2155", "C-2190"]
+  },
+  "O-012": {
+    "title": "Contract Treasury Analyst",
+    "role": "Treasury Analyst",
+    "terms": "6 months",
+    "location": "NYC onsite",
+    "rate": "$58/hr",
+    "must_know": [
+      "cash forecasting",
+      "bank portals",
+      "Kyriba",
+      "cash application",
+      "Excel",
+      "AI cash application review"
+    ],
+    "skill_notes": {
+      "AI cash application review": "reviewing customer payments the AI applied to invoices"
+    },
+    "extract_note": "\"AI cash application review\" means reviewing customer payments that an AI tool applied to invoices. Applying cash by hand is NOT AI cash application review.",
+    "applicants": ["C-2211", "C-2230", "C-2245"]
+  },
+  "O-015": {
+    "title": "Contract AP Specialist",
+    "role": "AP Specialist",
+    "terms": "3 months",
+    "location": "NYC hybrid",
+    "rate": "$38/hr",
+    "must_know": [
+      "accounts payable",
+      "3-way match",
+      "Coupa",
+      "vendor management",
+      "Excel",
+      "AI invoice capture review"
+    ],
+    "skill_notes": {
+      "AI invoice capture review": "checking invoice fields the AI read from PDFs before they post"
+    },
+    "extract_note": "\"AI invoice capture review\" means checking invoice fields that an AI capture tool read from PDFs before they post. Keying or matching invoices by hand is NOT AI invoice capture review.",
+    "applicants": ["C-2302", "C-2318", "C-2333"]
+  }
+}

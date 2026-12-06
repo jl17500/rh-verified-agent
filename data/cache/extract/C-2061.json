@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C-2061",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "c03cd476e6227d801669fae047707e99d65dfc142e3978b4d1fc30ddc38f9fb6",
+  "skills": [
+    {
+      "skill": "NetSuite",
+      "line": "Reconciled 22 bank accounts monthly in NetSuite for a dental group."
+    },
+    {
+      "skill": "bank reconciliation",
+      "line": "Rebuilt the bank reconciliation for 9 operating accounts in NetSuite."
+    },
+    {
+      "skill": "cash application",
+      "line": "Matched customer receipts to open invoices as part of daily cash application."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Prepared balance sheet account reconciliations with Excel tie-outs for the controller."
+    },
+    {
+      "skill": "Excel",
+      "line": "Prepared balance sheet account reconciliations with Excel tie-outs for the controller."
+    }
+  ]
+}

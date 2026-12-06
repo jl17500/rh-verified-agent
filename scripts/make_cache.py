@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from grading import (CACHE_DIR, InvalidOutput, score, validate_extraction, validate_retest_differs,  # noqa: E402
                      validate_judgements, validate_worksample)
-from matching import load_courses, load_order  # noqa: E402
+from matching import job_of, load_courses, load_jobs, load_order  # noqa: E402
 
 API = "https://api.groq.com/openai/v1"
 DEFAULT_MODEL = "openai/gpt-oss-120b"
@@ -130,9 +130,7 @@ EXTRACT_SYSTEM = (
     "skill needs a supporting line copied word for word from the résumé.")
 
 EXTRACT_USER = """Job order must-know skills: {must_know}
-Notes: "AI-assisted reconciliation" means reviewing the output of automated or AI matching
-(auto-matched reconciliations, matching exceptions). Doing reconciliations by hand, or closing
-the books in a system, is NOT AI-assisted reconciliation.
+Notes: {note}
 
 For each must-know skill the résumé clearly shows, return it using the exact must-know name.
 Then add the accounting software the résumé names, as written on the résumé.
@@ -209,12 +207,14 @@ def check() -> None:
 
 
 def extract(*ids: str) -> None:
-    must = load_order()["must_know"]
+    """Each résumé is read against the job its candidate applied to (jobs.json)."""
+    jobs = load_jobs()
     for path in sorted((ROOT / "data" / "resumes").glob("*.txt")):
         if ids and path.stem not in ids:
             continue
+        job = jobs[job_of(path.stem, jobs)]
         resume = path.read_text(encoding="utf-8")
-        user = EXTRACT_USER.format(must_know=", ".join(must), resume=resume)
+        user = EXTRACT_USER.format(must_know=", ".join(job["must_know"]), note=job["extract_note"], resume=resume)
         skills = run(f"extract {path.stem}", EXTRACT_SYSTEM, user, 0,
                      lambda out: validate_extraction(out, resume))
         save(f"extract/{path.stem}.json",

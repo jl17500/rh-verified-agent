@@ -1,0 +1,26 @@
+{
+  "candidate_id": "C-2245",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "9c5134d8d3d3859432dfe4b97414f85944222a67bcc92e92c8147c2485b16097",
+  "skills": [
+    {
+      "skill": "cash forecasting",
+      "line": "Prepared the weekly cash forecasting file for the treasurer."
+    },
+    {
+      "skill": "bank portals",
+      "line": "Automated daily bank portal pulls into Excel."
+    },
+    {
+      "skill": "cash application",
+      "line": "Applied 1,200+ customer payments a month."
+    },
+    {
+      "skill": "Excel",
+      "line": "Automated daily bank portal pulls into Excel."
+    }
+  ]
+}

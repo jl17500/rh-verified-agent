@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C-2211",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "df61f67803a1dbdb05daa6df17762b53ccf9603020c4b48bc50a7a4dac3b7f81",
+  "skills": [
+    {
+      "skill": "cash forecasting",
+      "line": "Built a 13-week cash forecast in Kyriba for a hotel group."
+    },
+    {
+      "skill": "bank portals",
+      "line": "Pulled daily balances from the bank portals for cash positioning."
+    },
+    {
+      "skill": "Kyriba",
+      "line": "Built a 13-week cash forecast in Kyriba for a hotel group."
+    },
+    {
+      "skill": "cash application",
+      "line": "Handled daily cash application for 2,000 customer accounts."
+    },
+    {
+      "skill": "Excel",
+      "line": "Ran the weekly cash forecasting model in Excel."
+    }
+  ]
+}

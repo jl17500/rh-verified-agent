@@ -4,18 +4,57 @@ O-002,Contract Senior Accountant,Jersey City onsite,SAP;month-end close;account 
 O-003,Contract Staff Accountant,NYC hybrid,month-end close;account reconciliation;AI-assisted reconciliation,2026-09-14
 O-004,Contract GL Accountant,Stamford hybrid,SAP;account reconciliation;AI-assisted reconciliation,2026-11-03
 O-005,Contract Accounting Manager,NYC onsite,month-end close;variance analysis;intercompany accounting;AI-assisted reconciliation,2026-08-11
-O-006,Contract Reconciliation Specialist,Remote,account reconciliation;AI-assisted reconciliation,2026-04-14
+O-006,Contract Reconciliation Specialist,Remote,NetSuite;bank reconciliation;cash application;account reconciliation;Excel;AI bank-feed matching,2026-04-14
 O-007,Contract Senior Accountant,Newark hybrid,SAP;month-end close;intercompany accounting;AI-assisted reconciliation,2026-10-06
 O-008,Contract Staff Accountant,Remote,account reconciliation;variance analysis;AI-assisted reconciliation,2026-07-22
-O-009,Contract Intercompany Accountant,NYC hybrid,SAP;intercompany accounting;AI-assisted reconciliation,2026-05-20
+O-009,Contract Intercompany Accountant,NYC hybrid,SAP;intercompany accounting;consolidation;FX translation;account reconciliation;AI-assisted intercompany matching,2026-05-20
 O-010,Contract Close Lead,White Plains hybrid,month-end close;account reconciliation;variance analysis;AI-assisted reconciliation,2026-11-24
 O-011,Contract Senior Accountant,Remote,SAP;account reconciliation;AI-assisted reconciliation,2026-09-29
-O-012,Contract Treasury Analyst,NYC onsite,account reconciliation;AI-assisted reconciliation,2026-03-09
+O-012,Contract Treasury Analyst,NYC onsite,cash forecasting;bank portals;Kyriba;cash application;Excel;AI cash application review,2026-03-09
 O-013,Contract GL Accountant,Princeton hybrid,SAP;month-end close;AI-assisted reconciliation,2026-08-25
 O-014,Contract Accounting Analyst,NYC hybrid,variance analysis;account reconciliation;AI-assisted reconciliation,2026-10-15
-O-015,Contract AP Specialist,NYC hybrid,accounts payable;SAP,2026-02-17
+O-015,Contract AP Specialist,NYC hybrid,accounts payable;3-way match;Coupa;vendor management;Excel;AI invoice capture review,2026-02-17
 O-016,Contract Payroll Accountant,Remote,payroll;account reconciliation,2026-05-05
 O-017,Contract Senior Accountant,Stamford onsite,SAP;month-end close;variance analysis,2026-06-23
 O-018,Contract Tax Accountant,NYC hybrid,tax provision;month-end close,2026-09-08
 O-019,Contract Revenue Accountant,Remote,revenue recognition;account reconciliation,2026-11-10
 O-020,Contract FP&A Analyst,NYC hybrid,variance analysis;budgeting,2026-03-30
+O-021,Contract Senior Accountant,Hoboken hybrid,SAP;month-end close;AI-assisted reconciliation,2026-02-24
+O-022,Contract GL Accountant,Remote,account reconciliation;AI-assisted reconciliation,2026-04-02
+O-023,Contract Close Accountant,Newark onsite,month-end close;intercompany accounting;AI-assisted reconciliation,2026-05-12
+O-024,Contract Cash Accountant,Remote,NetSuite;bank reconciliation;AI bank-feed matching,2026-05-06
+O-025,Contract Reconciliation Specialist,Jersey City hybrid,bank reconciliation;account reconciliation;AI bank-feed matching,2026-07-14
+O-026,Contract Staff Accountant,NYC hybrid,NetSuite;bank reconciliation;AI bank-feed matching,2026-08-03
+O-027,Contract Bank Reconciliation Analyst,Remote,bank reconciliation;Excel;AI bank-feed matching,2026-08-19
+O-028,Contract Staff Accountant,Stamford hybrid,NetSuite;cash application;AI bank-feed matching,2026-09-01
+O-029,Contract Reconciliation Accountant,Newark hybrid,bank reconciliation;account reconciliation;AI bank-feed matching,2026-09-22
+O-030,Contract Cash Accountant,NYC onsite,bank reconciliation;cash application;AI bank-feed matching,2026-10-08
+O-031,Contract Staff Accountant,Remote,NetSuite;account reconciliation;AI bank-feed matching,2026-10-27
+O-032,Contract Reconciliation Specialist,Princeton hybrid,NetSuite;bank reconciliation;AI bank-feed matching,2026-11-12
+O-033,Contract Senior Reconciliation Accountant,Remote,bank reconciliation;Excel;AI bank-feed matching,2026-11-25
+O-034,Contract Consolidation Accountant,NYC hybrid,SAP;consolidation;AI-assisted intercompany matching,2026-03-18
+O-035,Contract Intercompany Accountant,Stamford hybrid,intercompany accounting;FX translation;AI-assisted intercompany matching,2026-06-30
+O-036,Contract Senior Accountant,Jersey City hybrid,SAP;intercompany accounting;AI-assisted intercompany matching,2026-07-28
+O-037,Contract Consolidation Analyst,Remote,consolidation;FX translation;AI-assisted intercompany matching,2026-08-31
+O-038,Contract Intercompany Accountant,Newark onsite,SAP;intercompany accounting;AI-assisted intercompany matching,2026-09-16
+O-039,Contract Group Reporting Accountant,NYC hybrid,consolidation;intercompany accounting;AI-assisted intercompany matching,2026-10-20
+O-040,Contract Intercompany Analyst,Remote,intercompany accounting;account reconciliation;AI-assisted intercompany matching,2026-11-05
+O-041,Contract Senior Consolidation Accountant,White Plains hybrid,SAP;consolidation;AI-assisted intercompany matching,2026-11-19
+O-042,Contract Cash Application Analyst,Remote,cash application;Excel;AI cash application review,2026-07-07
+O-043,Contract Treasury Analyst,Jersey City hybrid,cash forecasting;Kyriba;AI cash application review,2026-08-12
+O-044,Contract AR Specialist,NYC hybrid,cash application;AI cash application review,2026-09-09
+O-045,Contract Cash Analyst,Newark hybrid,bank portals;cash application;AI cash application review,2026-09-30
+O-046,Contract Treasury Analyst,Stamford onsite,Kyriba;cash forecasting;AI cash application review,2026-10-14
+O-047,Contract Cash Application Specialist,Remote,cash application;Excel;AI cash application review,2026-11-02
+O-048,Contract Senior Cash Analyst,NYC hybrid,bank portals;Kyriba;AI cash application review,2026-11-23
+O-049,Contract AP Specialist,Remote,accounts payable;Coupa;AI invoice capture review,2026-03-24
+O-050,Contract AP Analyst,Newark hybrid,accounts payable;3-way match;AI invoice capture review,2026-05-27
+O-051,Contract AP Specialist,Jersey City hybrid,Coupa;3-way match;AI invoice capture review,2026-06-16
+O-052,Contract AP Coordinator,NYC onsite,accounts payable;vendor management;AI invoice capture review,2026-07-09
+O-053,Contract AP Specialist,Stamford hybrid,accounts payable;Coupa;AI invoice capture review,2026-07-30
+O-054,Contract Senior AP Specialist,Remote,3-way match;Coupa;AI invoice capture review,2026-08-24
+O-055,Contract AP Analyst,Princeton hybrid,accounts payable;Excel;AI invoice capture review,2026-09-15
+O-056,Contract AP Specialist,NYC hybrid,accounts payable;3-way match;AI invoice capture review,2026-10-01
+O-057,Contract Invoice Processing Specialist,Remote,accounts payable;Coupa;AI invoice capture review,2026-10-22
+O-058,Contract AP Specialist,White Plains hybrid,vendor management;Coupa;AI invoice capture review,2026-11-09
+O-059,Contract AP Lead,NYC hybrid,accounts payable;3-way match;AI invoice capture review,2026-11-30

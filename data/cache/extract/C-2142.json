@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C-2142",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "4ac2fb92b959e6f52aac48f6b8f7d93557d6bfcd795251946c192230fb07e6b9",
+  "skills": [
+    {
+      "skill": "SAP",
+      "line": "Matched and eliminated intercompany for 14 entities in SAP S/4HANA."
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Booked intercompany accounting entries for 8 entities in SAP."
+    },
+    {
+      "skill": "consolidation",
+      "line": "Prepared the monthly consolidation for 11 entities."
+    },
+    {
+      "skill": "FX translation",
+      "line": "Ran FX translation for the Canadian and Mexican entities each month."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Kept account reconciliation for intercompany receivables and payables."
+    }
+  ]
+}

@@ -1,5 +1,10 @@
-skill,course,weeks,cost_usd,week_topics
-AI-assisted reconciliation,AI-assisted reconciliation in SAP,2,450,"Week 1: reviewing auto-matched entries, intercompany matching; Week 2: exception rules, match tolerances, sign-off"
-variance analysis,Variance analysis for the monthly close,2,300,"Week 1: flux thresholds, driver analysis; Week 2: commentary for the controller"
-intercompany accounting,Intercompany accounting and eliminations,3,400,"Week 1: intercompany matching; Week 2: eliminations; Week 3: transfer pricing basics"
-SAP,SAP S/4HANA for finance users,4,600,"Week 1: navigation, GL; Week 2: AP and AR; Week 3: period close; Week 4: reporting"
+skill,course,weeks,cost_usd,week_topics,order_id,days
+AI-assisted reconciliation,AI-assisted reconciliation in SAP,2,450,"Week 1: reviewing auto-matched entries, intercompany matching; Week 2: exception rules, match tolerances, sign-off",,
+variance analysis,Variance analysis for the monthly close,2,300,"Week 1: flux thresholds, driver analysis; Week 2: commentary for the controller",,
+intercompany accounting,Intercompany accounting and eliminations,3,400,"Week 1: intercompany matching; Week 2: eliminations; Week 3: transfer pricing basics",,
+SAP,SAP S/4HANA for finance users,4,600,"Week 1: navigation, GL; Week 2: AP and AR; Week 3: period close; Week 4: reporting",,
+AI bank-feed matching,Reviewing AI bank-feed matches in NetSuite,2,380,"Week 1: duplicates, split payments; Week 2: amount tolerances, currency, sign-off",,
+AI-assisted intercompany matching,AI-assisted intercompany matching in SAP,2,450,"Week 1: pairing rules, wrong counterparty; Week 2: amount tolerances, FX differences, eliminations",,
+AI cash application review,Reviewing AI cash application in Kyriba,2,420,"Week 1: wrong customer, split remittances; Week 2: short pays, duplicates, currency",,
+AI invoice capture review,Reviewing AI invoice capture in Coupa,2,250,"Week 1: wrong vendor, amounts, currency on captured invoices; Week 2: duplicates, approvals, sign-off",,
+SAP,SAP S/4HANA refresher for this client's setup,,150,"Day 1: the client's company codes, intercompany partners and close calendar",O-001,1

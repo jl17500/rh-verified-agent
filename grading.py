@@ -201,3 +201,11 @@ def load_cached(name: str) -> dict:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+FIRST_SKILL = "AI-assisted reconciliation"  # its tasks keep their original names: worksample.json, retest.json
+
+
+def task_file(kind: str, skill: str) -> str:
+    """The cached task for one missing skill: kind is "worksample" or "retest"."""
+    return f"{kind}.json" if skill == FIRST_SKILL else f"{kind}_{slug(skill)}.json"

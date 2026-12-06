@@ -27,10 +27,11 @@ def _rows(name):
         return list(csv.DictReader(f))
 
 
-def _page_data(client):
+def _page_data(client, job="O-001"):
+    """One job's part of the page data (the page now carries all five jobs)."""
     page = client.get("/").get_data(as_text=True)
     m = re.search(r'<script id="page-data" type="application/json">(.*?)</script>', page, re.S)
-    return json.loads(m.group(1))
+    return json.loads(m.group(1))["jobs"][job]
 
 
 def _resume_text(candidate_id):
@@ -67,16 +68,17 @@ def test_resume_card_skills_are_must_know_skills_in_order(candidate_id):
         assert job["title"] in _resume_text(candidate_id) and job["company"] in _resume_text(candidate_id)
 
 
-def test_page_carries_one_resume_per_candidate(client):
+def test_page_carries_one_resume_per_applicant(client):
     data = _page_data(client)
-    assert [r["candidate_id"] for r in data["resumes"]] == [c["candidate_id"] for c in load_candidates()]
+    assert [r["candidate_id"] for r in data["resumes"]] == load_order()["applicants"]
 
 
 # --- The analysis counts ----------------------------------------------------------------------
 
 def test_scan_counts_come_from_the_data_files(client):
     scan = _page_data(client)["scan"]
-    assert scan["contractors"] == len(list((DATA_DIR / "resumes").glob("*.txt"))) == 3
+    # Requirement change: O-001's applicants are now four (Rachel added); other résumés belong to other jobs.
+    assert scan["contractors"] == len(load_order()["applicants"]) == 4
     assert scan["placement_records"] == len(_rows("placements.csv"))
     assert scan["skill_moves"] == len(_rows("transitions.csv")) == load_model()["training_rows"]
 

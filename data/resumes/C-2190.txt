@@ -1,0 +1,23 @@
+TOMÁS REYES
+Newark, NJ | tomas.reyes@example.com | (201) 555-1142
+
+SUMMARY
+Consolidation accountant with six years at a multinational. Handles intercompany, FX
+translation and monthly consolidation in SAP.
+
+EXPERIENCE
+
+Consolidation Accountant | Meridian Aerospace, Newark, NJ | 2021 – Present
+- Ran monthly consolidation for 8 entities.
+- Built FX translation checks in Excel.
+- Booked and reconciled intercompany accounting entries in SAP S/4HANA.
+- Prepared account reconciliation for the consolidation accounts.
+
+Staff Accountant | Baxter & Lowe, Newark, NJ | 2020 – 2021
+- Posted journal entries and supported the year-end audit.
+
+EDUCATION
+B.S. Accounting, Rutgers University-Newark, 2020
+
+SKILLS
+SAP S/4HANA, intercompany accounting, consolidation, FX translation, account reconciliation

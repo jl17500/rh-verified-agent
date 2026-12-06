@@ -4,7 +4,7 @@ import sys
 import pytest
 
 import app as server
-from conftest import DANIELLE, JESSICA, MARCUS
+from conftest import DANIELLE, JESSICA, MARCUS, RACHEL
 from predict import readiness
 from skills import DATA_DIR
 
@@ -16,10 +16,19 @@ def client():
         yield c
 
 
-def test_order_has_no_proven_match_and_is_at_risk(client):
+# Requirement change (TalentNext port): Rachel is O-001's proven match; the job is filled only
+# once the recruiter submits her, so the status says "ready to fill". The other jobs have none.
+def test_o_001_has_rachel_as_its_proven_match_and_is_ready_to_fill(client):
     body = client.get("/order").get_json()
-    assert body["proven"] == [] and body["status"] == "Proven matches: 0 · order at risk"
+    assert [p["candidate_id"] for p in body["proven"]] == [RACHEL]
+    assert body["status"] == "Proven matches: 1 · ready to fill"
     assert len(body["order"]["must_know"]) == 6
+
+
+def test_another_job_has_no_proven_match_and_is_at_risk(client):
+    body = client.get("/order?job=O-006").get_json()
+    assert body["proven"] == [] and body["status"] == "Proven matches: 0 · order at risk"
+    assert client.get("/order?job=O-999").status_code == 404
 
 
 def test_one_skill_away_endpoint(client):
@@ -93,15 +102,17 @@ def test_certify_refuses_a_failing_score(client, monkeypatch):
 def test_certify_accepts_danielle_with_the_course_done(client):
     r = client.post(f"/certify/{DANIELLE}", json={"course_completed": True})
     assert r.status_code == 200
+    # Requirement change: Rachel fills O-001, so Danielle's badge does not; it qualifies her for
+    # every open job that needs the skill (14, counted from open_orders.csv).
     assert r.get_json() == {"candidate_id": DANIELLE, "certified": True, "badge": "Robert Half Certified",
                             "reason": "Record, work sample, course and retest all check out",
-                            "order_status": "Filled"}
+                            "order_status": "Open", "qualifies_for": 14, "skill": "AI-assisted reconciliation"}
 
 
 def test_a_fresh_get_never_shows_certified(client):
     client.post(f"/certify/{DANIELLE}", json={"course_completed": True})
     assert client.get(f"/candidate/{DANIELLE}").get_json()["certified"] is False
-    assert client.get("/order").get_json()["status"] == "Proven matches: 0 · order at risk"
+    assert client.get("/order").get_json()["status"] == "Proven matches: 1 · ready to fill"  # Rachel
     page = client.get("/").get_data(as_text=True)
     assert "Robert Half Certified" not in page.split('id="page-data"')[0]
 

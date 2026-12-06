@@ -1,0 +1,26 @@
+{
+  "candidate_id": "C-2333",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "3ef40fde733987f5a9b1ff6aa3d7583753850456ccf376d3b8a0784927e76d3b",
+  "skills": [
+    {
+      "skill": "accounts payable",
+      "line": "Ran the weekly accounts payable payment run and kept the AP aging in Excel."
+    },
+    {
+      "skill": "3-way match",
+      "line": "Handles 3-way match, vendor setup and payment runs."
+    },
+    {
+      "skill": "vendor management",
+      "line": "Handled vendor management calls and filed invoices."
+    },
+    {
+      "skill": "Excel",
+      "line": "Ran the weekly accounts payable payment run and kept the AP aging in Excel."
+    }
+  ]
+}

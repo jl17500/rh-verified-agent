@@ -1,0 +1,34 @@
+{
+  "candidate_id": "C-2155",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "e6bc11e22cfd1c4834ed8017df93cfd90efa45db429b1d69b42271491ae0ba6b",
+  "skills": [
+    {
+      "skill": "SAP",
+      "line": "Set up AI-assisted intercompany matching in SAP."
+    },
+    {
+      "skill": "intercompany accounting",
+      "line": "Owned intercompany for a 20-entity group."
+    },
+    {
+      "skill": "consolidation",
+      "line": "Ran FX translation and the monthly consolidation for 9 entities."
+    },
+    {
+      "skill": "FX translation",
+      "line": "Ran FX translation and the monthly consolidation for 9 entities."
+    },
+    {
+      "skill": "account reconciliation",
+      "line": "Kept account reconciliation for intercompany balances."
+    },
+    {
+      "skill": "AI-assisted intercompany matching",
+      "line": "Set up AI-assisted intercompany matching in SAP."
+    }
+  ]
+}

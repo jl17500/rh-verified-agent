@@ -1,0 +1,30 @@
+{
+  "candidate_id": "C-2302",
+  "source": "llm",
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": 4,
+  "created": "2026-12-06",
+  "input_sha256": "3407288fb71fbf3821ab11b57f0953806d2663c0d4b125ce0d130dd4c4f78316",
+  "skills": [
+    {
+      "skill": "accounts payable",
+      "line": "Ran the weekly accounts payable check run."
+    },
+    {
+      "skill": "3-way match",
+      "line": "Ran 3-way match on freight invoices against POs and receipts."
+    },
+    {
+      "skill": "Coupa",
+      "line": "Processed 900+ invoices a month in Coupa with a 0.3% error rate."
+    },
+    {
+      "skill": "vendor management",
+      "line": "Handled vendor management and W-9 checks for 600 vendors."
+    },
+    {
+      "skill": "Excel",
+      "line": "Keyed and coded invoices and kept the AP aging in Excel."
+    }
+  ]
+}

@@ -5,9 +5,10 @@ Readiness (data/model.json) is a logistic regression fitted by scripts/train.py 
 data/transitions.csv. It predicts rated_4_plus_after: whether the client rated the contractor
 4.0+ on their first placement after adding the skill.
 
-Completion (data/completion_model.json) is a logistic regression fitted by
-scripts/train_completion.py on the 6-month rows of data/placement_history.csv. It predicts
-whether the contractor finishes a contract of that length, from their own record only.
+Completion (data/completion_model.json, and completion_model_3m.json for 3-month jobs) is a
+logistic regression fitted by scripts/train_completion.py on the rows of
+data/placement_history.csv with the job's contract length. It predicts whether the contractor
+finishes a contract of that length, from their own record only.
 
 Both use the same fixed thresholds. No accuracy figure is shown.
 """
@@ -28,8 +29,13 @@ def load_model(path=DATA_DIR / "model.json") -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_completion_model(path=DATA_DIR / "completion_model.json") -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+def completion_model_path(months: int = 6):
+    """One model per contract length: completion_model.json (6 months), completion_model_3m.json."""
+    return DATA_DIR / ("completion_model.json" if months == 6 else f"completion_model_{months}m.json")
+
+
+def load_completion_model(months: int = 6) -> dict:
+    return json.loads(completion_model_path(months).read_text(encoding="utf-8"))
 
 
 def load_transitions(path=DATA_DIR / "transitions.csv") -> pd.DataFrame:

@@ -32,8 +32,32 @@ _JOB_LINE = re.compile(
 
 # --- Loading -------------------------------------------------------------------------------
 
-def load_order(path=DATA_DIR / "job_order.json") -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+DEMO_JOB = "O-001"  # the job the walkthrough opens; the default everywhere an order is not named
+
+
+def load_jobs(path=DATA_DIR / "jobs.json") -> dict:
+    """The open jobs this demo can open, by order id, each with its own applicants."""
+    jobs = json.loads(path.read_text(encoding="utf-8"))
+    return {order_id: {"order_id": order_id, **job} for order_id, job in jobs.items()}
+
+
+def load_order(order_id: str = DEMO_JOB) -> dict:
+    return load_jobs()[order_id]
+
+
+def job_of(candidate_id: str, jobs: dict | None = None) -> str | None:
+    """The job a candidate applied to (each candidate applies to one job)."""
+    jobs = load_jobs() if jobs is None else jobs
+    return next((oid for oid, j in jobs.items() if candidate_id in j["applicants"]), None)
+
+
+def contract_months(order: dict) -> int:
+    return int(order["terms"].split()[0])
+
+
+def load_pronouns(path=DATA_DIR / "candidates.csv") -> dict:
+    """For display only (she/he in a sentence); never a model input."""
+    return dict(pd.read_csv(path)[["candidate_id", "pronoun"]].itertuples(index=False))
 
 
 def load_courses(path=DATA_DIR / "courses.csv") -> pd.DataFrame:
@@ -48,7 +72,7 @@ def load_open_orders(path=DATA_DIR / "open_orders.csv") -> pd.DataFrame:
 def order_value(order: dict) -> int:
     """What the order bills the client: bill rate x 40 h x 52 weeks / 12 x months."""
     rate = float(order["rate"].replace("$", "").split("/")[0].replace(",", ""))
-    return round(rate * 40 * 52 / 12 * int(order["terms"].split()[0]))
+    return round(rate * 40 * 52 / 12 * contract_months(order))
 
 
 def months_before(iso_date: str, months: int) -> pd.Timestamp:
@@ -171,13 +195,33 @@ def has_adjacent_skill(candidate: dict, gap: dict | None) -> bool:
     return bool(gap) and all(canonical_skill(r).casefold() in have for r in gap["requires"])
 
 
+def _general(courses: pd.DataFrame) -> pd.DataFrame:
+    """Courses open to anyone; a row with an order_id is prep for that one job."""
+    return courses[courses["order_id"].isna()] if "order_id" in courses else courses
+
+
 def _course(courses: pd.DataFrame, skill: str) -> dict | None:
-    match = courses[courses["skill"].str.casefold() == skill.casefold()]
+    general = _general(courses)
+    match = general[general["skill"].str.casefold() == skill.casefold()]
     if match.empty:
         return None
     r = match.iloc[0]
     return {"skill": r["skill"], "course": r["course"], "weeks": int(r["weeks"]),
             "cost_usd": int(r["cost_usd"]), "week_topics": r["week_topics"]}
+
+
+def prep_course(order_id: str, courses: pd.DataFrame | None = None) -> dict | None:
+    """Optional prep for one job (courses.csv rows with that order_id): a short course on the
+    client's own setup for someone who already has every skill. It does not move the start date."""
+    courses = load_courses() if courses is None else courses
+    if "order_id" not in courses:
+        return None
+    match = courses[courses["order_id"] == order_id]
+    if match.empty:
+        return None
+    r = match.iloc[0]
+    return {"skill": r["skill"], "course": r["course"], "days": int(r["days"]),
+            "cost_usd": int(r["cost_usd"]), "topics": r["week_topics"]}
 
 
 def readiness_reason(features: dict, gap: dict | None = None) -> str:
@@ -205,9 +249,12 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
     courses = load_courses() if courses is None else courses
     model = load_model() if model is None else model
     transitions = load_transitions() if transitions is None else transitions
-    completion_model = load_completion_model() if completion_model is None else completion_model
+    # The completion model and its evidence are for contracts of this job's length.
+    completion_model = load_completion_model(contract_months(order)) if completion_model is None else completion_model
     history = load_placement_history()
     must_know = order["must_know"]
+    if "applicants" in order:  # only the people who applied to this job
+        candidates = [c for c in candidates if c["candidate_id"] in order["applicants"]]
 
     result = {"proven": [], "one_skill_away": [], "not_proven": [], "new_to_rh": []}
     for c in sorted(candidates, key=lambda c: c["candidate_id"]):
@@ -251,7 +298,9 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
             result["not_proven"].append({**entry, "reason": f"Missing {n} must-know skills" if n > 1
                                          else f"No course for {missing[0]}"})
 
-    result["status"] = "Filled" if result["proven"] else f"Proven matches: {len(result['proven'])} · order at risk"
+    # A proven match is ready to submit; the job is filled only once the recruiter submits them.
+    n = len(result["proven"])
+    result["status"] = f"Proven matches: {n} · {'ready to fill' if n else 'order at risk'}"
     return result
 
 
@@ -283,21 +332,17 @@ def certify_rule(record_summary: dict | None, score: int | None, course_complete
     return True, "Record, work sample, course and retest all check out"
 
 
-def open_orders_board(order: dict | None = None, candidates: list[dict] | None = None,
-                      placements: pd.DataFrame | None = None, open_orders: pd.DataFrame | None = None) -> list[dict]:
-    """Every open order with its count of proven matches (same rule as find()), in file order.
-    The order this demo opens (job_order.json) is marked: same title, location and must-know skills."""
-    order = load_order() if order is None else order
-    candidates = load_candidates() if candidates is None else candidates
-    placements = load_placements() if placements is None else placements
+def jobs_board(jobs: dict | None = None, results: dict | None = None,
+               open_orders: pd.DataFrame | None = None) -> list[dict]:
+    """The first screen: each job in jobs.json, in file order, with its opened date from
+    open_orders.csv and its count of proven matches (find() on that job's applicants)."""
+    jobs = load_jobs() if jobs is None else jobs
     open_orders = load_open_orders() if open_orders is None else open_orders
-    proven_record = [c for c in candidates if meets_record_bar(
-        (work_record(c["candidate_id"], placements) or {}).get("summary"))[0]]
+    opened = dict(zip(open_orders["order_id"], open_orders["opened"]))
     board = []
-    for _, row in open_orders.iterrows():
-        must = [s.strip() for s in str(row["must_know"]).split(";") if s.strip()]
-        board.append({"order_id": row["order_id"], "title": row["title"], "location": row["location"],
-                      "opened": row["opened"], "must_know": must,
-                      "proven": sum(not missing_skills(c, must) for c in proven_record),
-                      "demo": (row["title"], row["location"], must) == (order["title"], order["location"], order["must_know"])})
+    for order_id, job in jobs.items():
+        proven = (results[order_id] if results else find(order=job))["proven"]
+        board.append({"order_id": order_id, "title": job["title"], "location": job["location"],
+                      "opened": opened[order_id], "must_know": job["must_know"],
+                      "proven": len(proven), "clickable": True})
     return board
