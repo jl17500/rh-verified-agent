@@ -120,3 +120,29 @@ def test_no_verified_wording_on_the_page():
     root = DATA_DIR.parent
     for rel in ("templates/index.html", "public/static/app.js"):
         assert "verified" not in (root / rel).read_text(encoding="utf-8").lower(), rel
+
+
+# --- The comparison list and the Looks tabs -----------------------------------------------------
+
+def test_past_contracts_count_is_the_six_month_rows_the_completion_model_learned_from(client):
+    scan = _page_data(client)["scan"]
+    six = [r for r in _rows("placement_history.csv") if int(r["contract_months"]) == 6]
+    assert scan["past_contracts"] == len(six)
+
+
+@pytest.mark.parametrize("candidate_id", [DANIELLE, JESSICA])
+def test_looks_back_rows_agree_with_the_list_numbers(client, candidate_id):
+    """The Finished and Rating numbers in the list and the rows in Looks back come from the same placements."""
+    rows = client.get(f"/candidate/{candidate_id}").get_json()["work_record"]["rows"]
+    csv_rows = [r for r in _rows("placements.csv") if r["candidate_id"] == candidate_id]
+    assert len(rows) == len(csv_rows)
+    entry = next(e for g in ("one_skill_away", "not_proven") for e in _page_data(client)[g] if e["candidate_id"] == candidate_id)
+    s = entry["summary"]
+    assert s["placements"] == len(rows)
+    assert s["placements"] - s["early_exits"] == sum(not r["ended_early"] for r in rows)
+    assert s["avg_rating"] == round(sum(r["client_rating"] for r in rows) / len(rows), 1)
+
+
+def test_marcus_has_no_rating_or_completion_in_the_list(client):
+    [marcus] = _page_data(client)["new_to_rh"]
+    assert "summary" not in marcus and "completion" not in marcus

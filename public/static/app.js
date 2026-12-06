@@ -11,8 +11,9 @@
   const state = {
     on: false,           // "One skill away" toggle
     analyzing: false,    // the analysis runs in the panel after the toggle
-    resumeOf: null,      // candidate id whose submitted résumé is open in the panel
-    open: "osa",         // the one open group in the left column: osa | np | new | null
+    resumeOf: null,      // candidate id whose submitted résumé is open in the panel (before matching, or later beats)
+    peek: null,          // someone other than Danielle, open in the panel beside her flow
+    look: "back",        // the open tab for a person: back | forward | ahead | resume
     selected: null,      // candidate id in the right panel
     stage: "idle",       // idle | profile | sample | later | certified
     graded: false,
@@ -26,7 +27,6 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const get = async (url) => (state.fetched[url] ??= await (await fetch(url)).json());
   const short = (kind) => String(kind).replace(/ mismatch$/, "");
@@ -81,123 +81,52 @@
     $("#status-text").hidden = !filled;
   }
 
-  // ---------- Left column ----------
+  // ---------- Left column: the same people, compared on the same facts ----------
   const pct = (x) => `${Math.round(x * 100)}%`;
   const money = (v) => `$${Math.round(v / 1000)}K`;
   const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
-
-  // The two model outputs, each against the average for contractors like her. Her score is the
-  // model's; the average and its count come straight from the data (sample data).
-  function predsHTML(c) {
-    const r = c.readiness, f = c.completion, ev = c.evidence, ce = c.completion_evidence;
-    const row = (what, p, label, good, total) => `
-        <span class="pt-what">${what}</span>
-        <span class="pt-her"><b>${pct(p)}</b> ${esc(label.toLowerCase())}</span>
-        <span class="pt-avg"><b>${pct(good / total)}</b> · ${good} of ${total}</span>`;
-    return `<div class="pred-table">
-        <span></span><span class="k">Her chance</span><span class="k">Average for similar</span>
-        ${row("Rated 4+ after the course", r.p, r.label, ev.rated_4_plus, ev.total)}
-        ${row("Finishes the contract", f.p, f.label, ce.finished, ce.total)}
-        <span class="pt-note">Similar = rated ${ev.like_her.min_rating}+ · sample data, scored without name, age or address</span>
-      </div>`;
-  }
-
-  // Each part of the card: a small label, the plain question it answers, then the answer.
-  const looks = (label, question, body) =>
-    `<div class="looks"><div class="looks-k">${label}<span class="looks-q">${question}</span></div>${body}</div>`;
+  const people = () => [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
+  const resumeFor = (id) => data.resumes.find((r) => r.candidate_id === id);
+  const firstName = (c) => c.name.split(" ")[0];
 
   // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
   const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
 
-  // The missing skill, how many open orders it holds up, and how many did six months ago
-  // (both counted from data/open_orders.csv). No forecast.
-  function trend(t) {
-    if (!t) return "";
-    const then = t.open_six_months_ago, month = t.six_months_ago;
-    return then < t.open_now ? `up from ${then} in ${month}`
-      : then > t.open_now ? `down from ${then} in ${month}` : `same as in ${month}`;
-  }
-
-  function demandLine(c) {
-    const d = c.demand, t = trend(c.trend);
-    return d ? `<p class="looks-note">Blocks <b>${d.open_orders} open orders</b>${t ? ` · ${t}` : ""}</p>` : "";
-  }
-
-  function osaCard(c) {
-    const done = isCertified(c);  // certified: the gap is closed
-    const s = c.summary;
-    const back = `<div class="gap-line"><b>${s.avg_rating}★</b>${chip(c.completion.reason, s.early_exits ? "" : "green")}${chip(`${done ? c.of : c.has} of ${c.of} skills`)}</div>`;
-    const ahead = done
-      ? `<div class="gap-line">${chip(esc(c.missing[0]), "green pop")}${chip("Course finished", "green")}</div>`
-      : `<div class="gap-line">${chip(esc(c.missing[0]), "amber dashed")}${chip(`${c.course.weeks}-week course`)}</div>${demandLine(c)}`;
-    return `
-      <li class="card osa" data-id="${c.candidate_id}" tabindex="0" role="button" aria-label="Open ${esc(c.name)}">
-        <div class="card-head"><div class="name">${esc(c.name)}</div>
-          <span class="head-end">${done ? chip("Certified", "green pop") : ""}${resumeLink(c)}
-            <button class="fold-btn" data-fold="osa" aria-label="Fold" aria-expanded="true"><span class="chev"></span></button></span></div>
-        ${looks("Looks back", "Has she done this work?", back)}
-        ${looks("Looks forward", "Will she do well here?", predsHTML(c))}
-        ${looks("Looks ahead", done ? "What did she add?" : "What is she missing?", ahead)}
-      </li>`;
-  }
-
-  const resumeLink = (c) =>
-    `<button class="link${state.resumeOf === c.candidate_id ? " on" : ""}" data-resume="${c.candidate_id}">Résumé</button>`;
-
-  function quietCard(c, line) {
-    return `<li class="card quiet"><span class="name">${esc(c.name)}${resumeLink(c)}</span><span class="chips">${line}</span></li>`;
-  }
-
-  // New to Robert Half: what we know, and the one thing to do next. Sending is shown on this page only.
-  function newCard(c) {
-    const sent = state.sent[c.candidate_id];
-    const action = c.path !== "work_sample" ? ""
-      : sent ? `<span class="side-tab done" role="status"><span class="v">Sent</span></span>`
-      : `<button class="side-tab send" data-id="${c.candidate_id}" aria-label="Send work sample">
-           <span class="v" aria-hidden="true">Send sample</span><span class="h" aria-hidden="true">Send work sample <span>→</span></span></button>`;
-    const first = state.firstRecord[c.candidate_id];  // after "skip ahead two weeks"
-    const placed = chip(c.summary ? plural(c.summary.placements, "placement") : "Never placed");
-    const resume = chip(`${c.has} of ${c.of} on résumé`);
-    const chips = !first
-      ? chip("In database") + placed + resume + chip(sent ? "Sample sent" : "Not yet tested", "amber")
-      : placed + resume + (first.first_record
-        ? chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, "green pop")
-        : chip(`Work sample ${first.result.score} of ${first.result.out_of}`, "amber pop"));
-    return `<li class="card quiet new"><span class="name">${esc(c.name)}${resumeLink(c)}</span>${action}<span class="chips row">${chips}</span></li>`;
-  }
-
-  // Jessica's line: her record and the completion model's label.
-  function notProvenLine(c) {
-    return c.summary
-      ? `<b>${c.summary.avg_rating}★</b>${chip(plural(c.summary.early_exits, "early exit"))}${c.completion
-          ? `<span title="${esc(c.completion.reason)}">${chip(`Will finish: ${esc(c.completion.label)}`, c.completion.label === "Likely" ? "green" : "amber")}</span>` : ""}`
-      : chip(esc(c.reason));
-  }
-
-  // Marcus's one status, shown on the folded group.
-  function newStatus(c) {
+  // The verdict first: one chip per person, the same three kinds for everyone.
+  function verdict(c) {
+    if (isCertified(c)) return chip("Certified", "green pop");
+    if (data.one_skill_away.includes(c)) return chip("One skill away", "amber");
+    if (data.not_proven.includes(c)) return chip("Not a proven match");
     const first = state.firstRecord[c.candidate_id];
-    if (first) return first.first_record
-      ? chip(`First record: ${first.result.score} of ${first.result.out_of}`, "green")
-      : chip(`Work sample ${first.result.score} of ${first.result.out_of}`, "amber");
-    return chip(state.sent[c.candidate_id] ? "Sample sent" : "Not yet tested", "amber");
+    if (first) return chip(`First record: ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber");
+    return chip(state.sent[c.candidate_id] ? "Sample sent" : "New to Robert Half", state.sent[c.candidate_id] ? "amber" : "");
   }
 
-  // A quiet group: folded, it is one line with a peek at who is inside. One group is open at a time.
-  // Her card has its own fold button, so it opens without a title row above it.
-  function fold(key, title, items, card, peek) {
-    if (!items.length) return "";
-    const open = state.open === key;
-    if (open && key === "osa") return `<ul class="osa-list">${items.map(card).join("")}</ul>`;
-    return `<section class="fold${open ? " open" : ""}">
-        <button class="fold-sum" data-fold="${key}" aria-expanded="${open}"><span class="fold-title">${title}</span>
-          <span class="fold-peek">${open ? "" : items.map((c) => `<span class="fold-name">${esc(c.name)}</span>${peek(c)}`).join("")}</span>
-          <span class="chev" aria-hidden="true"></span></button>
-        ${open ? `<ul>${items.map(card).join("")}</ul>` : ""}
+  // The same four facts for every person, so the rows compare at a glance.
+  function statsHTML(c) {
+    const s = c.summary;
+    const cell = (v, k) => `<span class="stat"><b>${v}</b><i>${k}</i></span>`;
+    return `<span class="stats">
+        ${cell(s ? `${s.avg_rating}★` : "–", "Rating")}
+        ${cell(s ? `${s.placements - s.early_exits} of ${s.placements}` : "None yet", "Finished")}
+        ${cell(`${isCertified(c) ? c.of : c.has} of ${c.of}`, "Skills")}
+        ${cell(c.completion ? pct(c.completion.p) : "–", "Will finish")}</span>`;
+  }
+
+  function compareHTML() {
+    const on = state.peek || state.selected;
+    return `<section class="group">
+        <h2>Candidates <span class="count-pill">${people().length}</span></h2>
+        <ul class="rows">${people().map((c) => `
+          <li><button class="row person${on === c.candidate_id ? " on" : ""}" data-person="${c.candidate_id}">
+            <span class="person-top"><span class="row-name">${esc(c.name)}</span>${verdict(c)}</span>
+            <span class="row-meta">${esc(resumeFor(c.candidate_id).title)} · ${c.years_experience ?? resumeFor(c.candidate_id).years_experience} years</span>
+            ${statsHTML(c)}</button></li>`).join("")}
+        </ul>
+        <p class="key">Rating and Finished: Robert Half placement records. Skills: must-know skills on the résumé.
+          Will finish: chance of finishing a 6-month contract (completion model).</p>
       </section>`;
   }
-
-  const osaPeek = (c) => isCertified(c) ? chip("Certified", "green") : chip(`${pct(c.readiness.p)} likely`, "green");
 
   // Before matching: every résumé, each one click from the submitted document.
   function resumesHTML() {
@@ -220,27 +149,23 @@
     $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
     renderMust();
     const body = $("#left-body");
-    body.innerHTML = !state.on || state.analyzing ? resumesHTML()
-      : `${fold("osa", "One skill away", data.one_skill_away, osaCard, osaPeek)}
-         ${fold("np", "Not a proven match", data.not_proven, (c) => quietCard(c, notProvenLine(c)),
-           (c) => c.completion ? chip(`Will finish: ${esc(c.completion.label)}`, c.completion.label === "Likely" ? "green" : "amber") : "")}
-         ${fold("new", "New to Robert Half", data.new_to_rh, newCard, newStatus)}`;
-    body.querySelectorAll("[data-fold]").forEach((b) => b.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const key = b.dataset.fold;
-      state.open = state.open !== key ? key : key === "osa" ? null : "osa";
-      renderLeft();
-    }));
-    body.querySelectorAll(".send").forEach((b) =>
-      b.addEventListener("click", () => { state.sent[b.dataset.id] = true; renderLeft(); }));
-    body.querySelectorAll(".card.osa").forEach((el) => {
-      el.addEventListener("click", (e) => { if (!e.target.closest("[data-resume], [data-fold]")) select(el.dataset.id); });
-      el.addEventListener("keydown", (e) => {
-        if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(el.dataset.id); }
-      });
-    });
-    body.querySelectorAll("[data-resume]").forEach((b) =>
-      b.addEventListener("click", (e) => { e.stopPropagation(); openResume(b.dataset.resume); }));
+    body.innerHTML = !state.on || state.analyzing ? resumesHTML() : compareHTML();
+    body.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.person)));
+    body.querySelectorAll("[data-resume]").forEach((b) => b.addEventListener("click", () => openResume(b.dataset.resume)));
+  }
+
+  // Danielle (one skill away) opens her flow where it stands; anyone else opens beside it,
+  // without resetting her progress.
+  function choose(id) {
+    Object.assign(state, { resumeOf: null, look: "back" });
+    if (data.one_skill_away.some((c) => c.candidate_id === id)) {
+      state.peek = null;
+      if (state.selected !== id) { select(id); return; }
+    } else {
+      state.peek = id;
+    }
+    renderLeft();
+    renderPanel();
   }
 
   // ---------- Right panel ----------
@@ -252,8 +177,8 @@
   }
 
   // The steps run across the top of the panel; her name sits under them, with an optional note on the right.
-  function head(c, aside = "", steps = true) {
-    return `${steps ? stepsHTML() : ""}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
+  function head(c, aside = "") {
+    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
   }
 
   // The selected candidate's two tabs: the One Skill Away flow and the submitted résumé.
@@ -261,22 +186,111 @@
       <button role="tab" data-tab="osa" aria-selected="${on === "osa"}">One Skill Away</button>
       <button role="tab" data-tab="resume" aria-selected="${on === "resume"}">Résumé</button></div>`;
 
-  // Beat 2: the recommended next step. Why, then the three steps in order; the first is the one action.
-  function profileHTML(c, task) {
-    const d = c.demand, course = c.course;
+  // ---------- A person: verdict first, then one question per tab ----------
+  const LOOKS = [
+    ["back", "Looks back", "Record"],
+    ["forward", "Looks forward", "Success"],
+    ["ahead", "Looks ahead", "Next step"],
+    ["resume", "Résumé", "As submitted"],
+  ];
+
+  function verdictLine(c) {
+    if (data.one_skill_away.includes(c)) return `Strong record, one skill short: ${esc(c.missing[0])}`;
+    if (data.not_proven.includes(c)) return esc(c.reason);
+    const first = state.firstRecord[c.candidate_id];
+    if (first) return first.first_record ? "First record entry from the work sample. Needs a first placement." : "Work sample not passed yet.";
+    return "No Robert Half record yet. A work sample starts one.";
+  }
+
+  function personHTML(c, rec, task) {
+    const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back" || k === "resume");
+    const look = tabs.some(([k]) => k === state.look) ? state.look : "back";
+    const body = look === "forward" ? forwardHTML(c)
+      : look === "ahead" ? aheadHTML(c, task)
+      : look === "resume" ? docHTML(resumeFor(c.candidate_id))
+      : backHTML(c, rec);
+    return `<div class="p-head"><div><div class="p-name">${esc(c.name)}</div>
+          <p class="p-verdict">${verdict(c)}<span>${verdictLine(c)}</span></p></div></div>
+      <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t, sub]) =>
+        `<button role="tab" data-look="${k}" aria-selected="${k === look}"><b>${t}</b><span>${sub}</span></button>`).join("")}</div>
+      <div class="look-body">${body}</div>`;
+  }
+
+  // Looks back: the record, as numbers, then each placement.
+  function outcome(r) {
+    if (r.ended_early) return `Left at month ${r.months_worked} of ${r.contract_months}`;
+    if (r.extended) return `Finished, extended to ${r.months_worked} months`;
+    return "Finished";
+  }
+
+  function backHTML(c, rec) {
+    const q = `<h2 class="q">Has ${esc(firstName(c))} done this work?</h2>`;
+    if (!c.summary) {
+      const first = state.firstRecord[c.candidate_id], sent = state.sent[c.candidate_id];
+      const action = first
+        ? `${chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber pop")}`
+        : sent ? `${chip("Work sample sent", "amber")}<span class="hint">Graded result in two weeks</span>`
+        : c.path === "work_sample" ? `<button class="btn" id="send-sample">Send work sample</button><span class="hint">A pass becomes the first record entry.</span>` : "";
+      const note = first ? `The work sample scored ${first.result.score} of ${first.result.out_of}${first.first_record ? ", so it is the first record entry" : ""}.`
+        : `The résumé names ${c.has} of ${c.of} must-know skills, but none has been tested.`;
+      return `${q}<p class="look-note">${esc(firstName(c))} has no Robert Half placements yet. ${note}</p><div class="actions">${action}</div>`;
+    }
+    const s = c.summary;
+    const fact = (v, k) => `<div class="fact"><b>${v}</b><span>${k}</span></div>`;
+    return `${q}
+      <div class="facts">${fact(`${s.avg_rating}★`, "average client rating")}${fact(`${s.placements - s.early_exits} of ${s.placements}`, "contracts finished")}
+        ${fact(s.extensions, s.extensions === 1 ? "extension" : "extensions")}${fact(s.rehire_requests, s.rehire_requests === 1 ? "rehire request" : "rehire requests")}</div>
+      <div class="table-wrap"><table class="rec">
+        <thead><tr><th>Year</th><th>Client</th><th>Role</th><th>Outcome</th><th class="num">Rating</th></tr></thead>
+        <tbody>${rec.work_record.rows.map((r) => `<tr class="${r.ended_early ? "early" : ""}"><td class="line">${r.start_year}</td>
+          <td>${esc(r.client)}</td><td>${esc(r.role)}</td><td>${outcome(r)}</td><td class="num">${r.client_rating}</td></tr>`).join("")}</tbody>
+      </table></div>`;
+  }
+
+  // Looks forward: each model output as a bar, with a line at the average for similar contractors.
+  function meter(what, p, label, good, total) {
+    const her = Math.round(p * 100), avg = Math.round((good / total) * 100), diff = her - avg;
+    return `<div class="meter">
+        <div class="meter-top"><span class="meter-what">${what}</span><span class="meter-num"><b>${her}%</b> ${esc(label.toLowerCase())}</span></div>
+        <div class="meter-bar" role="img" aria-label="${her}%, average ${avg}%"><i style="width:${her}%"></i><s style="left:${avg}%"></s></div>
+        <p class="meter-avg">Average for similar contractors: <b>${avg}%</b> (${good} of ${total})${diff
+          ? ` · ${Math.abs(diff)} points ${diff > 0 ? "above" : "below"}` : ""}</p>
+      </div>`;
+  }
+
+  function forwardHTML(c) {
+    const r = c.readiness, f = c.completion, ev = c.evidence, ce = c.completion_evidence;
+    return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
+      ${meter("Rated 4+ by the client after learning the new skill", r.p, r.label, ev.rated_4_plus, ev.total)}
+      ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
+      <p class="fine">The dark line is the average. Similar = rated ${ev.like_her.min_rating}+ before. Sample data: the models learned from
+        ${data.scan.skill_moves} past skill moves and ${data.scan.past_contracts} past ${ce.contract_months}-month contracts, without name, age or address.</p>`;
+  }
+
+  // Looks ahead: is the missing skill in demand, and the recommended next step.
+  function aheadHTML(c, task) {
+    const t = c.trend, d = c.demand, course = c.course;
+    const max = Math.max(t?.open_now || 0, t?.open_six_months_ago || 0, 1);
+    const bar = (label, n) => `<div class="dbar"><span>${label}</span><span class="dbar-track"><i style="width:${(n / max) * 100}%"></i></span><b>${n}</b></div>`;
     const plan = [
-      [STEPS[0], `Work sample: find what the AI matched wrong in ${task.rows.length} lines`],
-      [STEPS[1], `${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half`],
-      [STEPS[2], "Live retest with a recruiter, then the badge"],
+      `${STEPS[0]}: work sample, ${task.rows.length} lines`,
+      `${STEPS[1]}: the ${course.weeks}-week course`,
+      `${STEPS[2]}: live retest with a recruiter`,
     ];
-    return `${head(c, "", false)}
-      <div class="next">
-        <p class="next-k">Recommended next step</p>
-        <h2 class="next-title">Test ${esc(c.name.split(" ")[0])} on ${esc(c.missing[0])}</h2>
-        <p class="next-why">She has ${c.has} of ${c.of} must-know skills.${d ? ` The missing one holds up <b>${d.open_orders} open orders</b>.` : ""}</p>
-        <ol class="plan">${plan.map(([t, s], i) =>
-          `<li><span class="step-num">${i + 1}</span><span><b>${t}</b><span>${s}</span></span></li>`).join("")}</ol>
-        <button class="btn" id="test-gap">${STEPS[0]}</button>
+    return `<h2 class="q">What should ${esc(firstName(c))} learn next?</h2>
+      <div class="ahead">
+        ${t ? `<div class="demand-box"><p class="k2">Open orders that need ${esc(c.missing[0])}</p>
+          ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}
+          <p class="fine">Counted from open orders by the date each opened.</p></div>` : ""}
+        <div class="next">
+          <p class="next-k">Recommended next step</p>
+          <p class="next-gap">Skill gap ${chip(esc(c.missing[0]), "amber dashed")}</p>
+          <h3 class="next-title">${esc(course.course)}</h3>
+          <p class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</p>
+          ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders} open orders</b> that need it, this one included.</p>` : ""}
+          <ol class="plan">${plan.map((x, i) => `<li><span class="step-num">${i + 1}</span>${x}</li>`).join("")}</ol>
+          <button class="btn" id="test-gap">${STEPS[0]}</button>
+        </div>
       </div>`;
   }
 
@@ -385,7 +399,15 @@
     if (state.analyzing) return;   // analyze() owns the panel while it runs
     if (state.resumeOf) {
       panel.className = "panel";
-      panel.innerHTML = resumeDocHTML(data.resumes.find((r) => r.candidate_id === state.resumeOf));
+      panel.innerHTML = resumeDocHTML(resumeFor(state.resumeOf));
+      return;
+    }
+    if (state.peek) {
+      const p = byId(state.peek);
+      const rec = p.summary ? await get(`/candidate/${p.candidate_id}`) : null;
+      panel.className = "panel";
+      panel.innerHTML = personHTML(p, rec, null);
+      $("#send-sample")?.addEventListener("click", () => { state.sent[p.candidate_id] = true; renderPanel(); renderLeft(); });
       return;
     }
     const c = state.selected && byId(state.selected);
@@ -396,8 +418,9 @@
     }
     panel.className = "panel";
     if (state.stage === "profile") {
-      panel.innerHTML = profileHTML(c, await get(`/worksample/${c.candidate_id}`));
-      $("#test-gap").addEventListener("click", testGap);
+      const [rec, task] = await Promise.all([get(`/candidate/${c.candidate_id}`), get(`/worksample/${c.candidate_id}`)]);
+      panel.innerHTML = personHTML(c, rec, task);
+      $("#test-gap")?.addEventListener("click", testGap);
     } else if (state.stage === "sample") {
       const [task, grade] = await Promise.all([get(`/worksample/${c.candidate_id}`), get(`/grade/${c.candidate_id}`)]);
       panel.innerHTML = sampleHTML(c, task, grade);
@@ -414,7 +437,7 @@
     state.on = on;
     $("#osa-toggle").setAttribute("aria-checked", String(on));
     Object.assign(state, { selected: null, stage: "idle", graded: false, courseCompleted: false, certified: null,
-                           firstRecord: {}, resumeOf: null, open: "osa" });
+                           firstRecord: {}, resumeOf: null, peek: null, look: "back", sent: {} });
     if (on) { analyze(); return; }
     run++;
     state.analyzing = false;
@@ -522,6 +545,7 @@
     if (data.one_skill_away.length) {
       state.selected = data.one_skill_away[0].candidate_id;
       state.stage = "profile";
+      state.look = "back";
     }
     renderStatus();
     renderLeft();
@@ -530,7 +554,7 @@
 
   function select(id) {
     if (state.selected === id) return;
-    Object.assign(state, { selected: id, stage: "profile", graded: false, courseCompleted: false, certified: null, firstRecord: {} });
+    Object.assign(state, { selected: id, stage: "profile", look: "back", peek: null, graded: false, courseCompleted: false, certified: null, firstRecord: {} });
     renderStatus();
     renderLeft();
     renderPanel();
@@ -578,20 +602,24 @@
     state.stage = "certified";
     await renderPanel();      // the badge
     await wait(STAGGER_MS);
-    state.open = "osa";       // her card, open for the closing frame
     renderLeft();             // the count goes to 1, her pill, the sixth chip
     await wait(STAGGER_MS);
     renderStatus();           // Filled, last
   }
 
-  // ---------- The submitted résumé, as a tab in the panel ----------
+  // ---------- The submitted résumé ----------
+  // On its own (before matching, or beside the later beats) and as the Résumé tab of a person.
   function resumeDocHTML(r) {
     const mine = state.selected === r.candidate_id && state.stage !== "idle";  // her One Skill Away tab is beside it
-    const shown = r.jobs.slice(0, 6);
     return `<div class="p-head doc-head"><div><div class="p-name">${esc(r.name)}</div>
           <p class="doc-meta">Submitted résumé · ${esc(r.title)} · ${r.years_experience} years</p></div>
         <div class="p-aside">${mine ? tabsHTML("resume") : `<button class="btn ghost" data-close>Close</button>`}</div></div>
-      <div class="doc">
+      ${docHTML(r)}`;
+  }
+
+  function docHTML(r) {
+    const shown = r.jobs.slice(0, 6);
+    return `<div class="doc">
         <div class="doc-col">
           <h3 class="doc-k">Summary</h3><p class="doc-summary">${esc(r.summary)}</p>
           <h3 class="doc-k">Highlights</h3><ul class="doc-points">${r.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
@@ -613,8 +641,12 @@
   }
 
   $("#panel").addEventListener("click", (e) => {
+    const look = e.target.closest("[data-look]");
     const tab = e.target.closest("[data-tab]");
-    if (tab) {
+    if (look) {
+      state.look = look.dataset.look;
+      renderPanel();
+    } else if (tab) {
       state.resumeOf = tab.dataset.tab === "resume" ? state.selected : null;
       renderPanel();
       renderLeft();

@@ -46,6 +46,6 @@ The tests never call the network.
 - `skills.py`: the skill alias table and the gap table
 - `scripts/`: `make_transitions.py`, `train.py`, `make_placement_history.py`, `train_completion.py`, `make_cache.py` (dev only)
 - `data/`: order, résumés, placements, transitions, placement history, dated open orders, courses, both models, cache, saved answers
-- `templates/`, `public/static/`: the page (résumés, the analysis, her card, the recommended next step)
+- `templates/`, `public/static/`: the page (résumés, the analysis, the comparison list, Looks back / forward / ahead, the next step)
 - `tests/`: one file per area; `test_explain.py` covers the résumé cards, analysis counts and averages
 - `SPEC.md`: what the demo shows and why

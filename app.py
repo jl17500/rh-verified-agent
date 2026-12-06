@@ -21,7 +21,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 from grading import CACHE_DIR, load_cached
 from matching import certify_rule, find, first_record_entry, load_candidates, load_order, order_value, resume_card
-from predict import load_model
+from predict import load_completion_model, load_model
 from record import load_placements, work_record
 
 BADGE = "Robert Half Certified"
@@ -76,10 +76,12 @@ def _page_data() -> dict:
     skip_ahead_to = (date.today() + SKIP_AHEAD).isoformat()
     candidates = load_candidates()
     # What each résumé alone says (the résumé tab), and what the analysis counts: the résumés
-    # matching searches, the placement rows it checks, the skill moves the readiness model learned from.
+    # matching searches, the placement rows it checks, the skill moves the readiness model learned from,
+    # and the past contracts the completion model learned from.
     resumes = [resume_card(c, order["must_know"]) for c in candidates]
     scan = {"contractors": len(candidates), "placement_records": len(load_placements()),
-            "skill_moves": load_model()["training_rows"]}
+            "skill_moves": load_model()["training_rows"],
+            "past_contracts": load_completion_model()["training_rows"]}
     return {"order": order, "order_value": order_value(order), "skip_ahead_to": skip_ahead_to,
             "resumes": resumes, "scan": scan, "status": result["status"], **result}
 
