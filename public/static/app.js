@@ -7,7 +7,7 @@
   const CAPTION_MS = 1200;
   const STAGGER_MS = 333;   // ending: badge, then the count, then Filled
   const ANSWER_MIN = 18;    // demo: how long her saved answer took
-  const STEP_MS = 750;      // each step of the analysis (~3 s in all)
+  const STEP_MS = 650;      // each step of the analysis (~3 s in all)
   const state = {
     on: false,           // "One skill away" toggle
     analyzing: false,    // the analysis runs in the panel after the toggle
@@ -90,22 +90,21 @@
   // model's; the average and its count come straight from the data (sample data).
   function predsHTML(c) {
     const r = c.readiness, f = c.completion, ev = c.evidence, ce = c.completion_evidence;
-    const row = (what, p, label, good, total, tip) => `
+    const row = (what, p, label, good, total) => `
         <span class="pt-what">${what}</span>
         <span class="pt-her"><b>${pct(p)}</b> ${esc(label.toLowerCase())}</span>
-        <span class="pt-avg" title="${tip}"><b>${pct(good / total)}</b> · ${good} of ${total}</span>`;
+        <span class="pt-avg"><b>${pct(good / total)}</b> · ${good} of ${total}</span>`;
     return `<div class="pred-table">
-        <span></span><span class="k">Her score</span><span class="k">Average, similar contractors</span>
-        ${row("Rated 4+ after the course", r.p, r.label, ev.rated_4_plus, ev.total,
-          `Contractors rated ${ev.like_her.min_rating}+ with a related skill, rated 4.0+ after learning a new one`)}
-        ${row("Will finish the contract", f.p, f.label, ce.finished, ce.total,
-          `${ce.contract_months}-month contracts taken by contractors rated ${ce.min_rating}+, finished`)}
+        <span></span><span class="k">Her chance</span><span class="k">Average for similar</span>
+        ${row("Rated 4+ after the course", r.p, r.label, ev.rated_4_plus, ev.total)}
+        ${row("Finishes the contract", f.p, f.label, ce.finished, ce.total)}
+        <span class="pt-note">Similar = rated ${ev.like_her.min_rating}+ · sample data, scored without name, age or address</span>
       </div>`;
   }
 
-  // A small label over each part of the card.
-  const looks = (label, body, aside = "") =>
-    `<div class="looks"><div class="looks-k"><span>${label}</span>${aside}</div>${body}</div>`;
+  // Each part of the card: a small label, the plain question it answers, then the answer.
+  const looks = (label, question, body) =>
+    `<div class="looks"><div class="looks-k">${label}<span class="looks-q">${question}</span></div>${body}</div>`;
 
   // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
   const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
@@ -136,9 +135,9 @@
         <div class="card-head"><div class="name">${esc(c.name)}</div>
           <span class="head-end">${done ? chip("Certified", "green pop") : ""}${resumeLink(c)}
             <button class="fold-btn" data-fold="osa" aria-label="Fold" aria-expanded="true"><span class="chev"></span></button></span></div>
-        ${looks("Looks back", back)}
-        ${looks("Looks forward", predsHTML(c), `<span class="fine">Sample data · scored without name, age or address</span>`)}
-        ${looks("Looks ahead", ahead)}
+        ${looks("Looks back", "Has she done this work?", back)}
+        ${looks("Looks forward", "Will she do well here?", predsHTML(c))}
+        ${looks("Looks ahead", done ? "What did she add?" : "What is she missing?", ahead)}
       </li>`;
   }
 
@@ -253,8 +252,8 @@
   }
 
   // The steps run across the top of the panel; her name sits under them, with an optional note on the right.
-  function head(c, aside = "") {
-    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
+  function head(c, aside = "", steps = true) {
+    return `${steps ? stepsHTML() : ""}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
   }
 
   // The selected candidate's two tabs: the One Skill Away flow and the submitted résumé.
@@ -262,25 +261,22 @@
       <button role="tab" data-tab="osa" aria-selected="${on === "osa"}">One Skill Away</button>
       <button role="tab" data-tab="resume" aria-selected="${on === "resume"}">Résumé</button></div>`;
 
-  // The gap as a tile with the one action, beside what the test is.
+  // Beat 2: the recommended next step. Why, then the three steps in order; the first is the one action.
   function profileHTML(c, task) {
-    const n = c.demand?.open_orders;
-    return `${head(c)}
-      <div class="tile-row">
-        <div class="hero-tile">
-          <p class="tile-kicker">Missing skill</p>
-          <h2 class="tile-title">${esc(c.missing[0])}</h2>
-          <p class="tile-sub">${c.course.weeks}-week course</p>
-          <div class="tile-foot">
-            ${n ? `<div class="tile-stat"><b>${n}</b><span>open orders blocked</span></div>` : "<span></span>"}
-            <button class="btn" id="test-gap">Test the gap</button>
-          </div>
-        </div>
-        <div class="side-tile">
-          <p class="tile-kicker">Work sample</p>
-          <h3 class="tile-title">Find what the AI matched wrong</h3>
-          <div class="tile-foot"><div class="tile-stat"><b>${task.rows.length}</b><span>AI-matched lines</span></div></div>
-        </div>
+    const d = c.demand, course = c.course;
+    const plan = [
+      [STEPS[0], `Work sample: find what the AI matched wrong in ${task.rows.length} lines`],
+      [STEPS[1], `${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half`],
+      [STEPS[2], "Live retest with a recruiter, then the badge"],
+    ];
+    return `${head(c, "", false)}
+      <div class="next">
+        <p class="next-k">Recommended next step</p>
+        <h2 class="next-title">Test ${esc(c.name.split(" ")[0])} on ${esc(c.missing[0])}</h2>
+        <p class="next-why">She has ${c.has} of ${c.of} must-know skills.${d ? ` The missing one holds up <b>${d.open_orders} open orders</b>.` : ""}</p>
+        <ol class="plan">${plan.map(([t, s], i) =>
+          `<li><span class="step-num">${i + 1}</span><span><b>${t}</b><span>${s}</span></span></li>`).join("")}</ol>
+        <button class="btn" id="test-gap">${STEPS[0]}</button>
       </div>`;
   }
 
@@ -338,7 +334,7 @@
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>
            <div class="course">
-             <div><div class="course-title">${esc(course.course)}</div>
+             <div><div class="course-title">Next step: ${esc(course.course)}</div>
                <div class="course-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div></div>
              <button class="btn ghost" id="skip">Demo: skip ahead two weeks</button>
            </div>`
@@ -441,10 +437,14 @@
       people,
       steps: [
         { text: `Searching ${data.scan.contractors} contractors`, count: 0,
+          sub: `Reading each résumé for the ${data.order.must_know.length} must-know skills`,
           status: (c) => [`${resume(c).skills.length} of ${resume(c).of} skills on résumé`, ""] },
-        { text: "Checking Robert Half placement records", count: 1, status: (c) => [record(c), ""] },
-        { text: "Finding who's one skill short", status: verdict },
+        { text: "Checking Robert Half placement records", count: 1, status: (c) => [record(c), ""],
+          sub: `${data.scan.placement_records} past placements: ratings and finished contracts` },
+        { text: "Finding who's one skill short", status: verdict,
+          sub: `Strong placement record and ${data.order.must_know.length - 1} of ${data.order.must_know.length} skills` },
         { text: `Predicting who can learn it (trained on ${data.scan.skill_moves} past skill moves)`, count: 2,
+          sub: d ? `Comparing ${d.name.split(" ")[0]} with ${d.evidence.total} similar contractors` : "",
           status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdict(c) },
       ],
       counters: [
@@ -483,7 +483,8 @@
       <div class="an-counters">${plan.counters.map(([, label], i) =>
         `<div class="an-counter"><b id="an-c${i}">0</b><span>${label}</span></div>`).join("")}</div>
       <div class="an-cols">
-        <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>${esc(s.text)}</li>`).join("")}</ol>
+        <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
+          <span><span class="st-t">${esc(s.text)}</span><span class="st-s">${esc(s.sub)}</span></span></li>`).join("")}</ol>
         <ul class="an-people">${plan.people.map((c) => `<li><span class="an-name">${esc(c.name)}</span>
           <span class="an-status" id="an-p-${c.candidate_id}">Queued</span></li>`).join("")}</ul>
       </div>`;
@@ -511,7 +512,7 @@
       }
     }
     $("#an-step").textContent = "Done";
-    await wait(500);
+    await wait(700);
     if (me === run) finishAnalysis();
   }
 

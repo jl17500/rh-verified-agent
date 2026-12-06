@@ -26,16 +26,40 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    reads "0 proven matches" on one line, with the toggle inside it; at the end it turns green
    ("1 proven match") and a green "$57K order filled" label appears beside the job title. The empty panel shows the stakes: "No proven contractor has
    all 6 skills" and "$57K order value" (bill rate × 40 h × 52 / 12 × months, from job_order.json;
-   computed once on the server).
-2. 6-14s. The recruiter turns on "One skill away". Danielle Okafor appears: rated 4.8/5,
-   has 5 of 6 skills. The dashed missing chip reads
-   "AI-assisted reconciliation · blocks N orders · up from P in June" (N and P counted from
-   open_orders.csv by date; "same as in June" or "down from P in June" if that is what the
-   file gives; no forecast). Under it, two cells side by side, each a model output:
-   "73% likely / Rated 4+ after the course / 27 of 43 like her did" (readiness) and
-   "94% likely / Will finish the contract / Finished 9 of 9 contracts" (completion), then
-   "Sample data · scored without name, age or address". Both numbers and labels are whatever
-   the models return.
+   computed once on the server). Before the toggle the left column lists the 3 résumés
+   ("Résumés"), each one click from the submitted résumé, under the line "Every résumé looks
+   qualified, but matching finds 0 proven contractors." The header's top right reads "Class
+   project · not affiliated with Robert Half".
+2. 6-14s. The recruiter turns on "One skill away". The panel shows the analysis for about 3 s
+   (Skip ends it): a progress bar, four counters (résumés read, placement records checked, past
+   skill moves compared, similar contractors found), one status line per candidate, and four
+   steps, each with a plain subtitle:
+   "Searching P contractors" / "Reading each résumé for the 6 must-know skills";
+   "Checking Robert Half placement records" / "R past placements: ratings and finished contracts";
+   "Finding who's one skill short" / "Strong placement record and 5 of 6 skills";
+   "Predicting who can learn it (trained on N past skill moves)" / "Comparing Danielle with S
+   similar contractors". P = résumé files (3), R = placements.csv rows, N = transitions.csv rows
+   (= model.json training_rows), S = her evidence total.
+   Then Danielle Okafor's card. Three parts, each a small label and the plain question it answers:
+   - "Looks back · Has she done this work?": 4.8★, "Finished 9 of 9 contracts", "5 of 6 skills".
+   - "Looks forward · Will she do well here?": a small table, "Her chance" against "Average for
+     similar": "Rated 4+ after the course: 73% likely | 63% · 27 of 43" (readiness) and
+     "Finishes the contract: 94% likely | 90% · 43 of 48" (completion), then "Similar = rated
+     4.5+ · sample data, scored without name, age or address". Her numbers and labels are
+     whatever the models return; each average is counted from the file the model learned from
+     (transitions.csv rows with had_adjacent_skill = 1 and rating >= 4.5; placement_history.csv
+     6-month rows with rating >= 4.5).
+   - "Looks ahead · What is she missing?": the dashed chip "AI-assisted reconciliation" and
+     "2-week course", then "Blocks N open orders · up from P in June" (N and P counted from
+     open_orders.csv by date; "same as" or "down from" if that is what the file gives; no
+     forecast).
+   The panel shows "Recommended next step": "Test Danielle on AI-assisted reconciliation",
+   why ("She has 5 of 6 must-know skills. The missing one holds up 14 open orders."), then the
+   plan in order: 1 Test the gap (work sample, 8 lines), 2 Close the gap (course, 2 weeks, $450,
+   paid by Robert Half), 3 Certify (live retest with a recruiter), and the button "Test the gap".
+   The other groups ("Not a proven match", "New to Robert Half") are folded to one line each;
+   one group is open at a time, and her card folds too. "Résumé" on any card opens the
+   submitted résumé in the panel, as a second tab beside "One Skill Away" for her.
    With her selected, the header chips read "5 of 6": a tick on the five she has, the sixth dashed.
    It counts every transitions.csv row, all skill moves (the data the model learned from), with
    had_adjacent_skill = 1 and avg_rating_before >= 4.5; N and M are read from the file (not set
@@ -47,7 +71,7 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    (12,500, CAD) is in the row's colour.
    Each flagged row says why in a few words, read from the row: "Off by $100", "Duplicate
    invoice", "Wrong vendor", "Missed: USD matched to CAD". Graded result: "3 of 4. Missed the
-   intercompany mismatch, covered in week 1 of the course." Course card: "AI-assisted
+   intercompany mismatch, covered in week 1 of the course." Course card: "Next step: AI-assisted
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
 4. 22-30s. Caption "Two weeks later". Three ticks: "Work sample / Scored 3 of 4", "Course /
    Finished the 2-week course" and "Live retest with recruiter / Passed: caught the intercompany
@@ -186,6 +210,9 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   dates the badge. "Two weeks later" is a demo control on the page that sets course_completed; label
   it "Demo: skip ahead two weeks".
 - A page reload always starts from the beginning. Nothing is certified on load.
+- The page data also carries resumes (per candidate: name, title, years, summary paragraph,
+  first two bullets, must-know skills named on the résumé, jobs; all read from the résumé
+  files) and scan (résumé files, placements.csv rows, model training rows) for the analysis.
 
 ## 7. Page
 
@@ -193,18 +220,21 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   during the 4 beats.
 - Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title, then "Must know" and the 6 chips
   (one line at 1440). No status pill and no disclaimer line.
-- Left: the proven-matches count, then the "One skill away" toggle (large, labelled), then the list.
-  Below: "Not a proven match" (Jessica) and "New to Robert Half" (Marcus).
-- Right panel for the selected candidate: a peach tile with the missing skill, the orders it
-  blocks and "Test the gap", beside a tile for the work sample -> work sample table (one line
-  per row) + answer + graded result -> course card holding "Demo: skip ahead two weeks" ->
-  Certify -> badge and the two closing tiles.
+- Left: the proven-matches count, then the "One skill away" toggle (large, labelled), then the
+  résumés (before the toggle) or the groups (after): one skill away, "Not a proven match"
+  (Jessica), "New to Robert Half" (Marcus). One group open at a time.
+- Right panel: the analysis, then for the selected candidate the recommended next step (a peach
+  tile: why, the three steps, "Test the gap") -> work sample table (one line per row) + answer +
+  graded result -> course card holding "Demo: skip ahead two weeks" -> Certify -> badge and the
+  two closing tiles. A "Résumé" tab shows the submitted résumé in the same panel.
+- Plain over clever: every section says what it answers in words; no number depends on a
+  tooltip or hover to make sense.
 - Type: Figtree, body 16px at weight 450, display sizes at 500. Read from the back of a room:
   nothing under 14px except the fine print. No outlines on cards or tiles.
 - Alignment: text is left-aligned; items in a row are centred on each other. In the panel, a
-  numbered stepper (1 Test the gap, 2 Close the gap, 3 Certify) runs across the top, her name
-  sits under it, and each beat's content starts right under the name. The beat 2 tiles grow to
-  the bottom of the panel.
+  numbered stepper (1 Test the gap, 2 Close the gap, 3 Certify) runs across the top from beat 3
+  on (in beat 2 the same three steps are the plan), her name sits under it, and each beat's
+  content starts right under the name.
 - Under 768px: one column, everything stacks, toggle on its own row. Check at 375x812.
 
 ## 8. Tests (pytest, one command, all pass, no network)
@@ -227,6 +257,10 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   57,200. The page data's skip_ahead_to is today + 14 days. Marcus's first record matches
   first_record_entry() on his cached score, he misses a different error than Danielle, and
   certify still refuses him.
+- Each résumé card's summary, highlights, skills and jobs match the résumé file. The scan counts
+  equal the résumé files (3), placements.csv rows and transitions.csv rows (= model.json
+  training_rows). Both averages are recounted from their CSVs: 27 of 43 and 43 of 48. The page
+  says "Class project · not affiliated with Robert Half" and never "verified".
 - Cached work sample has exactly 4 planted errors, one intercompany; the cached grade for
   Danielle's answer is 3 of 4 with intercompany missed and mapped to week 1.
 - Invalid LLM output is rejected and never saved; a made-up quote, or one that does not name

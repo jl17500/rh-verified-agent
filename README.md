@@ -39,12 +39,13 @@ The tests never call the network.
 ## Files
 
 - `app.py`: Flask server (stateless; replays the cache)
-- `matching.py`: proven match, one skill away, not proven, new to Robert Half; the certify rule
+- `matching.py`: proven match, one skill away, not proven, new to Robert Half; the certify rule; résumé cards
 - `record.py`: work record and the record bar
 - `predict.py`: readiness and completion scores, evidence line and reasons, in plain Python
 - `grading.py`: checks on LLM output, quote verification and scoring
 - `skills.py`: the skill alias table and the gap table
 - `scripts/`: `make_transitions.py`, `train.py`, `make_placement_history.py`, `train_completion.py`, `make_cache.py` (dev only)
 - `data/`: order, résumés, placements, transitions, placement history, dated open orders, courses, both models, cache, saved answers
-- `templates/`, `public/static/`: the page
+- `templates/`, `public/static/`: the page (résumés, the analysis, her card, the recommended next step)
+- `tests/`: one file per area; `test_explain.py` covers the résumé cards, analysis counts and averages
 - `SPEC.md`: what the demo shows and why

@@ -128,7 +128,11 @@ h1, h2, h3, p { margin: 0; }
 .an-status.amber { color: var(--amber); font-weight: 600; }
 .an-status.green { color: var(--green); font-weight: 600; }
 .scan-steps { display: grid; gap: 18px; }
-.scan-steps li { display: flex; align-items: center; gap: 14px; font-size: 19px; line-height: 1.3; color: var(--ink-3); transition: color .2s; }
+.scan-steps li { display: flex; align-items: flex-start; gap: 14px; font-size: 19px; line-height: 1.3; color: var(--ink-3); transition: color .2s; }
+.st-t, .st-s { display: block; }
+.st-s { margin-top: 2px; font-size: 15px; color: var(--ink-3); }
+.scan-steps li.on .st-s, .scan-steps li.ok .st-s { color: var(--ink-2); }
+.scan-steps .dot, .scan-steps svg { margin-top: 2px; }
 .scan-steps li.on, .scan-steps li.ok { color: var(--ink); }
 .scan-steps .dot { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--line-strong); }
 .scan-steps li.on .dot { border-color: var(--action); border-top-color: transparent; animation: spin .7s linear infinite; }
@@ -218,7 +222,8 @@ h1, h2, h3, p { margin: 0; }
 
 /* Card sections: Looks back / Looks forward / Looks ahead */
 .looks { margin-top: 10px; }
-.looks-k { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.looks-k { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.looks-q { font-size: 15px; font-weight: 600; color: var(--ink); }
 .looks-k .fine { margin: 0; font-weight: 450; }
 .looks .gap-line { margin-top: 4px; }
 .looks-note { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
@@ -234,6 +239,7 @@ h1, h2, h3, p { margin: 0; }
 .pt-her, .pt-avg { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
 .pt-her b { font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
 .pt-avg b { font-size: 17px; font-weight: 500; color: var(--ink); }
+.pt-note { grid-column: 1 / -1; margin-top: 2px; font-size: 13px; color: var(--ink-3); }
 
 .fine { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
 
@@ -323,6 +329,20 @@ h1, h2, h3, p { margin: 0; }
 .tile-foot { margin-top: auto; padding-top: 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .tile-stat b { display: block; font-size: 64px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
 .tile-stat span { display: block; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+
+/* Beat 2: the recommended next step */
+.next { display: flex; flex-direction: column; gap: 12px; padding: 28px 32px; border-radius: 20px; background: var(--peach); }
+.next-k { font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.next-title { font-size: 40px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+.next-why { font-size: 19px; }
+.next-why b { font-weight: 600; color: var(--amber); }
+.plan { display: grid; gap: 8px; margin-top: 6px; }
+.plan li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border-radius: 14px; background: rgba(255, 255, 255, .65); }
+.plan .step-num { flex-shrink: 0; margin-top: 1px; color: var(--ink-2); }
+.plan li:first-child .step-num { background: var(--action); border-color: var(--action); color: var(--surface); }
+.plan b { display: block; font-size: 18px; font-weight: 600; }
+.plan li > span > span { display: block; font-size: 16px; color: var(--ink-2); }
+.next .btn { align-self: flex-start; margin-top: 8px; }
 
 /* Buttons */
 .btn {
