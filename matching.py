@@ -277,7 +277,9 @@ def find(order: dict | None = None, candidates: list[dict] | None = None,
         if not ok:
             result["not_proven"].append({**entry, "reason": reason})
         elif not missing:
-            result["proven"].append({**entry, "reason": reason})
+            # Looks forward for a proven match is only the completion bar and its average.
+            result["proven"].append({**entry, "reason": reason, "completion_evidence": completion_evidence(
+                {"avg_rating_before": summary["avg_rating"]}, history, completion_model["contract_months"])})
         elif course:
             gap = GAPS.get(missing[0])
             features = {"avg_rating_before": summary["avg_rating"],

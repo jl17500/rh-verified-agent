@@ -300,3 +300,20 @@ def test_certifying_danielle_leaves_o_001_open_because_rachel_fills_it(client):
     body = client.post(f"/certify/{DANIELLE}", json={"course_completed": True}).get_json()
     assert body["certified"] is True and body["order_status"] == "Open"
     assert body["qualifies_for"] == DEMAND["O-001"][1]
+
+
+def test_rachels_looks_forward_line_is_recounted_from_placement_history(results):
+    [rachel] = results["O-001"]["proven"]
+    ce = rachel["completion_evidence"]
+    rows = [r for r in _rows("placement_history.csv")
+            if int(r["contract_months"]) == 6 and float(r["avg_rating_before"]) >= ce["min_rating"]]
+    assert ce["min_rating"] == 4.5
+    assert (ce["finished"], ce["total"]) == (sum(int(r["finished"]) for r in rows), len(rows)) == (43, 48)
+
+
+def test_page_entries_carry_the_pronoun_from_candidates_csv(client):
+    pronouns = load_pronouns()
+    for oid, job in _page(client)["jobs"].items():
+        for g in ("proven", "one_skill_away", "not_proven", "new_to_rh"):
+            for e in job[g]:
+                assert e["pron"] == pronouns[e["candidate_id"]], (oid, e["candidate_id"])

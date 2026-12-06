@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalentNext · One Skill Away</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+/* One Skill Away. Calm portal style: cream frame, white panels, deep green ink, peach and lime accents.
+   Sized to be read from the back of a room: nothing under 14px except the fine print (13px).
+   Type 13 / 14 / 15 / 16 / 18 / 22 / 32 / 44 / 64. Spacing 4 / 8 / 12 / 16 / 20 / 24 / 28 / 40.
+   Alignment: all text is left-aligned. Items in a row are centred on each other vertically.
+   Layout: full-width bands stacked top to bottom (the order, the candidates, one detail band);
+   never two boxes side by side. Fits 1440x900 with no scroll. */
+:root {
+  --bg: #F4EDE4;
+  --surface: #FFFFFF;
+  --rail: #EDE8E1;
+  --fill: #EEF0EC;
+  --line: #E9E3DA;
+  --line-strong: #D3CABD;
+  --ink: #173D35;
+  --ink-2: #4D615B;
+  --ink-3: #7A8580;
+  --action: #1D4A40;
+  --action-hover: #276054;
+  --green: #1F7A57;
+  --green-bg: #DDEFE5;
+  --green-row: #F2F8F4;
+  --red: #B2402A;
+  --red-bg: #FBE4DC;
+  --red-row: #FDF2ED;
+  --amber: #A9521C;
+  --amber-bg: #FCE4D3;
+  --peach: #F8C5A2;
+  --lime: #DCE873;
+  --sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --inset: 24px; /* left text inset of every card and tile */
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; font-weight: 450; line-height: 1.45;
+  display: flex; flex-direction: column; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+
+[hidden] { display: none !important; }
+
+/* ---------- App bar: product name, where you are, the class-project note ---------- */
+.appbar { display: flex; align-items: center; gap: 24px; height: 48px; margin: 0 40px; border-bottom: 1px solid var(--line-strong); color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.crumb { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.crumb:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.crumb[aria-current="page"] { color: var(--ink); cursor: default; text-decoration: none; }
+.crumb-here { color: var(--ink); font-weight: 500; }
+.crumb-here::before { content: "/"; margin-right: 8px; color: var(--ink-3); }
+.tag { margin-left: auto; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
+/* ---------- Header: the order ---------- */
+.top { display: flex; flex-direction: column; padding: 12px 40px 0; }
+
+/* ---------- The candidates band: one row per person, the same columns for everyone ---------- */
+.band { background: var(--surface); border-radius: 22px; padding: 12px 24px 12px; min-width: 0; }
+.band-head { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.band-head h2, .cands-line h2 { font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.band-head .link { margin-left: auto; }
+.search {
+  width: 300px; height: 36px; margin-left: auto; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--surface); font: inherit; font-size: 15px; color: var(--ink);
+}
+.search::placeholder { color: var(--ink-3); }
+.search:focus { outline: 2px solid var(--action); outline-offset: 1px; border-color: transparent; }
+.band-head .search + .link { margin-left: 0; }
+.rows { display: grid; gap: 2px; }
+.crow {
+  display: grid; grid-template-columns: 200px 190px minmax(0, 1fr) 70px; align-items: center; gap: 16px; width: 100%;
+  min-height: 44px; padding: 2px 12px; border: 1.5px solid transparent; border-radius: 12px;
+  background: none; text-align: left; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.crow:hover { background: var(--fill); }
+.crow[aria-current="true"] { background: var(--fill); border-color: var(--action); }
+.crow:focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
+.c-name { font-size: 18px; font-weight: 500; white-space: nowrap; }
+.c-text { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.no-match { padding: 10px 12px; font-size: 15px; color: var(--ink-3); }
+.c-status { font-size: 15px; color: var(--ink-3); animation: pop .35s ease-out both; }
+.c-status.amber { color: var(--amber); font-weight: 600; }
+.c-status.green { color: var(--green); font-weight: 600; }
+.c-go { justify-self: end; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.cands.folded { padding: 8px 16px 8px 24px; }
+.cands-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cands-line h2 { margin-right: 8px; }
+.c-pick { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: 16px; font-weight: 500; }
+.c-pick:hover { background: var(--fill); }
+.c-pick[aria-current="true"] { font-weight: 700; background: var(--fill); }
+/* After the analysis: the one-skill-away row is the one to open */
+.crow.pick { background: var(--peach); }
+.crow.pick:hover { background: #F5B78D; }
+.cands-line .link { margin-left: auto; }
+.link { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+
+/* ---------- The first screen: open orders ---------- */
+.orow { grid-template-columns: 64px minmax(0, 1fr) 180px 100px 110px 140px 70px; min-height: 33px; padding: 0 12px; cursor: default; }
+.orow .num { justify-self: end; font-variant-numeric: tabular-nums; }
+.ohead { white-space: nowrap; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line); border-radius: 0; }
+.o-proven { font-size: 16px; font-weight: 600; color: var(--ink-3); }
+.o-proven.some { color: var(--green); }
+.orow:hover { background: none; }
+.orow .c-name { font-size: 16px; font-weight: 450; }
+.orow .c-text { font-size: 15px; }
+.orow.open { cursor: pointer; background: var(--peach); }
+.orow.open:hover { background: #F5B78D; }
+.orow.open .c-name { font-weight: 600; }
+.orow.open .c-go { color: var(--ink); font-weight: 600; }
+.o-id { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-3); }   /* sans: the O of O-001 never reads as a zero */
+
+/* Before matching: the one action that runs the model, under the résumés */
+.run-bar { margin: 12px 0 4px; }
+.run-bar .btn { width: 100%; height: 48px; font-size: 17px; }
+
+/* ---------- The submitted résumé, as a tab in the panel ---------- */
+.p-aside { display: flex; align-items: center; gap: 16px; }
+/* The résumé: a round icon beside the Looks; dark while the résumé is open */
+.doc-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s; }
+.doc-btn:hover { color: var(--ink); background: var(--line); }
+.doc-btn[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; }
+.doc-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.p-aside .doc-btn { width: 36px; height: 36px; }
+.x-btn { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; }
+.x-btn:hover { background: var(--fill); color: var(--ink); }
+.x-btn:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.doc-head { align-items: flex-start; margin-top: 0; }
+.doc-meta { margin-top: 4px; font-size: 16px; color: var(--ink-2); }
+.doc { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; margin-top: 24px; animation: rise .35s ease-out both; }
+.doc-col { display: flex; flex-direction: column; gap: 10px; }
+.doc-k { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink-3); }
+.doc-k:first-child { margin-top: 0; }
+.doc-summary { font-size: 18px; line-height: 1.5; }
+.doc-points { display: grid; gap: 6px; padding-left: 20px; list-style: disc; font-size: 16px; color: var(--ink-2); }
+.doc-jobs { display: grid; gap: 8px; }
+.doc-jobs li { display: grid; padding-left: 14px; border-left: 2px solid var(--line); }
+.doc-jobs b { font-size: 16px; font-weight: 600; }
+.doc-jobs span { font-size: 15px; color: var(--ink-2); }
+.doc-more { font-size: 15px; color: var(--ink-3); }
+
+/* ---------- The analysis (~3 s): steps and counters here, each person's status in their row ---------- */
+.panel.analysis { gap: 20px; }
+.an-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.an-title { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.an-progress { display: flex; align-items: center; gap: 16px; font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+.an-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+.an-bar i { display: block; width: 0; height: 100%; background: var(--green); }
+.an-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 14px 0; border-radius: 16px; background: var(--fill); }
+.an-counter { padding: 0 24px; }
+.an-counter + .an-counter { border-left: 1px solid var(--line-strong); }
+.an-counter b { display: block; font-size: 36px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.an-counter span { font-size: 15px; color: var(--ink-2); }
+.scan-steps { display: grid; gap: 14px; }
+.scan-steps li { display: flex; align-items: flex-start; gap: 14px; font-size: 19px; line-height: 1.3; color: var(--ink-3); transition: color .2s; }
+.st-t, .st-s { display: block; }
+.st-s { margin-top: 2px; font-size: 15px; color: var(--ink-3); }
+.scan-steps li.on .st-s, .scan-steps li.ok .st-s { color: var(--ink-2); }
+.scan-steps .dot, .scan-steps svg { margin-top: 2px; }
+.scan-steps li.on, .scan-steps li.ok { color: var(--ink); }
+.scan-steps .dot { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--line-strong); }
+.scan-steps li.on .dot { border-color: var(--action); border-top-color: transparent; animation: spin .7s linear infinite; }
+.scan-steps svg { flex-shrink: 0; animation: pop .4s ease-out both; }
+.skip { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.skip:hover { color: var(--ink); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.order-facts { font-size: 15px; color: var(--ink-2); }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 2px; }
+.status {
+  display: inline-flex; align-items: baseline; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px;
+  align-items: center; font-size: 17px; font-weight: 500; background: var(--surface); color: var(--ink-2); white-space: nowrap;
+}
+.status b { font-size: 20px; font-weight: 600; color: var(--ink); }
+.status[data-state="filled"] { background: var(--green-bg); color: var(--green); font-weight: 600; animation: pop .5s ease-out both; }
+.status[data-state="filled"] b { color: var(--green); }
+.job-title { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+/* The must-know skills: one quiet line; only the missing skill gets colour */
+.must { margin-top: 8px; font-size: 16px; color: var(--ink-2); }
+.must-k { margin-right: 4px; font-weight: 600; color: var(--ink-3); }
+.must .gap { padding: 1px 6px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+.must .closed { padding: 1px 6px; border-radius: 6px; background: var(--green-bg); color: var(--green); font-weight: 600; animation: pop .5s ease-out both; }
+
+/* ---------- Layout: bands stacked top to bottom ---------- */
+.stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px 40px 24px; }
+.stack > .panel { flex: 0 1 auto; overflow-y: auto; }   /* the band fits its content: no empty white block under short answers */
+
+/* Chips: labels and statuses. Grey = fact, amber = open item, green = passed. */
+.chip {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 8px;
+  font-size: 15px; font-weight: 500; background: var(--fill); border: 1px solid transparent;
+  color: var(--ink-2); white-space: nowrap;
+}
+.chip b { font-weight: 700; margin-left: 4px; }
+.chip.amber { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+.chip.green { background: var(--green-bg); color: var(--green); font-weight: 600; }
+.chip.dashed { border: 1px dashed var(--amber); }
+.chip.pop { animation: pop .5s ease-out both; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+
+.fine { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+
+
+/* ---------- The detail band ---------- */
+.panel { padding: 18px 28px 20px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.panel > * { animation: rise .3s ease-out both; }
+.empty { margin: auto; font-size: 18px; color: var(--ink-3); }
+
+.btn.big { height: 60px; padding: 0 30px; font-size: 19px; }
+
+.p-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.p-name { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+
+/* Steps: a numbered progress bar across the top of the panel */
+.steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px;
+  border-radius: 14px; background: var(--fill); font-size: 16px;
+}
+.steps li {
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 12px;
+  border-radius: 10px; color: var(--ink-3); font-weight: 500; white-space: nowrap;
+}
+.step-num {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid currentColor; font-size: 13px; font-weight: 600; line-height: 1;
+}
+.steps li.now { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 61, 53, .08); }
+.steps li.now .step-num { background: var(--action); border-color: var(--action); color: var(--surface); }
+.steps li.done { color: var(--green); font-weight: 600; }
+
+/* A person: name and verdict, the tabs beside them, then the answer */
+.p-top .p-name { font-size: 28px; }
+.p-who { display: flex; align-items: center; gap: 14px; }
+.p-top { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.p-top .look-tabs { margin-left: auto; }
+/* Someone with only a record to show (no prediction): no one-tab switcher, the icons sit at the right */
+.p-top.solo .doc-btn { margin-left: auto; }
+.look-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(110px, 1fr)); flex: 0 1 560px; gap: 4px; padding: 4px; border-radius: 14px; background: var(--fill); }
+.look-tabs button { height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.look-tabs button:hover { color: var(--ink); }
+.look-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(23, 61, 53, 0.12); }
+.look-tabs button:focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
+.look-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; animation: rise .25s ease-out both; }
+.look-body > .doc { margin-top: 0; }
+.q { font-size: 26px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+.look-note { max-width: 620px; font-size: 18px; line-height: 1.5; }
+
+/* Looks back: the record in one line, then each placement */
+.look-sum { font-size: 17px; color: var(--ink-2); }
+.look-sum b { font-weight: 600; color: var(--ink); }
+table.rec td { height: 29px; padding: 1px 14px; }
+table.rec th { padding: 5px 14px; }
+table.rec tr.early td { color: var(--red); }
+
+/* Looks forward: each model output as a bar, a line at the average */
+.meter { padding: 16px 20px; border-radius: 16px; background: var(--fill); }
+.meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.meter-what { font-size: 18px; font-weight: 600; }
+.meter-num { font-size: 17px; color: var(--ink-2); white-space: nowrap; }
+.meter-num b { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.meter-bar { position: relative; height: 14px; margin: 8px 0 10px; border-radius: 7px; background: var(--surface); }
+.meter-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; background: var(--green); }
+.meter-bar s { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.meter-avg { font-size: 16px; color: var(--ink-2); }
+.meter-avg b { font-weight: 600; color: var(--ink); }
+
+/* Looks ahead: one peach band: the course, why it pays, the plan and the action */
+.next { display: flex; flex-direction: column; gap: 8px; padding: 18px 24px 20px; border-radius: 18px; background: var(--peach); }
+.next-k { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.next-title { font-size: 26px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+.next-meta { margin-left: 8px; font-size: 17px; font-weight: 450; letter-spacing: 0; color: var(--ink-2); }
+.demand { display: grid; gap: 6px; max-width: 640px; }
+.next-why { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink-2); }
+.dbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 28px; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.dbar-track { height: 20px; border-radius: 6px; background: rgba(255, 255, 255, .7); overflow: hidden; }
+.dbar-track i { display: block; height: 100%; border-radius: 6px; background: var(--action); }
+.dbar b { font-size: 19px; font-weight: 500; color: var(--ink); text-align: right; }
+.next-gain { font-size: 17px; }
+.next-gain b { font-weight: 600; }
+.next-act { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+.plan { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; }
+.plan li { display: flex; align-items: center; gap: 8px; }
+.plan .step-num { flex-shrink: 0; color: var(--ink-2); }
+.plan li:first-child .step-num { background: var(--action); border-color: var(--action); color: var(--surface); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  height: 52px; padding: 0 24px; border-radius: 12px; border: 0;
+  font-size: 17px; font-weight: 600; white-space: nowrap;
+  background: var(--action); color: var(--surface); transition: background .2s, transform .1s;
+}
+.btn:hover { background: var(--action-hover); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+.btn.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn.ghost:hover { background: var(--fill); }
+.btn[disabled] { background: var(--fill); color: var(--ink-3); box-shadow: none; cursor: not-allowed; }
+.actions { display: flex; align-items: center; gap: 14px; }
+.actions .hint { font-size: 15px; color: var(--ink-2); }
+
+/* Beat 3: the work sample */
+.ws-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ws-title { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.sent { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th {
+  text-align: left; font-size: 14px; font-weight: 600; color: var(--ink-3); white-space: nowrap;
+  padding: 9px 14px; border-bottom: 1px solid var(--line);
+}
+th.num { text-align: right; }
+td { height: 40px; padding: 4px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background .35s; }
+tr:last-child td { border-bottom: 0; }
+td.line { width: 44px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+td.num { font-family: var(--mono); font-size: 14px; font-weight: 500; text-align: right; }
+td .cur { color: var(--ink-2); margin-left: 2px; }
+/* the value the AI got wrong, in the row's colour */
+tr.missed .diff { color: var(--red); font-weight: 700; }
+tr.found .diff { color: var(--green); font-weight: 700; }
+tr.found td { background: var(--green-row); }
+tr.missed td { background: var(--red-row); }
+tr.missed td:first-child { box-shadow: inset 4px 0 0 var(--red); }
+tr.found td:first-child { box-shadow: inset 4px 0 0 var(--green); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; animation: rise .35s ease-out both;
+}
+.pill svg { flex-shrink: 0; }
+.pill.found { background: var(--green-bg); color: var(--green); }
+.pill.missed { background: var(--red-bg); color: var(--red); }
+
+.result {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 20px;
+  padding: 12px var(--inset); border-radius: 20px; background: var(--peach); animation: rise .35s ease-out both;
+}
+.result-num { font-size: 44px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
+.result-line { font-size: 18px; }
+.result .course-meta { margin-top: 0; font-size: 15px; }
+details summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink-2); width: fit-content; }
+details summary:hover { color: var(--ink); }
+details.answer { grid-column: 1 / -1; font-size: 15px; color: var(--ink-2); }
+details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
+.grading { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; color: var(--ink-2); }
+.grading::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--action); animation: spin .8s linear infinite; }
+.course-meta { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
+
+/* Beat 4: certify */
+/* The three checks after two weeks, side by side in one row, in the order they happened */
+.ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 18px 24px; border-radius: 18px; background: var(--fill); }
+.tick { display: flex; align-items: flex-start; gap: 14px; animation: rise .4s ease-out both; }
+.tick svg { flex-shrink: 0; width: 28px; height: 28px; }
+.tick-title { display: block; font-size: 24px; font-weight: 500; line-height: 1.25; }
+.tick-sub { display: block; font-size: 17px; color: var(--ink-2); }
+.tick.second { animation-delay: .3s; }
+.tick.third { animation-delay: .6s; }
+.retest summary { margin-bottom: 8px; }
+.badge {
+  flex: 1; display: flex; align-items: center; gap: 16px; padding: 20px var(--inset); border-radius: 20px;
+  background: var(--action); color: var(--surface); animation: pop .5s ease-out both;
+}
+.badge-title { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.badge-sub { margin-top: 2px; font-size: 16px; opacity: .85; }
+/* After she is certified: one lime band, what is left */
+.strip { display: flex; flex-wrap: wrap; gap: 8px 48px; padding: 16px 24px; border-radius: 18px; background: var(--lime); animation: rise .4s ease-out .3s both; }
+.strip p { display: flex; align-items: baseline; gap: 12px; font-size: 18px; }
+.strip b { font-size: 44px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+
+/* "Two weeks later" */
+.caption {
+  position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 10;
+  display: grid; place-items: center; padding: 40px 0; background: var(--action); color: var(--surface);
+  font-size: 56px; font-weight: 500; letter-spacing: -0.02em; animation: fade 1.2s ease-in-out both;
+}
+.caption[hidden] { display: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(.96); opacity: .3; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { 0% { opacity: 0; } 15%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Under 768px: the bands just get narrower; rows become small cards ---------- */
+@media (max-width: 767px) {
+  :root { --inset: 18px; }
+  .top { padding: 14px 16px 0; }
+  .appbar { flex-wrap: wrap; gap: 4px 16px; height: auto; margin: 0 16px; padding: 10px 0; }
+  .tag { flex-basis: 100%; margin-left: 0; white-space: normal; }
+  .job-title { font-size: 26px; }
+  .must { margin-top: 10px; gap: 6px; }
+  .must li { height: 30px; padding: 0 10px; font-size: 13px; }
+  .stack { padding: 12px 12px 16px; gap: 12px; }
+  .band { padding: 14px 16px; }
+  .band-head { flex-wrap: wrap; gap: 4px 12px; }
+  .search { width: 100%; margin-left: 0; order: 3; }
+  .crow { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 10px 12px; }
+  .c-text { white-space: normal; }
+  .c-text:has(.c-status:empty), .c-go { display: none; }
+  .p-who { flex-wrap: wrap; gap: 6px 12px; }
+  .panel { padding: 18px 16px; }
+  .run-bar { margin: 12px 0 4px; }
+  .ohead, .orow .o-id, .orow .c-go:empty { display: none; }
+  /* each open job: the title, then its facts on one wrapped line */
+  .orow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px 12px; }
+  .orow .c-name { flex-basis: 100%; white-space: normal; }
+  .orow .c-text, .orow .o-proven { font-size: 14px; }
+  .orow .c-go:not(:empty) { display: block; margin-left: auto; }
+  .orow.ohead { display: none; }
+  .orow .num { justify-self: start; }
+  .orow .c-text.num::after { content: " must-know skills"; }
+  .o-proven::after { content: " proven matches"; font-weight: 450; }
+  .p-top .look-tabs { margin-left: 0; }
+  .btn.big { width: 100%; }
+  .an-title { font-size: 22px; }
+  .an-counters { grid-template-columns: 1fr 1fr; gap: 12px 0; }
+  .an-counter:nth-child(3) { border-left: 0; }
+  .an-counter b { font-size: 28px; }
+  .an-counter { padding: 0 16px; }
+  .scan-steps li { font-size: 17px; }
+  .doc { grid-template-columns: 1fr; gap: 20px; }
+  .p-head { flex-direction: column; align-items: stretch; }
+  .p-aside { flex-wrap: wrap; }
+  .p-name { font-size: 28px; }
+  .look-tabs { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); flex-basis: 100%; }
+  .look-tabs button { padding: 0 4px; font-size: 14px; }
+  .p-top .doc-btn { margin-left: auto; }
+  .q { font-size: 22px; }
+  .meter-top { flex-direction: column; gap: 0; }
+  .next-meta { display: block; margin-left: 0; }
+  .steps li { gap: 5px; height: auto; min-height: 44px; padding: 4px; font-size: 13px; white-space: normal; text-align: center; line-height: 1.2; }
+  .steps li svg, .steps li .step-num { flex-shrink: 0; }
+  .steps li .step-num { width: 18px; height: 18px; font-size: 11px; }
+  .steps li svg { width: 18px; height: 18px; }
+  .sent { white-space: normal; }
+  td { height: 36px; padding: 4px 8px; font-size: 14px; }
+  th { padding: 8px; font-size: 13px; }
+  .cands.folded { padding: 8px 12px; }
+  .cands-line h2 { flex-basis: 100%; }
+  .c-pick { height: 36px; padding: 0 10px; font-size: 15px; }
+  .ticks { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+  .tick-title { font-size: 19px; }
+  .badge-title { font-size: 21px; }
+  .badge-sub { font-size: 12px; }
+  .result { grid-template-columns: 1fr; gap: 6px; padding: 16px; }
+  .result-num { font-size: 36px; }
+  .result-line { font-size: 17px; }
+  .result .btn { grid-column: 1 / -1; }
+  .strip b { font-size: 34px; }
+  .caption { font-size: 36px; }
+
+}
+
+</style>
+<style>
+#orders .rows { gap: 0; }
+#orders .orow:not(.ohead) { min-height: 56px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+#orders .orow:not(.ohead):last-of-type { border-bottom: 0; }
+#orders .orow.open .c-name { font-weight: 500; }
+#orders .orow.open .c-go { color: var(--ink-3); font-weight: 500; transition: color .15s, transform .15s; }
+#orders .orow.open:hover, #orders .orow.open:focus-visible { background: var(--peach); border-radius: 12px; border-bottom-color: transparent; }
+#orders .orow.open:hover .c-go, #orders .orow.open:focus-visible .c-go { color: var(--ink); font-weight: 600; transform: translateX(2px); }
+#orders .ohead { min-height: 36px; }
+/* Columns that give the title room at any width; long titles wrap instead of running into Location */
+#orders .orow { grid-template-columns: 56px minmax(180px, 2fr) minmax(96px, 1fr) 72px 84px 96px 56px; gap: 12px; }
+#orders .orow .c-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+#orders .ohead span { white-space: normal; line-height: 1.2; }
+#orders .ohead .num { justify-self: end; text-align: right; }
+@media (max-width: 1000px) and (min-width: 768px) {
+  #orders .orow { grid-template-columns: minmax(170px, 2fr) minmax(90px, 1fr) 64px 64px 80px 52px; }
+  #orders .orow .o-id, #orders .ohead span:first-child { display: none; }
+}
+.crow.pick-green { background: var(--green-bg); }
+.crow.pick-green:hover { background: #CFE8DA; }
+.crow.pick-green .chip.green { background: var(--surface); }
+.crow.pick-green .c-text { color: var(--ink); }
+@media (max-width: 767px) { #orders .orow:not(.ohead) { min-height: 0; padding: 12px; gap: 4px 12px; } }
+</style>
+</head>
+<body>
+  <nav class="appbar" aria-label="TalentNext">
+    <span class="brand"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="#173D35"/><path d="M5 14.5h3.5V11H12V7.5h3" fill="none" stroke="#DCE873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>TalentNext</span>
+    <span class="crumbs"><button class="crumb" id="back">Open jobs</button><span class="crumb-here" id="crumb-order" hidden></span></span>
+  </nav>
+  <header class="top">
+    <div class="orders-head" id="orders-head">
+      <div class="title-row">
+        <h1 class="job-title">Open jobs</h1>
+        <p class="status" id="orders-status"></p>
+        <input class="search" id="find-order" type="search" placeholder="Search by title, city or skill" aria-label="Search jobs" autocomplete="off">
+      </div>
+    </div>
+    <div class="order-head" id="order-head" hidden>
+      <p class="order-facts" id="order-facts"></p>
+      <div class="title-row">
+        <h1 class="job-title" id="job-title"></h1>
+        <p class="status" id="status" data-state="risk" aria-live="polite"><b id="proven-count">0</b>
+          <span id="proven-label">proven matches</span><span id="status-text"></span></p>
+      </div>
+      <p class="must" id="must"></p>
+    </div>
+  </header>
+
+  <main class="stack">
+    <section class="band orders" id="orders" aria-label="Open jobs"></section>
+    <section class="band cands" id="cands" aria-label="Candidates" hidden></section>
+    <section class="band panel" id="panel" aria-live="polite" hidden></section>
+  </main>
+
+  <div class="caption" id="caption" hidden><span>Two weeks later</span></div>
+
+  <script id="page-data" type="application/json">{"orders": [{"order_id": "O-001", "title": "Contract Senior Accountant", "location": "NYC hybrid", "opened": "2026-11-18", "must_know": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis", "AI-assisted reconciliation"], "proven": 1, "clickable": true}, {"order_id": "O-006", "title": "Contract Reconciliation Specialist", "location": "Remote", "opened": "2026-04-14", "must_know": ["NetSuite", "bank reconciliation", "cash application", "account reconciliation", "Excel", "AI bank-feed matching"], "proven": 0, "clickable": true}, {"order_id": "O-009", "title": "Contract Intercompany Accountant", "location": "NYC hybrid", "opened": "2026-05-20", "must_know": ["SAP", "intercompany accounting", "consolidation", "FX translation", "account reconciliation", "AI-assisted intercompany matching"], "proven": 0, "clickable": true}, {"order_id": "O-012", "title": "Contract Treasury Analyst", "location": "NYC onsite", "opened": "2026-03-09", "must_know": ["cash forecasting", "bank portals", "Kyriba", "cash application", "Excel", "AI cash application review"], "proven": 0, "clickable": true}, {"order_id": "O-015", "title": "Contract AP Specialist", "location": "NYC hybrid", "opened": "2026-02-17", "must_know": ["accounts payable", "3-way match", "Coupa", "vendor management", "Excel", "AI invoice capture review"], "proven": 0, "clickable": true}], "skip_ahead_to": "2026-12-20", "jobs": {"O-001": {"order": {"title": "Contract Senior Accountant", "role": "Senior Accountant", "terms": "6 months", "location": "NYC hybrid", "rate": "$55/hr", "must_know": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis", "AI-assisted reconciliation"], "skill_notes": {"AI-assisted reconciliation": "reviewing auto-matched output"}}, "order_value": 57200, "resumes": [{"candidate_id": "C-1015", "name": "Rachel Adeyemi", "title": "Senior Accountant", "years_experience": 12, "summary": "Senior accountant with twelve years in multi-entity close, eight contracts via Robert Half. Already reviews AI-matched reconciliations in SAP and signs off the exceptions.", "highlights": ["Reviewed AI auto-matched reconciliations in SAP S/4HANA for 6 entities, clearing exceptions before close.", "Ran month-end close and intercompany reconciliations for a 3-country logistics group."], "skills": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis", "AI-assisted reconciliation"], "of": 6, "jobs": [{"title": "Senior Accountant (Contract, via Robert Half)", "company": "Northwind Logistics", "years": "2025 – 2026"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Copperfield Media", "years": "2024 – 2025"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Ridgeline Energy", "years": "2023 – 2024"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Harbor Lane Capital", "years": "2022 – 2023"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Vantage Biotech", "years": "2020 – 2021"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Marlowe Hotels", "years": "2019 – 2020"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Kingsley Freight", "years": "2017 – 2018"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Ashford Medical Group", "years": "2016"}]}, {"candidate_id": "C-1042", "name": "Danielle Okafor", "title": "Senior Accountant", "years_experience": 10, "summary": "Senior accountant with ten years in audit and contract accounting, nine contracts via Robert Half. Runs a manual month-end close in SAP and is careful with reconciliations.", "highlights": ["Ran the manual month-end close in SAP S/4HANA for a regional freight carrier.", "Prepared monthly variance analysis for the controller."], "skills": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis"], "of": 6, "jobs": [{"title": "Senior Accountant (Contract, via Robert Half)", "company": "Calder Freight Group", "years": "2025 – 2026"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Oakhurst Dental Partners", "years": "2024 – 2025"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Larkspur Hotel Group", "years": "2023 – 2024"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Castine Media Group", "years": "2022 – 2023"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Halvorsen Logistics", "years": "2021 – 2022"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Pierpoint Capital Advisors", "years": "2020 – 2021"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Ridgeway Medical Supply", "years": "2019 – 2020"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Northgate Property Trust", "years": "2018 – 2019"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Brightwater Health Partners", "years": "2017 – 2018"}, {"title": "Audit Associate", "company": "Lindqvist & Moore LLP", "years": "2016 – 2017"}]}, {"candidate_id": "C-1077", "name": "Jessica Thornton", "title": "Senior Accountant", "years_experience": 11, "summary": "Senior accountant with eleven years in corporate accounting and close leadership. Led SAP S/4HANA month-end close for a multi-entity logistics business and brings hands-on ASC 842, intercompany and variance analysis experience to every engagement.", "highlights": ["Own month-end close in Oracle NetSuite for 7 fund entities.", "Deliver monthly variance analysis to the CFO and fund controllers."], "skills": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis", "AI-assisted reconciliation"], "of": 6, "jobs": [{"title": "Senior Accountant", "company": "Northgate Capital Advisors", "years": "2023 – Present"}, {"title": "Senior Accountant (Contract)", "company": "Brightline Logistics", "years": "2022 – 2023"}, {"title": "Senior Accountant (Contract)", "company": "Harbor Point Insurance", "years": "2020 – 2022"}, {"title": "Staff Accountant", "company": "Bellmore Retail Group", "years": "2015 – 2020"}]}, {"candidate_id": "C-1103", "name": "Marcus Delgado", "title": "Senior Staff Accountant", "years_experience": 8, "summary": "Accountant with eight years in mid-size operating companies. Comfortable with month-end close, accounts payable and system migrations, including a QuickBooks-to-SAP move.", "highlights": ["Close the books monthly in QuickBooks Online for a 6-location building materials distributor.", "Perform account reconciliation for 9 bank and credit card accounts; prepare sales tax filings for NJ and NY."], "skills": ["SAP", "month-end close", "account reconciliation", "intercompany accounting", "variance analysis"], "of": 6, "jobs": [{"title": "Senior Staff Accountant", "company": "Tri-County Builders Supply", "years": "2023 – Present"}, {"title": "Accountant", "company": "Pinecrest Foods Inc.", "years": "2020 – 2023"}, {"title": "Accounting Clerk", "company": "Riverside Medical Group", "years": "2018 – 2020"}]}], "scan": {"contractors": 4, "placement_records": 70, "skill_moves": 400, "past_contracts": 202}, "status": "Proven matches: 0 · order at risk", "proven": [{"candidate_id": "C-1015", "name": "Rachel Adeyemi", "title": "Senior Accountant", "years_experience": 12, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 4.8, "placements": 8, "extensions": 4, "rehire_requests": 6, "early_exits": 0}, "completion": {"p": 0.96, "label": "Likely", "reason": "Finished 8 of 8 contracts"}, "reason": "Rated 4.8/5 · 0 early exits"}], "one_skill_away": [{"candidate_id": "C-1042", "name": "Danielle Okafor", "title": "Senior Accountant", "years_experience": 10, "has": 5, "of": 6, "missing": ["AI-assisted reconciliation"], "summary": {"avg_rating": 4.8, "placements": 9, "extensions": 4, "rehire_requests": 4, "early_exits": 0}, "completion": {"p": 0.9369, "label": "Likely", "reason": "Finished 9 of 9 contracts"}, "reason": "Rated 4.8/5 · 0 early exits", "course": {"skill": "AI-assisted reconciliation", "course": "AI-assisted reconciliation in SAP", "weeks": 2, "cost_usd": 450, "week_topics": "Week 1: reviewing auto-matched entries, intercompany matching; Week 2: exception rules, match tolerances, sign-off"}, "features": {"avg_rating_before": 4.8, "years_experience": 10, "had_adjacent_skill": 1, "weeks_to_learn": 2}, "readiness": {"p": 0.729, "label": "Likely"}, "readiness_reason": "Rated 4.8, already does manual close in SAP, and the course takes 2 weeks.", "evidence": {"total": 43, "rated_4_plus": 27, "like_her": {"had_adjacent_skill": 1, "min_rating": 4.5}, "line": "In the sample data, 27 of 43 similar contractors were rated 4.0+ after learning a new skill."}, "completion_evidence": {"total": 48, "finished": 43, "min_rating": 4.5, "contract_months": 6}, "demand": {"skill": "AI-assisted reconciliation", "open_orders": 14, "one_course_away": 10}, "trend": {"open_now": 14, "open_six_months_ago": 3, "six_months_ago": "June"}, "pron": "she"}], "not_proven": [{"candidate_id": "C-1077", "name": "Jessica Thornton", "title": "Senior Accountant", "years_experience": 11, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 3.1, "placements": 2, "extensions": 0, "rehire_requests": 0, "early_exits": 2}, "completion": {"p": 0.1712, "label": "Unlikely", "reason": "Finished 0 of 2 contracts"}, "reason": "Rated 3.1/5 · 2 early exits (needs 4.0+ and none)"}], "new_to_rh": [{"candidate_id": "C-1103", "name": "Marcus Delgado", "title": "Senior Staff Accountant", "years_experience": 8, "has": 5, "of": 6, "missing": ["AI-assisted reconciliation"], "path": "work_sample", "course": {"skill": "AI-assisted reconciliation", "course": "AI-assisted reconciliation in SAP", "weeks": 2, "cost_usd": 450, "week_topics": "Week 1: reviewing auto-matched entries, intercompany matching; Week 2: exception rules, match tolerances, sign-off"}, "note": "Same path: pass a work sample, and it becomes your first record entry."}]}, "O-006": {"order": {"title": "Contract Reconciliation Specialist", "role": "Reconciliation Specialist", "terms": "3 months", "location": "Remote", "rate": "$42/hr", "must_know": ["NetSuite", "bank reconciliation", "cash application", "account reconciliation", "Excel", "AI bank-feed matching"], "skill_notes": {"AI bank-feed matching": "reviewing bank lines the AI matched to the ledger"}}, "order_value": 21840, "resumes": [{"candidate_id": "C-2061", "name": "Priya Raman", "title": "Reconciliation Accountant", "years_experience": 7, "summary": "Reconciliation accountant with seven years in multi-entity companies, six contracts via Robert Half. Clears old reconciling items fast and keeps a clean audit trail.", "highlights": ["Reconciled 22 bank accounts monthly in NetSuite for a dental group.", "Cut unreconciled items from 140 to 12 in one quarter."], "skills": ["NetSuite", "bank reconciliation", "cash application", "account reconciliation", "Excel"], "of": 6, "jobs": [{"title": "Reconciliation Accountant (Contract, via Robert Half)", "company": "Harlow Dental Group", "years": "2025 – 2026"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Bayview Logistics", "years": "2024"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Orchard Clinics", "years": "2023"}, {"title": "Staff Accountant", "company": "Fenwick Supply Co.", "years": "2019 – 2022"}]}, {"candidate_id": "C-2078", "name": "Kevin Brooks", "title": "Senior Staff Accountant", "years_experience": 9, "summary": "Senior staff accountant with nine years across healthcare and retail. Expert in bank reconciliation, cash application and AI bank-feed tools.", "highlights": ["Led AI bank-feed rollout for a 40-store retailer.", "Owned cash application for $200M in annual receipts."], "skills": ["NetSuite", "bank reconciliation", "cash application", "account reconciliation", "Excel", "AI bank-feed matching"], "of": 6, "jobs": [{"title": "Senior Staff Accountant (Contract, via Robert Half)", "company": "Keystone Retail", "years": "2024"}, {"title": "Staff Accountant (Contract, via Robert Half)", "company": "Mercy Valley Health", "years": "2022"}, {"title": "Staff Accountant", "company": "Brightline Retail", "years": "2017 – 2021"}]}, {"candidate_id": "C-2104", "name": "Aisha Bello", "title": "Staff Accountant", "years_experience": 4, "summary": "Staff accountant with four years at a regional bank. Strong on bank reconciliation and cash application in NetSuite.", "highlights": ["Reconciled 15 operating accounts daily.", "Built an Excel tracker for unapplied cash."], "skills": ["NetSuite", "bank reconciliation", "cash application", "account reconciliation", "Excel"], "of": 6, "jobs": [{"title": "Staff Accountant", "company": "Hudson Community Bank", "years": "2022 – Present"}, {"title": "Accounting Associate", "company": "Pell & Rowe CPAs", "years": "2021 – 2022"}]}], "scan": {"contractors": 3, "placement_records": 70, "skill_moves": 400, "past_contracts": 202}, "status": "Proven matches: 0 · order at risk", "proven": [], "one_skill_away": [{"candidate_id": "C-2061", "name": "Priya Raman", "title": "Reconciliation Accountant", "years_experience": 7, "pron": "she", "has": 5, "of": 6, "missing": ["AI bank-feed matching"], "summary": {"avg_rating": 4.8, "placements": 6, "extensions": 3, "rehire_requests": 4, "early_exits": 0}, "completion": {"p": 0.92, "label": "Likely", "reason": "Finished 6 of 6 contracts"}, "reason": "Rated 4.8/5 · 0 early exits", "course": {"course": "Reviewing AI bank-feed matches in NetSuite", "weeks": 2, "cost_usd": 380, "week_topics": "Week 1: duplicates, split payments; Week 2: amount tolerances, currency, sign-off", "skill": "AI bank-feed matching"}, "readiness": {"p": 0.71, "label": "Likely"}, "evidence": {"total": 52, "rated_4_plus": 31, "like_her": {"had_adjacent_skill": 1, "min_rating": 4.5}}, "completion_evidence": {"total": 44, "finished": 38, "min_rating": 4.5, "contract_months": 3}, "demand": {"skill": "AI bank-feed matching", "open_orders": 11, "one_course_away": 7}, "trend": {"open_now": 11, "open_six_months_ago": 2, "six_months_ago": "June"}}], "not_proven": [{"candidate_id": "C-2078", "name": "Kevin Brooks", "title": "Senior Staff Accountant", "years_experience": 9, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 3.4, "placements": 3, "extensions": 0, "rehire_requests": 0, "early_exits": 2}, "completion": {"p": 0.24, "label": "Unlikely", "reason": "Finished 1 of 3 contracts"}, "reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}], "new_to_rh": [{"candidate_id": "C-2104", "name": "Aisha Bello", "title": "Staff Accountant", "years_experience": 4, "has": 5, "of": 6, "missing": ["AI bank-feed matching"], "path": "work_sample", "course": {"course": "Reviewing AI bank-feed matches in NetSuite", "weeks": 2, "cost_usd": 380, "week_topics": "Week 1: duplicates, split payments; Week 2: amount tolerances, currency, sign-off", "skill": "AI bank-feed matching"}, "note": "Same path: pass a work sample, and it becomes your first record entry."}]}, "O-009": {"order": {"title": "Contract Intercompany Accountant", "role": "Intercompany Accountant", "terms": "6 months", "location": "NYC hybrid", "rate": "$60/hr", "must_know": ["SAP", "intercompany accounting", "consolidation", "FX translation", "account reconciliation", "AI-assisted intercompany matching"], "skill_notes": {"AI-assisted intercompany matching": "reviewing intercompany pairs the AI matched across entities"}}, "order_value": 62400, "resumes": [{"candidate_id": "C-2142", "name": "Marco Bianchi", "title": "Senior Intercompany Accountant", "years_experience": 9, "summary": "Intercompany accountant with nine years in global groups, seven contracts via Robert Half. Runs intercompany reconciliations and eliminations across 10+ entities in SAP.", "highlights": ["Matched and eliminated intercompany for 14 entities in SAP S/4HANA.", "Cut month-end intercompany breaks by half."], "skills": ["SAP", "intercompany accounting", "consolidation", "FX translation", "account reconciliation"], "of": 6, "jobs": [{"title": "Intercompany Accountant (Contract, via Robert Half)", "company": "Arden Industrial", "years": "2025 – 2026"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Sable Media Group", "years": "2023 – 2024"}, {"title": "Consolidation Accountant (Contract, via Robert Half)", "company": "Tolland Pharma", "years": "2021 – 2022"}, {"title": "Staff Accountant", "company": "Vireo Shipping", "years": "2017 – 2020"}]}, {"candidate_id": "C-2155", "name": "Lauren Price", "title": "Senior Accountant", "years_experience": 12, "summary": "Senior accountant with twelve years in consolidation and intercompany. Has used AI matching tools for intercompany eliminations.", "highlights": ["Owned intercompany for a 20-entity group.", "Set up AI-assisted intercompany matching in SAP."], "skills": ["SAP", "intercompany accounting", "consolidation", "FX translation", "account reconciliation", "AI-assisted intercompany matching"], "of": 6, "jobs": [{"title": "Senior Accountant (Contract, via Robert Half)", "company": "Corvid Holdings", "years": "2024"}, {"title": "Senior Accountant (Contract, via Robert Half)", "company": "Granite Bay Partners", "years": "2023"}, {"title": "Senior Accountant", "company": "Lyle & Marsh", "years": "2014 – 2022"}]}, {"candidate_id": "C-2190", "name": "Tomás Reyes", "title": "Consolidation Accountant", "years_experience": 6, "summary": "Consolidation accountant with six years at a multinational. Handles intercompany, FX translation and monthly consolidation in SAP.", "highlights": ["Ran monthly consolidation for 8 entities.", "Built FX translation checks in Excel."], "skills": ["SAP", "intercompany accounting", "consolidation", "FX translation", "account reconciliation"], "of": 6, "jobs": [{"title": "Consolidation Accountant", "company": "Meridian Aerospace", "years": "2020 – Present"}, {"title": "Staff Accountant", "company": "Baxter & Lowe", "years": "2019 – 2020"}]}], "scan": {"contractors": 3, "placement_records": 70, "skill_moves": 400, "past_contracts": 202}, "status": "Proven matches: 0 · order at risk", "proven": [], "one_skill_away": [{"candidate_id": "C-2142", "name": "Marco Bianchi", "title": "Senior Intercompany Accountant", "years_experience": 9, "pron": "he", "has": 5, "of": 6, "missing": ["AI-assisted intercompany matching"], "summary": {"avg_rating": 4.7, "placements": 7, "extensions": 3, "rehire_requests": 5, "early_exits": 0}, "completion": {"p": 0.95, "label": "Likely", "reason": "Finished 7 of 7 contracts"}, "reason": "Rated 4.7/5 · 0 early exits", "course": {"course": "AI-assisted intercompany matching in SAP", "weeks": 2, "cost_usd": 450, "week_topics": "Week 1: pairing rules, wrong counterparty; Week 2: amount tolerances, FX differences, eliminations", "skill": "AI-assisted intercompany matching"}, "readiness": {"p": 0.76, "label": "Likely"}, "evidence": {"total": 45, "rated_4_plus": 29, "like_her": {"had_adjacent_skill": 1, "min_rating": 4.5}}, "completion_evidence": {"total": 50, "finished": 44, "min_rating": 4.5, "contract_months": 6}, "demand": {"skill": "AI-assisted intercompany matching", "open_orders": 9, "one_course_away": 6}, "trend": {"open_now": 9, "open_six_months_ago": 2, "six_months_ago": "June"}}], "not_proven": [{"candidate_id": "C-2155", "name": "Lauren Price", "title": "Senior Accountant", "years_experience": 12, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 4.2, "placements": 3, "extensions": 0, "rehire_requests": 0, "early_exits": 1}, "completion": {"p": 0.52, "label": "Possible", "reason": "Finished 2 of 3 contracts"}, "reason": "Rated 4.2/5 · 1 early exit (needs 4.0+ and none)"}], "new_to_rh": [{"candidate_id": "C-2190", "name": "Tomás Reyes", "title": "Consolidation Accountant", "years_experience": 6, "has": 5, "of": 6, "missing": ["AI-assisted intercompany matching"], "path": "work_sample", "course": {"course": "AI-assisted intercompany matching in SAP", "weeks": 2, "cost_usd": 450, "week_topics": "Week 1: pairing rules, wrong counterparty; Week 2: amount tolerances, FX differences, eliminations", "skill": "AI-assisted intercompany matching"}, "note": "Same path: pass a work sample, and it becomes your first record entry."}]}, "O-012": {"order": {"title": "Contract Treasury Analyst", "role": "Treasury Analyst", "terms": "6 months", "location": "NYC onsite", "rate": "$58/hr", "must_know": ["cash forecasting", "bank portals", "Kyriba", "cash application", "Excel", "AI cash application review"], "skill_notes": {"AI cash application review": "reviewing customer payments the AI applied to invoices"}}, "order_value": 60320, "resumes": [{"candidate_id": "C-2211", "name": "Grace Liu", "title": "Treasury Analyst", "years_experience": 6, "summary": "Treasury analyst with six years in hospitality and healthcare, five contracts via Robert Half. Owns daily cash positioning and the 13-week cash forecast.", "highlights": ["Built a 13-week cash forecast in Kyriba for a hotel group.", "Cleared $3M of unapplied cash in two months."], "skills": ["cash forecasting", "bank portals", "Kyriba", "cash application", "Excel"], "of": 6, "jobs": [{"title": "Treasury Analyst (Contract, via Robert Half)", "company": "Fairmont Hospitality", "years": "2025 – 2026"}, {"title": "Treasury Analyst (Contract, via Robert Half)", "company": "Lakeshore Clinics", "years": "2024"}, {"title": "Cash Analyst (Contract, via Robert Half)", "company": "Copperline Manufacturing", "years": "2022 – 2023"}, {"title": "Financial Analyst", "company": "Union Square Bank", "years": "2020 – 2021"}]}, {"candidate_id": "C-2230", "name": "Ryan Cole", "title": "Senior Treasury Analyst", "years_experience": 8, "summary": "Senior treasury analyst with eight years in corporate treasury. Expert in cash forecasting, Kyriba and AI cash application.", "highlights": ["Rolled out AI cash application across 3 business units.", "Managed daily liquidity of $500M."], "skills": ["cash forecasting", "bank portals", "Kyriba", "cash application", "Excel", "AI cash application review"], "of": 6, "jobs": [{"title": "Treasury Analyst (Contract, via Robert Half)", "company": "Silverpine Media", "years": "2024"}, {"title": "Treasury Analyst (Contract, via Robert Half)", "company": "Rowan Health", "years": "2023"}, {"title": "Treasury Analyst", "company": "Atlas Freight", "years": "2017 – 2022"}]}, {"candidate_id": "C-2245", "name": "Nadia Haddad", "title": "Cash Analyst", "years_experience": 3, "summary": "Cash analyst with three years at a payments company. Handles daily cash application and bank portal reporting.", "highlights": ["Applied 1,200+ customer payments a month.", "Automated daily bank portal pulls into Excel."], "skills": ["cash forecasting", "bank portals", "cash application", "Excel"], "of": 6, "jobs": [{"title": "Cash Analyst", "company": "Paylane Inc.", "years": "2023 – Present"}, {"title": "AR Associate", "company": "Greer Distribution", "years": "2022 – 2023"}]}], "scan": {"contractors": 3, "placement_records": 70, "skill_moves": 400, "past_contracts": 202}, "status": "Proven matches: 0 · order at risk", "proven": [], "one_skill_away": [{"candidate_id": "C-2211", "name": "Grace Liu", "title": "Treasury Analyst", "years_experience": 6, "pron": "she", "has": 5, "of": 6, "missing": ["AI cash application review"], "summary": {"avg_rating": 4.8, "placements": 5, "extensions": 2, "rehire_requests": 3, "early_exits": 0}, "completion": {"p": 0.93, "label": "Likely", "reason": "Finished 5 of 5 contracts"}, "reason": "Rated 4.8/5 · 0 early exits", "course": {"course": "Reviewing AI cash application in Kyriba", "weeks": 2, "cost_usd": 420, "week_topics": "Week 1: wrong customer, split remittances; Week 2: short pays, duplicates, currency", "skill": "AI cash application review"}, "readiness": {"p": 0.74, "label": "Likely"}, "evidence": {"total": 36, "rated_4_plus": 22, "like_her": {"had_adjacent_skill": 1, "min_rating": 4.5}}, "completion_evidence": {"total": 46, "finished": 40, "min_rating": 4.5, "contract_months": 6}, "demand": {"skill": "AI cash application review", "open_orders": 8, "one_course_away": 5}, "trend": {"open_now": 8, "open_six_months_ago": 1, "six_months_ago": "June"}}], "not_proven": [{"candidate_id": "C-2230", "name": "Ryan Cole", "title": "Senior Treasury Analyst", "years_experience": 8, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 3.4, "placements": 2, "extensions": 0, "rehire_requests": 0, "early_exits": 2}, "completion": {"p": 0.19, "label": "Unlikely", "reason": "Finished 0 of 2 contracts"}, "reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}], "new_to_rh": [{"candidate_id": "C-2245", "name": "Nadia Haddad", "title": "Cash Analyst", "years_experience": 3, "has": 4, "of": 6, "missing": ["Kyriba", "AI cash application review"], "path": "work_sample", "course": {"course": "Reviewing AI cash application in Kyriba", "weeks": 2, "cost_usd": 420, "week_topics": "Week 1: wrong customer, split remittances; Week 2: short pays, duplicates, currency", "skill": "AI cash application review"}, "note": "Same path: pass a work sample, and it becomes your first record entry."}]}, "O-015": {"order": {"title": "Contract AP Specialist", "role": "AP Specialist", "terms": "3 months", "location": "NYC hybrid", "rate": "$38/hr", "must_know": ["accounts payable", "3-way match", "Coupa", "vendor management", "Excel", "AI invoice capture review"], "skill_notes": {"AI invoice capture review": "checking invoice fields the AI read from PDFs before they post"}}, "order_value": 19760, "resumes": [{"candidate_id": "C-2302", "name": "Jamal Carter", "title": "AP Specialist", "years_experience": 5, "summary": "AP specialist with five years in professional services, six contracts via Robert Half. Fast, accurate 3-way matching and calm with vendors.", "highlights": ["Processed 900+ invoices a month in Coupa with a 0.3% error rate.", "Cleaned up 400 duplicate vendor records."], "skills": ["accounts payable", "3-way match", "Coupa", "vendor management", "Excel"], "of": 6, "jobs": [{"title": "AP Specialist (Contract, via Robert Half)", "company": "Linwood Partners", "years": "2025 – 2026"}, {"title": "AP Specialist (Contract, via Robert Half)", "company": "Corbel Technologies", "years": "2024"}, {"title": "AP Clerk (Contract, via Robert Half)", "company": "Bloom Hospitality", "years": "2022 – 2023"}, {"title": "AP Clerk", "company": "Marlow Legal", "years": "2021"}]}, {"candidate_id": "C-2318", "name": "Emily Shaw", "title": "Senior AP Specialist", "years_experience": 7, "summary": "Senior AP specialist with seven years in AP leadership. Expert in Coupa, 3-way match and AI invoice capture.", "highlights": ["Led an AI invoice capture rollout in Coupa.", "Ran AP for 3,000 vendors."], "skills": ["accounts payable", "3-way match", "Coupa", "vendor management", "Excel", "AI invoice capture review"], "of": 6, "jobs": [{"title": "AP Specialist (Contract, via Robert Half)", "company": "Delmar Health", "years": "2025"}, {"title": "AP Specialist (Contract, via Robert Half)", "company": "Tessaract Labs", "years": "2024"}, {"title": "AP Lead", "company": "Graywood Retail", "years": "2018 – 2023"}]}, {"candidate_id": "C-2333", "name": "Sofia Ortega", "title": "AP Coordinator", "years_experience": 3, "summary": "AP coordinator with three years at a construction firm. Handles 3-way match, vendor setup and payment runs.", "highlights": ["Matched 600 invoices a month to POs and receipts.", "Set up 150 new vendors with W-9 checks."], "skills": ["accounts payable", "3-way match", "vendor management", "Excel"], "of": 6, "jobs": [{"title": "AP Coordinator", "company": "Ironbridge Builders", "years": "2023 – Present"}, {"title": "Office Assistant", "company": "Kerr & Sons", "years": "2022 – 2023"}]}], "scan": {"contractors": 3, "placement_records": 70, "skill_moves": 400, "past_contracts": 202}, "status": "Proven matches: 0 · order at risk", "proven": [], "one_skill_away": [{"candidate_id": "C-2302", "name": "Jamal Carter", "title": "AP Specialist", "years_experience": 5, "pron": "he", "has": 5, "of": 6, "missing": ["AI invoice capture review"], "summary": {"avg_rating": 4.7, "placements": 6, "extensions": 3, "rehire_requests": 4, "early_exits": 0}, "completion": {"p": 0.94, "label": "Likely", "reason": "Finished 6 of 6 contracts"}, "reason": "Rated 4.7/5 · 0 early exits", "course": {"course": "Reviewing AI invoice capture in Coupa", "weeks": 2, "cost_usd": 250, "week_topics": "Week 1: wrong vendor, amounts, currency on captured invoices; Week 2: duplicates, approvals, sign-off", "skill": "AI invoice capture review"}, "readiness": {"p": 0.79, "label": "Likely"}, "evidence": {"total": 50, "rated_4_plus": 34, "like_her": {"had_adjacent_skill": 1, "min_rating": 4.5}}, "completion_evidence": {"total": 51, "finished": 45, "min_rating": 4.5, "contract_months": 3}, "demand": {"skill": "AI invoice capture review", "open_orders": 12, "one_course_away": 8}, "trend": {"open_now": 12, "open_six_months_ago": 3, "six_months_ago": "June"}}], "not_proven": [{"candidate_id": "C-2318", "name": "Emily Shaw", "title": "Senior AP Specialist", "years_experience": 7, "has": 6, "of": 6, "missing": [], "summary": {"avg_rating": 3.2, "placements": 2, "extensions": 0, "rehire_requests": 0, "early_exits": 1}, "completion": {"p": 0.31, "label": "Unlikely", "reason": "Finished 1 of 2 contracts"}, "reason": "Rated 3.2/5 · 1 early exit (needs 4.0+ and none)"}], "new_to_rh": [{"candidate_id": "C-2333", "name": "Sofia Ortega", "title": "AP Coordinator", "years_experience": 3, "has": 4, "of": 6, "missing": ["Coupa", "AI invoice capture review"], "path": "work_sample", "course": {"course": "Reviewing AI invoice capture in Coupa", "weeks": 2, "cost_usd": 250, "week_topics": "Week 1: wrong vendor, amounts, currency on captured invoices; Week 2: duplicates, approvals, sign-off", "skill": "AI invoice capture review"}, "note": "Same path: pass a work sample, and it becomes your first record entry."}]}}, "first_job": "O-001"}</script>
+  <script>
+// Static demo: the server's replies, saved once from the app's own endpoints (the app only replays cached data).
+(() => {
+  const GET = {"/candidate/C-1042": {"candidate_id": "C-1042", "certified": false, "name": "Danielle Okafor", "resume": "DANIELLE OKAFOR, CPA\nBrooklyn, NY | danielle.okafor@example.com | (718) 555-0142\n\nSUMMARY\nSenior accountant with ten years in audit and contract accounting, nine contracts via\nRobert Half. Runs a manual month-end close in SAP and is careful with reconciliations.\n\nEXPERIENCE\n\nSenior Accountant (Contract, via Robert Half) | Calder Freight Group, Newark, NJ | 2025 – 2026\n- Ran the manual month-end close in SAP S/4HANA for a regional freight carrier.\n- Prepared monthly variance analysis for the controller.\n\nSenior Accountant (Contract, via Robert Half) | Oakhurst Dental Partners, Hoboken, NJ | 2024 – 2025\n- Cleaned up fixed asset records before the annual audit.\n\nSenior Accountant (Contract, via Robert Half) | Larkspur Hotel Group, New York, NY | 2023 – 2024\n- Reconciled property bank accounts and cleared old reconciling items.\n\nSenior Accountant (Contract, via Robert Half) | Castine Media Group, New York, NY | 2022 – 2023\n- Covered the month-end close during a controller transition.\n\nSenior Accountant (Contract, via Robert Half) | Halvorsen Logistics, Jersey City, NJ | 2021 – 2022\n- Ran month-end close for three US entities in SAP S/4HANA.\n- Handled intercompany accounting for 14 trading partners, including monthly intercompany reconciliations.\n\nSenior Accountant (Contract, via Robert Half) | Pierpoint Capital Advisors, New York, NY | 2020 – 2021\n- Built accrual schedules for a fund administration team.\n\nSenior Accountant (Contract, via Robert Half) | Ridgeway Medical Supply, Edison, NJ | 2019 – 2020\n- Reconciled inventory and cost of goods sold after a warehouse move.\n\nStaff Accountant (Contract, via Robert Half) | Northgate Property Trust, Stamford, CT | 2018 – 2019\n- Prepared lease schedules and tenant receivable reconciliations.\n\nStaff Accountant (Contract, via Robert Half) | Brightwater Health Partners, White Plains, NY | 2017 – 2018\n- Closed the AP and AR subledgers and reconciled balance sheet accounts in Oracle NetSuite.\n\nAudit Associate | Lindqvist & Moore LLP, New York, NY | 2016 – 2017\n- Tested balances for healthcare and nonprofit clients in CaseWare.\n\nEDUCATION\nB.S. Accounting, Baruch College, Zicklin School of Business, 2016\n\nCERTIFICATIONS\nCertified Public Accountant, New York\n\nSKILLS\nSAP S/4HANA, Oracle NetSuite, CaseWare, month-end close, intercompany reconciliation,\naccount reconciliation, variance analysis, Excel\n", "skills": [{"line": "Ran the manual month-end close in SAP S/4HANA for a regional freight carrier.", "skill": "SAP"}, {"line": "Ran the manual month-end close in SAP S/4HANA for a regional freight carrier.", "skill": "month-end close"}, {"line": "Reconciled property bank accounts and cleared old reconciling items.", "skill": "account reconciliation"}, {"line": "Handled intercompany accounting for 14 trading partners, including monthly intercompany reconciliations.", "skill": "intercompany accounting"}, {"line": "Prepared monthly variance analysis for the controller.", "skill": "variance analysis"}], "title": "Senior Accountant", "work_record": {"candidate_id": "C-1042", "rows": [{"candidate_id": "C-1042", "client": "Brightwater Health Partners", "client_rating": 4.6, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "record": "6-month contract completed · rated 4.6/5 · not extended · no rehire request", "rehire_request": false, "role": "Staff Accountant", "start_year": 2017, "years_experience": 1}, {"candidate_id": "C-1042", "client": "Northgate Property Trust", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "record": "6-month contract, extended to 9 months · rated 4.8/5 · rehire requested", "rehire_request": true, "role": "Staff Accountant", "start_year": 2018, "years_experience": 2}, {"candidate_id": "C-1042", "client": "Ridgeway Medical Supply", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "record": "6-month contract completed · rated 4.8/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2019, "years_experience": 3}, {"candidate_id": "C-1042", "client": "Pierpoint Capital Advisors", "client_rating": 4.8, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "record": "3-month contract completed · rated 4.8/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2020, "years_experience": 4}, {"candidate_id": "C-1042", "client": "Halvorsen Logistics", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 12, "record": "6-month contract, extended to 12 months · rated 4.9/5 · rehire requested", "rehire_request": true, "role": "Senior Accountant", "start_year": 2021, "years_experience": 5}, {"candidate_id": "C-1042", "client": "Castine Media Group", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "record": "6-month contract completed · rated 4.9/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2022, "years_experience": 6}, {"candidate_id": "C-1042", "client": "Larkspur Hotel Group", "client_rating": 4.7, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 10, "record": "6-month contract, extended to 10 months · rated 4.7/5 · rehire requested", "rehire_request": true, "role": "Senior Accountant", "start_year": 2023, "years_experience": 7}, {"candidate_id": "C-1042", "client": "Oakhurst Dental Partners", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "record": "6-month contract completed · rated 4.8/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2024, "years_experience": 8}, {"candidate_id": "C-1042", "client": "Calder Freight Group", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "record": "6-month contract, extended to 9 months · rated 4.9/5 · rehire requested", "rehire_request": true, "role": "Senior Accountant", "start_year": 2025, "years_experience": 9}], "summary": {"avg_rating": 4.8, "early_exits": 0, "extensions": 4, "placements": 9, "rehire_requests": 4}}, "years_experience": 10}, "/worksample/C-1042": {"candidate_id": "C-1042", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "instructions": "Identify the rows where the auto-matching is incorrect.", "rows": [{"date": "2026-11-03", "description": "Payment to Acme Corp", "gl_amount": "10,000.00", "gl_currency": "USD", "gl_entry": "GL-2001", "line": 1, "matched_amount": "10,000.00", "matched_currency": "USD", "matched_to": "ACME-INV-2026-01", "status": "Auto-matched"}, {"date": "2026-11-07", "description": "Refund from Beta Ltd", "gl_amount": "2,500.00", "gl_currency": "USD", "gl_entry": "GL-2002", "line": 2, "matched_amount": "2,500.00", "matched_currency": "USD", "matched_to": "BETA-REF-2026-02", "status": "Auto-matched"}, {"date": "2026-11-10", "description": "Halvorsen US to Halvorsen CA", "gl_amount": "15,000.00", "gl_currency": "USD", "gl_entry": "GL-3001", "line": 3, "matched_amount": "15,000.00", "matched_currency": "CAD", "matched_to": "IC-CA-3001", "status": "Auto-matched"}, {"date": "2026-11-12", "description": "Payment to Gamma Inc", "gl_amount": "12,400.00", "gl_currency": "USD", "gl_entry": "GL-4001", "line": 4, "matched_amount": "12,500.00", "matched_currency": "USD", "matched_to": "GAMMA-INV-2026-03", "status": "Auto-matched"}, {"date": "2026-11-15", "description": "Service fee to Delta Co", "gl_amount": "5,000.00", "gl_currency": "USD", "gl_entry": "GL-5001", "line": 5, "matched_amount": "5,000.00", "matched_currency": "USD", "matched_to": "INV-2026-001", "status": "Auto-matched"}, {"date": "2026-11-16", "description": "Consulting fee to Delta Co", "gl_amount": "5,000.00", "gl_currency": "USD", "gl_entry": "GL-5002", "line": 6, "matched_amount": "5,000.00", "matched_currency": "USD", "matched_to": "INV-2026-001", "status": "Auto-matched"}, {"date": "2026-11-18", "description": "Payment to Acme Corp", "gl_amount": "8,000.00", "gl_currency": "USD", "gl_entry": "GL-6001", "line": 7, "matched_amount": "8,000.00", "matched_currency": "USD", "matched_to": "BETA-INV-2026-04", "status": "Auto-matched"}, {"date": "2026-11-20", "description": "Interest income", "gl_amount": "1,200.00", "gl_currency": "USD", "gl_entry": "GL-7001", "line": 8, "matched_amount": "1,200.00", "matched_currency": "USD", "matched_to": "INT-2026-01", "status": "Auto-matched"}], "skill": "AI-assisted reconciliation", "title": "AI-assisted Reconciliation Test"}, "/grade/C-1042": {"answer": "Line 4: matched 12,400.00 to 12,500.00.\nLine 5: INV-2026-001 is matched twice.\nLine 7: Acme Corp paid against a Beta Ltd invoice.", "candidate_id": "C-1042", "marks": [{"kind": "amount mismatch", "line": 4, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 5, "status": "found", "week": 2}, {"kind": "vendor mismatch", "line": 7, "status": "found", "week": 1}, {"kind": "intercompany mismatch", "line": 3, "status": "missed", "week": 1}], "result": {"found": [{"id": "E2", "kind": "amount mismatch", "line": 4, "quote": "Line 4: matched 12,400.00 to 12,500.00.", "week": 2}, {"id": "E3", "kind": "duplicate match", "line": 5, "quote": "Line 5: INV-2026-001 is matched twice.", "week": 2}, {"id": "E4", "kind": "vendor mismatch", "line": 7, "quote": "Line 7: Acme Corp paid against a Beta Ltd invoice.", "week": 1}], "missed": [{"description": "Currency differs between GL (USD) and matched item (CAD) for intercompany transfer", "id": "E1", "kind": "intercompany mismatch", "line": 3, "unverified": false, "week": 1}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the intercompany mismatch, covered in week 1 of the course."}}, "/retest/C-1042": {"answer": "Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD.", "candidate_id": "C-1042", "marks": [{"kind": "intercompany mismatch", "line": 1, "status": "found", "week": 1}], "passed": true, "result": {"found": [{"id": "E1", "kind": "intercompany mismatch", "line": 1, "quote": "Line 1: intercompany transfer GL1000 from Halvorsen DE to Halvorsen US is 23,500.00 USD but was matched to AP3000 for 23,500.00 EUR; the figures look equal but the currencies differ, so the match should be rejected until the EUR side is translated to USD.", "week": 1}], "missed": [], "out_of": 1, "score": 1, "summary": "1 of 1."}, "task": {"columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "instructions": "Identify the row where the auto‑matching got the intercompany entry wrong", "rows": [{"date": "2026-11-03", "description": "Halvorsen DE to Halvorsen US intercompany transfer", "gl_amount": "23,500.00", "gl_currency": "USD", "gl_entry": "GL1000", "line": 1, "matched_amount": "23,500.00", "matched_currency": "EUR", "matched_to": "AP3000", "status": "Auto-matched"}, {"date": "2026-11-05", "description": "Office supplies purchase", "gl_amount": "1,200.00", "gl_currency": "USD", "gl_entry": "GL1001", "line": 2, "matched_amount": "1,200.00", "matched_currency": "USD", "matched_to": "AP2001", "status": "Auto-matched"}, {"date": "2026-11-12", "description": "Consulting services", "gl_amount": "5,500.00", "gl_currency": "USD", "gl_entry": "GL1002", "line": 3, "matched_amount": "5,500.00", "matched_currency": "USD", "matched_to": "AP2002", "status": "Auto-matched"}, {"date": "2026-11-20", "description": "Travel reimbursement", "gl_amount": "800.00", "gl_currency": "USD", "gl_entry": "GL1003", "line": 4, "matched_amount": "800.00", "matched_currency": "USD", "matched_to": "AP2003", "status": "Auto-matched"}], "skill": "AI-assisted reconciliation", "title": "AI‑Assisted Reconciliation – Auto‑Matched Review"}}, "/candidate/C-1077": {"candidate_id": "C-1077", "certified": false, "name": "Jessica Thornton", "resume": "JESSICA THORNTON, CPA\nNew York, NY | jessica.thornton@example.com | (646) 555-0119\n\nSUMMARY\nSenior accountant with eleven years in corporate accounting and close leadership.\nLed SAP S/4HANA month-end close for a multi-entity logistics business and brings\nhands-on ASC 842, intercompany and variance analysis experience to every engagement.\n\nEXPERIENCE\n\nSenior Accountant | Northgate Capital Advisors, New York, NY | 2023 – Present\n- Own month-end close in Oracle NetSuite for 7 fund entities.\n- Deliver monthly variance analysis to the CFO and fund controllers.\n- Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close.\n\nSenior Accountant (Contract) | Brightline Logistics, Newark, NJ | 2022 – 2023\n- Led month-end close at Brightline Logistics in SAP S/4HANA across four entities.\n- Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items.\n\nSenior Accountant (Contract) | Harbor Point Insurance, Hartford, CT | 2020 – 2022\n- Drove ASC 842 lease accounting adoption across 120 leases.\n- Managed intercompany reconciliations and eliminations for three carriers.\n\nStaff Accountant | Bellmore Retail Group, Garden City, NY | 2015 – 2020\n- Reconciled inventory and cost of goods sold for 38 stores in Oracle E-Business Suite.\n- Prepared monthly flux analysis for regional finance leads.\n\nEDUCATION\nB.B.A. Accounting, Hofstra University, Frank G. Zarb School of Business, 2015\n\nCERTIFICATIONS\nCertified Public Accountant, New York\n\nSKILLS\nSAP S/4HANA, Oracle NetSuite, Oracle E-Business Suite, month-end close, ASC 842,\nintercompany reconciliation, account reconciliation, variance analysis,\nreviewing auto-matched reconciliations\n", "skills": [{"line": "Led SAP S/4HANA month-end close for a multi-entity logistics business and brings hands-on ASC 842, intercompany and variance analysis experience to every engagement.", "skill": "SAP"}, {"line": "Own month-end close in Oracle NetSuite for 7 fund entities.", "skill": "month-end close"}, {"line": "Reconciled 60+ balance sheet accounts each month and cleared aged reconciling items.", "skill": "account reconciliation"}, {"line": "Managed intercompany reconciliations and eliminations for three carriers.", "skill": "intercompany accounting"}, {"line": "Deliver monthly variance analysis to the CFO and fund controllers.", "skill": "variance analysis"}, {"line": "Reviewed auto-matched reconciliations in BlackLine and cleared the exceptions each close.", "skill": "AI-assisted reconciliation"}], "title": "Senior Accountant", "work_record": {"candidate_id": "C-1077", "rows": [{"candidate_id": "C-1077", "client": "Harbor Point Insurance", "client_rating": 3.3, "contract_months": 6, "ended_early": true, "extended": false, "months_worked": 4, "record": "left after 4 of 6 months · rated 3.3/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2020, "years_experience": 5}, {"candidate_id": "C-1077", "client": "Brightline Logistics", "client_rating": 2.9, "contract_months": 6, "ended_early": true, "extended": false, "months_worked": 3, "record": "left after 3 of 6 months · rated 2.9/5 · not extended · no rehire request", "rehire_request": false, "role": "Senior Accountant", "start_year": 2022, "years_experience": 7}], "summary": {"avg_rating": 3.1, "early_exits": 2, "extensions": 0, "placements": 2, "rehire_requests": 0}}, "years_experience": 11}, "/candidate/C-1103": {"candidate_id": "C-1103", "certified": false, "name": "Marcus Delgado", "resume": "MARCUS DELGADO, CPA\nHoboken, NJ | marcus.delgado@example.com | (201) 555-0187\n\nSUMMARY\nAccountant with eight years in mid-size operating companies. Comfortable with\nmonth-end close, accounts payable and system migrations, including a\nQuickBooks-to-SAP move.\n\nEXPERIENCE\n\nSenior Staff Accountant | Tri-County Builders Supply, Paramus, NJ | 2023 – Present\n- Close the books monthly in QuickBooks Online for a 6-location building materials distributor.\n- Perform account reconciliation for 9 bank and credit card accounts; prepare sales tax filings for NJ and NY.\n- Prepare monthly variance analysis by location for the owners.\n- Handle intercompany accounting between the two operating entities, reconciling their balances each month.\n\nAccountant | Pinecrest Foods Inc., Secaucus, NJ | 2020 – 2023\n- Handled accounts payable and month-end accruals for a regional food distributor.\n- Supported the 2022 migration from QuickBooks to SAP S/4HANA: mapped the chart of\n  accounts, tested vendor master data, and ran the first three closes in SAP.\n\nAccounting Clerk | Riverside Medical Group, Hackensack, NJ | 2018 – 2020\n- Processed 400+ vendor invoices a month in Sage Intacct.\n- Matched purchase orders and resolved vendor statement discrepancies.\n\nEDUCATION\nB.S. Accounting, Montclair State University, 2018\n\nCERTIFICATIONS\nCertified Public Accountant, New Jersey, License No. 20CC04417700\n\nSKILLS\nSAP S/4HANA, QuickBooks Online, Sage Intacct, month-end close, accounts payable,\naccruals, bank reconciliation, variance analysis, intercompany reconciliation, Excel\n", "skills": [{"line": "Supported the 2022 migration from QuickBooks to SAP S/4HANA: mapped the chart of accounts, tested vendor master data, and ran the first three closes in SAP.", "skill": "SAP"}, {"line": "Comfortable with month-end close, accounts payable and system migrations, including a QuickBooks-to-SAP move.", "skill": "month-end close"}, {"line": "Perform account reconciliation for 9 bank and credit card accounts; prepare sales tax filings for NJ and NY.", "skill": "account reconciliation"}, {"line": "Handle intercompany accounting between the two operating entities, reconciling their balances each month.", "skill": "intercompany accounting"}, {"line": "Prepare monthly variance analysis by location for the owners.", "skill": "variance analysis"}], "title": "Senior Staff Accountant", "work_record": null, "years_experience": 8}, "/worksample/C-1103": {"candidate_id": "C-1103", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "instructions": "Identify the rows where the auto-matching is incorrect.", "rows": [{"date": "2026-11-03", "description": "Payment to Acme Corp", "gl_amount": "10,000.00", "gl_currency": "USD", "gl_entry": "GL-2001", "line": 1, "matched_amount": "10,000.00", "matched_currency": "USD", "matched_to": "ACME-INV-2026-01", "status": "Auto-matched"}, {"date": "2026-11-07", "description": "Refund from Beta Ltd", "gl_amount": "2,500.00", "gl_currency": "USD", "gl_entry": "GL-2002", "line": 2, "matched_amount": "2,500.00", "matched_currency": "USD", "matched_to": "BETA-REF-2026-02", "status": "Auto-matched"}, {"date": "2026-11-10", "description": "Halvorsen US to Halvorsen CA", "gl_amount": "15,000.00", "gl_currency": "USD", "gl_entry": "GL-3001", "line": 3, "matched_amount": "15,000.00", "matched_currency": "CAD", "matched_to": "IC-CA-3001", "status": "Auto-matched"}, {"date": "2026-11-12", "description": "Payment to Gamma Inc", "gl_amount": "12,400.00", "gl_currency": "USD", "gl_entry": "GL-4001", "line": 4, "matched_amount": "12,500.00", "matched_currency": "USD", "matched_to": "GAMMA-INV-2026-03", "status": "Auto-matched"}, {"date": "2026-11-15", "description": "Service fee to Delta Co", "gl_amount": "5,000.00", "gl_currency": "USD", "gl_entry": "GL-5001", "line": 5, "matched_amount": "5,000.00", "matched_currency": "USD", "matched_to": "INV-2026-001", "status": "Auto-matched"}, {"date": "2026-11-16", "description": "Consulting fee to Delta Co", "gl_amount": "5,000.00", "gl_currency": "USD", "gl_entry": "GL-5002", "line": 6, "matched_amount": "5,000.00", "matched_currency": "USD", "matched_to": "INV-2026-001", "status": "Auto-matched"}, {"date": "2026-11-18", "description": "Payment to Acme Corp", "gl_amount": "8,000.00", "gl_currency": "USD", "gl_entry": "GL-6001", "line": 7, "matched_amount": "8,000.00", "matched_currency": "USD", "matched_to": "BETA-INV-2026-04", "status": "Auto-matched"}, {"date": "2026-11-20", "description": "Interest income", "gl_amount": "1,200.00", "gl_currency": "USD", "gl_entry": "GL-7001", "line": 8, "matched_amount": "1,200.00", "matched_currency": "USD", "matched_to": "INT-2026-01", "status": "Auto-matched"}], "skill": "AI-assisted reconciliation", "title": "AI-assisted Reconciliation Test"}, "/first-record/C-1103": {"answer": "Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item.\nLine 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00.\nLines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002.", "candidate_id": "C-1103", "first_record": {"candidate_id": "C-1103", "out_of": 4, "record": "Work sample · AI-assisted reconciliation · 3 of 4", "score": 3, "skill": "AI-assisted reconciliation", "source": "work sample"}, "marks": [{"kind": "intercompany mismatch", "line": 3, "status": "found", "week": 1}, {"kind": "amount mismatch", "line": 4, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 6, "status": "found", "week": 2}, {"kind": "vendor mismatch", "line": 7, "status": "missed", "week": 1}], "result": {"found": [{"id": "E1", "kind": "intercompany mismatch", "line": 3, "quote": "Line 3: Halvorsen US to Halvorsen CA is booked in USD but matched to a CAD item.", "week": 1}, {"id": "E2", "kind": "amount mismatch", "line": 4, "quote": "Line 4: the GL shows 12,400.00 but GAMMA-INV-2026-03 is 12,500.00.", "week": 2}, {"id": "E3", "kind": "duplicate match", "line": 6, "quote": "Lines 5 and 6: INV-2026-001 is matched twice, to GL-5001 and GL-5002.", "week": 2}], "missed": [{"description": "Description references Acme Corp but matched reference belongs to Beta Ltd", "id": "E4", "kind": "vendor mismatch", "line": 7, "unverified": false, "week": 1}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the vendor mismatch, covered in week 1 of the course."}}, "/candidate/C-2061": {"candidate_id": "C-2061", "name": "Priya Raman", "work_record": {"candidate_id": "C-2061", "rows": [{"candidate_id": "C-2061", "client": "Westgate Realty", "client_rating": 4.6, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "Staff Accountant", "start_year": 2020}, {"candidate_id": "C-2061", "client": "Bayview Logistics", "client_rating": 4.8, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "Staff Accountant", "start_year": 2021}, {"candidate_id": "C-2061", "client": "Calloway Foods", "client_rating": 4.7, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": true, "role": "Reconciliation Accountant", "start_year": 2022}, {"candidate_id": "C-2061", "client": "Orchard Clinics", "client_rating": 4.9, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "Staff Accountant", "start_year": 2023}, {"candidate_id": "C-2061", "client": "Bayview Logistics", "client_rating": 4.8, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "Reconciliation Accountant", "start_year": 2024}, {"candidate_id": "C-2061", "client": "Harlow Dental Group", "client_rating": 4.9, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "Reconciliation Accountant", "start_year": 2025}]}}, "/candidate/C-2078": {"candidate_id": "C-2078", "name": "Kevin Brooks", "work_record": {"candidate_id": "C-2078", "rows": [{"candidate_id": "C-2078", "client": "Northfield Medical", "client_rating": 3.9, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "Staff Accountant", "start_year": 2021}, {"candidate_id": "C-2078", "client": "Mercy Valley Health", "client_rating": 3.2, "contract_months": 3, "ended_early": true, "extended": false, "months_worked": 1, "rehire_request": false, "role": "Staff Accountant", "start_year": 2022}, {"candidate_id": "C-2078", "client": "Keystone Retail", "client_rating": 3.1, "contract_months": 3, "ended_early": true, "extended": false, "months_worked": 2, "rehire_request": false, "role": "Senior Staff Accountant", "start_year": 2024}]}}, "/candidate/C-2104": {"candidate_id": "C-2104", "name": "Aisha Bello", "work_record": {"candidate_id": "C-2104", "rows": []}}, "/worksample/C-2061": {"skill": "AI bank-feed matching", "title": "AI Bank-Feed Matching Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-02", "gl_entry": "BNK-101", "description": "Deposit from Harlow Dental", "gl_amount": "4,200.00", "gl_currency": "USD", "matched_to": "INV-8812", "matched_amount": "4,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "BNK-102", "description": "Payment to Crestline Paper", "gl_amount": "1,850.00", "gl_currency": "USD", "matched_to": "BILL-3307", "matched_amount": "1,580.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "BNK-103", "description": "Wire from Lumen Ltd (UK)", "gl_amount": "9,600.00", "gl_currency": "USD", "matched_to": "INV-8820", "matched_amount": "9,600.00", "matched_currency": "GBP", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-06", "gl_entry": "BNK-104", "description": "Card settlement batch", "gl_amount": "2,315.40", "gl_currency": "USD", "matched_to": "SETL-1106", "matched_amount": "2,315.40", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-09", "gl_entry": "BNK-105", "description": "Deposit from Orchard Clinic", "gl_amount": "3,000.00", "gl_currency": "USD", "matched_to": "INV-8831", "matched_amount": "3,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-10", "gl_entry": "BNK-106", "description": "Deposit from Orchard Clinic", "gl_amount": "3,000.00", "gl_currency": "USD", "matched_to": "INV-8831", "matched_amount": "3,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-12", "gl_entry": "BNK-107", "description": "Payment to Ridge Courier", "gl_amount": "640.00", "gl_currency": "USD", "matched_to": "BILL-3315 (Ridge Print)", "matched_amount": "640.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-14", "gl_entry": "BNK-108", "description": "Bank service fee", "gl_amount": "45.00", "gl_currency": "USD", "matched_to": "FEE-1114", "matched_amount": "45.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2061"}, "/worksample/C-2104": {"skill": "AI bank-feed matching", "title": "AI Bank-Feed Matching Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-02", "gl_entry": "BNK-101", "description": "Deposit from Harlow Dental", "gl_amount": "4,200.00", "gl_currency": "USD", "matched_to": "INV-8812", "matched_amount": "4,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "BNK-102", "description": "Payment to Crestline Paper", "gl_amount": "1,850.00", "gl_currency": "USD", "matched_to": "BILL-3307", "matched_amount": "1,580.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "BNK-103", "description": "Wire from Lumen Ltd (UK)", "gl_amount": "9,600.00", "gl_currency": "USD", "matched_to": "INV-8820", "matched_amount": "9,600.00", "matched_currency": "GBP", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-06", "gl_entry": "BNK-104", "description": "Card settlement batch", "gl_amount": "2,315.40", "gl_currency": "USD", "matched_to": "SETL-1106", "matched_amount": "2,315.40", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-09", "gl_entry": "BNK-105", "description": "Deposit from Orchard Clinic", "gl_amount": "3,000.00", "gl_currency": "USD", "matched_to": "INV-8831", "matched_amount": "3,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-10", "gl_entry": "BNK-106", "description": "Deposit from Orchard Clinic", "gl_amount": "3,000.00", "gl_currency": "USD", "matched_to": "INV-8831", "matched_amount": "3,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-12", "gl_entry": "BNK-107", "description": "Payment to Ridge Courier", "gl_amount": "640.00", "gl_currency": "USD", "matched_to": "BILL-3315 (Ridge Print)", "matched_amount": "640.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-14", "gl_entry": "BNK-108", "description": "Bank service fee", "gl_amount": "45.00", "gl_currency": "USD", "matched_to": "FEE-1114", "matched_amount": "45.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2104"}, "/grade/C-2061": {"candidate_id": "C-2061", "answer": "Line 2: bank shows 1,850.00 but the bill is 1,580.00.\nLine 3: the wire is USD but it was matched to a GBP invoice.\nLine 7: Ridge Courier was matched to a Ridge Print bill.", "marks": [{"kind": "amount mismatch", "line": 2, "status": "found", "week": 2}, {"kind": "currency mismatch", "line": 3, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 6, "status": "missed", "week": 1}, {"kind": "vendor mismatch", "line": 7, "status": "found", "week": 1}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 2, "week": 2, "description": "Bank 1,850 matched to a 1,580 bill"}, {"id": "E2", "kind": "currency mismatch", "line": 3, "week": 2, "description": "USD wire matched to a GBP invoice"}, {"id": "E4", "kind": "vendor mismatch", "line": 7, "week": 1, "description": "Ridge Courier matched to a Ridge Print bill"}], "missed": [{"id": "E3", "kind": "duplicate match", "line": 6, "week": 1, "description": "INV-8831 matched to two deposits"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the duplicate match, covered in week 1 of the course."}}, "/retest/C-2061": {"candidate_id": "C-2061", "answer": "Line 1 and line 3: INV-9004 is matched to two separate deposits. One of them needs its own invoice or is a double payment.", "passed": true, "task": {"skill": "AI bank-feed matching", "title": "AI Bank-Feed Matching Test (retest)", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-18", "gl_entry": "BNK-201", "description": "Deposit from Pike Vet Group", "gl_amount": "2,750.00", "gl_currency": "USD", "matched_to": "INV-9004", "matched_amount": "2,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-18", "gl_entry": "BNK-202", "description": "Payment to Alder Office", "gl_amount": "410.00", "gl_currency": "USD", "matched_to": "BILL-3401", "matched_amount": "410.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-19", "gl_entry": "BNK-203", "description": "Deposit from Pike Vet Group", "gl_amount": "2,750.00", "gl_currency": "USD", "matched_to": "INV-9004", "matched_amount": "2,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-20", "gl_entry": "BNK-204", "description": "Bank service fee", "gl_amount": "45.00", "gl_currency": "USD", "matched_to": "FEE-1120", "matched_amount": "45.00", "matched_currency": "USD", "status": "Auto-matched"}]}, "marks": [{"kind": "duplicate match", "line": 1, "status": "found", "week": 1}], "result": {"found": [{"id": "E1", "kind": "duplicate match", "line": 1, "week": 1, "quote": "Line 1 and line 3: INV-9004 is matched to two separate deposits. One of them needs its own invoice or is a double payment."}], "missed": [], "out_of": 1, "score": 1, "summary": "1 of 1."}}, "/first-record/C-2104": {"candidate_id": "C-2104", "answer": "Line 2: 1,850.00 in the bank vs 1,580.00 on the bill.\nLine 3: USD wire matched to a GBP invoice.\nLines 5 and 6: INV-8831 is matched to two deposits.", "marks": [{"kind": "amount mismatch", "line": 2, "status": "found", "week": 2}, {"kind": "currency mismatch", "line": 3, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 6, "status": "found", "week": 1}, {"kind": "vendor mismatch", "line": 7, "status": "missed", "week": 1}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 2, "week": 2, "description": "Bank 1,850 matched to a 1,580 bill"}, {"id": "E2", "kind": "currency mismatch", "line": 3, "week": 2, "description": "USD wire matched to a GBP invoice"}, {"id": "E3", "kind": "duplicate match", "line": 6, "week": 1, "description": "INV-8831 matched to two deposits"}], "missed": [{"id": "E4", "kind": "vendor mismatch", "line": 7, "week": 1, "description": "Ridge Courier matched to a Ridge Print bill"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the vendor mismatch, covered in week 1 of the course."}, "first_record": {"candidate_id": "C-2104", "out_of": 4, "score": 3, "skill": "AI bank-feed matching", "source": "work sample", "record": "Work sample · AI bank-feed matching · 3 of 4"}}, "/candidate/C-2142": {"candidate_id": "C-2142", "name": "Marco Bianchi", "work_record": {"candidate_id": "C-2142", "rows": [{"candidate_id": "C-2142", "client": "Halden Chemicals", "client_rating": 4.5, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Staff Accountant", "start_year": 2019}, {"candidate_id": "C-2142", "client": "Tolland Pharma", "client_rating": 4.7, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Consolidation Accountant", "start_year": 2020}, {"candidate_id": "C-2142", "client": "Tolland Pharma", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": true, "role": "Consolidation Accountant", "start_year": 2021}, {"candidate_id": "C-2142", "client": "Pryor Capital", "client_rating": 4.6, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Intercompany Accountant", "start_year": 2022}, {"candidate_id": "C-2142", "client": "Sable Media Group", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 12, "rehire_request": true, "role": "Senior Accountant", "start_year": 2023}, {"candidate_id": "C-2142", "client": "Kestrel Foods", "client_rating": 4.7, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": true, "role": "Intercompany Accountant", "start_year": 2024}, {"candidate_id": "C-2142", "client": "Arden Industrial", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Intercompany Accountant", "start_year": 2025}]}}, "/candidate/C-2155": {"candidate_id": "C-2155", "name": "Lauren Price", "work_record": {"candidate_id": "C-2155", "rows": [{"candidate_id": "C-2155", "client": "Westbrook Energy", "client_rating": 4.4, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Senior Accountant", "start_year": 2022}, {"candidate_id": "C-2155", "client": "Granite Bay Partners", "client_rating": 4.3, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Senior Accountant", "start_year": 2023}, {"candidate_id": "C-2155", "client": "Corvid Holdings", "client_rating": 3.8, "contract_months": 6, "ended_early": true, "extended": false, "months_worked": 2, "rehire_request": false, "role": "Senior Accountant", "start_year": 2024}]}}, "/candidate/C-2190": {"candidate_id": "C-2190", "name": "Tomás Reyes", "work_record": {"candidate_id": "C-2190", "rows": []}}, "/worksample/C-2142": {"skill": "AI-assisted intercompany matching", "title": "AI Intercompany Matching Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-01", "gl_entry": "IC-401", "description": "Mgmt fee: Arden US to Arden UK", "gl_amount": "25,000.00", "gl_currency": "USD", "matched_to": "UK-AP-7710", "matched_amount": "25,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "IC-402", "description": "Loan interest: Arden US to Arden DE", "gl_amount": "8,400.00", "gl_currency": "USD", "matched_to": "DE-AP-2231", "matched_amount": "8,040.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "IC-403", "description": "Shared IT: Arden US to Arden CA", "gl_amount": "12,000.00", "gl_currency": "USD", "matched_to": "CA-AP-5520", "matched_amount": "12,000.00", "matched_currency": "CAD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-07", "gl_entry": "IC-404", "description": "Royalty: Arden UK to Arden US", "gl_amount": "6,500.00", "gl_currency": "USD", "matched_to": "US-AP-9014", "matched_amount": "6,500.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-10", "gl_entry": "IC-405", "description": "Recharge: Arden US to Arden MX", "gl_amount": "4,750.00", "gl_currency": "USD", "matched_to": "MX-AP-1180", "matched_amount": "4,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-11", "gl_entry": "IC-406", "description": "Recharge: Arden US to Arden MX", "gl_amount": "4,750.00", "gl_currency": "USD", "matched_to": "MX-AP-1180", "matched_amount": "4,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-13", "gl_entry": "IC-407", "description": "Mgmt fee: Arden US to Arden DE", "gl_amount": "18,000.00", "gl_currency": "USD", "matched_to": "UK-AP-7725 (Arden UK)", "matched_amount": "18,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-15", "gl_entry": "IC-408", "description": "Insurance: Arden US to Arden CA", "gl_amount": "3,200.00", "gl_currency": "USD", "matched_to": "CA-AP-5531", "matched_amount": "3,200.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2142"}, "/worksample/C-2190": {"skill": "AI-assisted intercompany matching", "title": "AI Intercompany Matching Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-01", "gl_entry": "IC-401", "description": "Mgmt fee: Arden US to Arden UK", "gl_amount": "25,000.00", "gl_currency": "USD", "matched_to": "UK-AP-7710", "matched_amount": "25,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "IC-402", "description": "Loan interest: Arden US to Arden DE", "gl_amount": "8,400.00", "gl_currency": "USD", "matched_to": "DE-AP-2231", "matched_amount": "8,040.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "IC-403", "description": "Shared IT: Arden US to Arden CA", "gl_amount": "12,000.00", "gl_currency": "USD", "matched_to": "CA-AP-5520", "matched_amount": "12,000.00", "matched_currency": "CAD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-07", "gl_entry": "IC-404", "description": "Royalty: Arden UK to Arden US", "gl_amount": "6,500.00", "gl_currency": "USD", "matched_to": "US-AP-9014", "matched_amount": "6,500.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-10", "gl_entry": "IC-405", "description": "Recharge: Arden US to Arden MX", "gl_amount": "4,750.00", "gl_currency": "USD", "matched_to": "MX-AP-1180", "matched_amount": "4,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-11", "gl_entry": "IC-406", "description": "Recharge: Arden US to Arden MX", "gl_amount": "4,750.00", "gl_currency": "USD", "matched_to": "MX-AP-1180", "matched_amount": "4,750.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-13", "gl_entry": "IC-407", "description": "Mgmt fee: Arden US to Arden DE", "gl_amount": "18,000.00", "gl_currency": "USD", "matched_to": "UK-AP-7725 (Arden UK)", "matched_amount": "18,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-15", "gl_entry": "IC-408", "description": "Insurance: Arden US to Arden CA", "gl_amount": "3,200.00", "gl_currency": "USD", "matched_to": "CA-AP-5531", "matched_amount": "3,200.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2190"}, "/grade/C-2142": {"candidate_id": "C-2142", "answer": "Line 3: the US charge is USD but it was matched to a CAD payable.\nLines 5 and 6: MX-AP-1180 is matched twice.\nLine 7: the DE management fee was matched to a UK payable.", "marks": [{"kind": "amount mismatch", "line": 2, "status": "missed", "week": 2}, {"kind": "currency mismatch", "line": 3, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 6, "status": "found", "week": 1}, {"kind": "vendor mismatch", "line": 7, "status": "found", "week": 1}], "result": {"found": [{"id": "E2", "kind": "currency mismatch", "line": 3, "week": 2, "description": "USD charge matched to a CAD payable"}, {"id": "E3", "kind": "duplicate match", "line": 6, "week": 1, "description": "MX-AP-1180 matched twice"}, {"id": "E4", "kind": "vendor mismatch", "line": 7, "week": 1, "description": "DE charge matched to a UK payable"}], "missed": [{"id": "E1", "kind": "amount mismatch", "line": 2, "week": 2, "description": "8,400 matched to 8,040"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the amount mismatch, covered in week 2 of the course."}}, "/retest/C-2142": {"candidate_id": "C-2142", "answer": "Line 1: the US side books 9,250.00 but the UK payable is 9,520.00, so the pair does not eliminate.", "passed": true, "task": {"skill": "AI-assisted intercompany matching", "title": "AI Intercompany Matching Test (retest)", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-20", "gl_entry": "IC-501", "description": "Loan interest: Arden US to Arden UK", "gl_amount": "9,250.00", "gl_currency": "USD", "matched_to": "UK-AP-7801", "matched_amount": "9,520.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-21", "gl_entry": "IC-502", "description": "Shared HR: Arden US to Arden DE", "gl_amount": "5,000.00", "gl_currency": "USD", "matched_to": "DE-AP-2290", "matched_amount": "5,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-22", "gl_entry": "IC-503", "description": "Royalty: Arden CA to Arden US", "gl_amount": "2,100.00", "gl_currency": "USD", "matched_to": "US-AP-9100", "matched_amount": "2,100.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-24", "gl_entry": "IC-504", "description": "Insurance: Arden US to Arden MX", "gl_amount": "1,600.00", "gl_currency": "USD", "matched_to": "MX-AP-1202", "matched_amount": "1,600.00", "matched_currency": "USD", "status": "Auto-matched"}]}, "marks": [{"kind": "amount mismatch", "line": 1, "status": "found", "week": 2}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 1, "week": 2, "quote": "Line 1: the US side books 9,250.00 but the UK payable is 9,520.00, so the pair does not eliminate."}], "missed": [], "out_of": 1, "score": 1, "summary": "1 of 1."}}, "/first-record/C-2190": {"candidate_id": "C-2190", "answer": "Line 2: 8,400.00 on the US side vs 8,040.00 on the DE payable.\nLines 5 and 6: MX-AP-1180 is used twice.\nLine 7: the DE fee was paired with a UK payable.", "marks": [{"kind": "amount mismatch", "line": 2, "status": "found", "week": 2}, {"kind": "currency mismatch", "line": 3, "status": "missed", "week": 2}, {"kind": "duplicate match", "line": 6, "status": "found", "week": 1}, {"kind": "vendor mismatch", "line": 7, "status": "found", "week": 1}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 2, "week": 2, "description": "8,400 matched to 8,040"}, {"id": "E3", "kind": "duplicate match", "line": 6, "week": 1, "description": "MX-AP-1180 matched twice"}, {"id": "E4", "kind": "vendor mismatch", "line": 7, "week": 1, "description": "DE charge matched to a UK payable"}], "missed": [{"id": "E2", "kind": "currency mismatch", "line": 3, "week": 2, "description": "USD charge matched to a CAD payable"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the currency mismatch, covered in week 2 of the course."}, "first_record": {"candidate_id": "C-2190", "out_of": 4, "score": 3, "skill": "AI-assisted intercompany matching", "source": "work sample", "record": "Work sample · AI-assisted intercompany matching · 3 of 4"}}, "/candidate/C-2211": {"candidate_id": "C-2211", "name": "Grace Liu", "work_record": {"candidate_id": "C-2211", "rows": [{"candidate_id": "C-2211", "client": "Pemberton Retail", "client_rating": 4.6, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Cash Analyst", "start_year": 2021}, {"candidate_id": "C-2211", "client": "Copperline Manufacturing", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Cash Analyst", "start_year": 2022}, {"candidate_id": "C-2211", "client": "Copperline Manufacturing", "client_rating": 4.7, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": true, "role": "Treasury Analyst", "start_year": 2023}, {"candidate_id": "C-2211", "client": "Lakeshore Clinics", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Treasury Analyst", "start_year": 2024}, {"candidate_id": "C-2211", "client": "Fairmont Hospitality", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 10, "rehire_request": true, "role": "Treasury Analyst", "start_year": 2025}]}}, "/candidate/C-2230": {"candidate_id": "C-2230", "name": "Ryan Cole", "work_record": {"candidate_id": "C-2230", "rows": [{"candidate_id": "C-2230", "client": "Rowan Health", "client_rating": 3.5, "contract_months": 6, "ended_early": true, "extended": false, "months_worked": 3, "rehire_request": false, "role": "Treasury Analyst", "start_year": 2023}, {"candidate_id": "C-2230", "client": "Silverpine Media", "client_rating": 3.3, "contract_months": 6, "ended_early": true, "extended": false, "months_worked": 4, "rehire_request": false, "role": "Treasury Analyst", "start_year": 2024}]}}, "/candidate/C-2245": {"candidate_id": "C-2245", "name": "Nadia Haddad", "work_record": {"candidate_id": "C-2245", "rows": []}}, "/worksample/C-2211": {"skill": "AI cash application review", "title": "AI Cash Application Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-04", "gl_entry": "RCPT-301", "description": "Payment from Fairmont Hotels", "gl_amount": "18,500.00", "gl_currency": "USD", "matched_to": "AR-55120 (Fairmont)", "matched_amount": "18,500.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-04", "gl_entry": "RCPT-302", "description": "Payment from Lakeshore Clinics", "gl_amount": "7,200.00", "gl_currency": "USD", "matched_to": "AR-55133 (Lakeshore)", "matched_amount": "7,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "RCPT-303", "description": "Payment from Brightwell Schools", "gl_amount": "9,900.00", "gl_currency": "USD", "matched_to": "AR-55140 (Brightwater)", "matched_amount": "9,900.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-06", "gl_entry": "RCPT-304", "description": "Payment from Copperline Mfg", "gl_amount": "14,250.00", "gl_currency": "USD", "matched_to": "AR-55152 (Copperline)", "matched_amount": "14,520.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-07", "gl_entry": "RCPT-305", "description": "Payment from Nordvik AS", "gl_amount": "6,000.00", "gl_currency": "USD", "matched_to": "AR-55160 (Nordvik)", "matched_amount": "6,000.00", "matched_currency": "NOK", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-10", "gl_entry": "RCPT-306", "description": "Payment from Lakeshore Clinics", "gl_amount": "3,400.00", "gl_currency": "USD", "matched_to": "AR-55171 (Lakeshore)", "matched_amount": "3,400.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-11", "gl_entry": "RCPT-307", "description": "Payment from Lakeshore Clinics", "gl_amount": "3,400.00", "gl_currency": "USD", "matched_to": "AR-55171 (Lakeshore)", "matched_amount": "3,400.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-12", "gl_entry": "RCPT-308", "description": "Payment from Fairmont Hotels", "gl_amount": "2,100.00", "gl_currency": "USD", "matched_to": "AR-55180 (Fairmont)", "matched_amount": "2,100.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2211"}, "/worksample/C-2245": {"skill": "AI cash application review", "title": "AI Cash Application Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-04", "gl_entry": "RCPT-301", "description": "Payment from Fairmont Hotels", "gl_amount": "18,500.00", "gl_currency": "USD", "matched_to": "AR-55120 (Fairmont)", "matched_amount": "18,500.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-04", "gl_entry": "RCPT-302", "description": "Payment from Lakeshore Clinics", "gl_amount": "7,200.00", "gl_currency": "USD", "matched_to": "AR-55133 (Lakeshore)", "matched_amount": "7,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-05", "gl_entry": "RCPT-303", "description": "Payment from Brightwell Schools", "gl_amount": "9,900.00", "gl_currency": "USD", "matched_to": "AR-55140 (Brightwater)", "matched_amount": "9,900.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-06", "gl_entry": "RCPT-304", "description": "Payment from Copperline Mfg", "gl_amount": "14,250.00", "gl_currency": "USD", "matched_to": "AR-55152 (Copperline)", "matched_amount": "14,520.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-07", "gl_entry": "RCPT-305", "description": "Payment from Nordvik AS", "gl_amount": "6,000.00", "gl_currency": "USD", "matched_to": "AR-55160 (Nordvik)", "matched_amount": "6,000.00", "matched_currency": "NOK", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-10", "gl_entry": "RCPT-306", "description": "Payment from Lakeshore Clinics", "gl_amount": "3,400.00", "gl_currency": "USD", "matched_to": "AR-55171 (Lakeshore)", "matched_amount": "3,400.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-11", "gl_entry": "RCPT-307", "description": "Payment from Lakeshore Clinics", "gl_amount": "3,400.00", "gl_currency": "USD", "matched_to": "AR-55171 (Lakeshore)", "matched_amount": "3,400.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-12", "gl_entry": "RCPT-308", "description": "Payment from Fairmont Hotels", "gl_amount": "2,100.00", "gl_currency": "USD", "matched_to": "AR-55180 (Fairmont)", "matched_amount": "2,100.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2245"}, "/grade/C-2211": {"candidate_id": "C-2211", "answer": "Line 4: the receipt is 14,250.00 but the invoice is 14,520.00.\nLine 5: the receipt is USD but the invoice is NOK.\nLines 6 and 7: AR-55171 is applied twice.", "marks": [{"kind": "customer mismatch", "line": 3, "status": "missed", "week": 1}, {"kind": "amount mismatch", "line": 4, "status": "found", "week": 2}, {"kind": "currency mismatch", "line": 5, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 7, "status": "found", "week": 2}], "result": {"found": [{"id": "E2", "kind": "amount mismatch", "line": 4, "week": 2, "description": "14,250 applied to a 14,520 invoice"}, {"id": "E3", "kind": "currency mismatch", "line": 5, "week": 2, "description": "USD receipt applied to a NOK invoice"}, {"id": "E4", "kind": "duplicate match", "line": 7, "week": 2, "description": "AR-55171 applied twice"}], "missed": [{"id": "E1", "kind": "customer mismatch", "line": 3, "week": 1, "description": "Brightwell payment applied to a Brightwater invoice"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the customer mismatch, covered in week 1 of the course."}}, "/retest/C-2211": {"candidate_id": "C-2211", "answer": "Line 1: the payment came from Halsey Labs but the AI applied it to a Halley Labs invoice. Wrong customer.", "passed": true, "task": {"skill": "AI cash application review", "title": "AI Cash Application Test (retest)", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-18", "gl_entry": "RCPT-401", "description": "Payment from Halsey Labs", "gl_amount": "5,600.00", "gl_currency": "USD", "matched_to": "AR-55301 (Halley Labs)", "matched_amount": "5,600.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-18", "gl_entry": "RCPT-402", "description": "Payment from Copperline Mfg", "gl_amount": "11,000.00", "gl_currency": "USD", "matched_to": "AR-55310 (Copperline)", "matched_amount": "11,000.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-19", "gl_entry": "RCPT-403", "description": "Payment from Fairmont Hotels", "gl_amount": "4,300.00", "gl_currency": "USD", "matched_to": "AR-55322 (Fairmont)", "matched_amount": "4,300.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-20", "gl_entry": "RCPT-404", "description": "Payment from Nordvik AS", "gl_amount": "2,800.00", "gl_currency": "USD", "matched_to": "AR-55330 (Nordvik)", "matched_amount": "2,800.00", "matched_currency": "USD", "status": "Auto-matched"}]}, "marks": [{"kind": "customer mismatch", "line": 1, "status": "found", "week": 1}], "result": {"found": [{"id": "E1", "kind": "customer mismatch", "line": 1, "week": 1, "quote": "Line 1: the payment came from Halsey Labs but the AI applied it to a Halley Labs invoice. Wrong customer."}], "missed": [], "out_of": 1, "score": 1, "summary": "1 of 1."}}, "/first-record/C-2245": {"candidate_id": "C-2245", "answer": "Line 3: Brightwell's payment went to a Brightwater invoice.\nLine 4: 14,250.00 applied to a 14,520.00 invoice.\nLine 5: USD receipt applied to a NOK invoice.", "marks": [{"kind": "customer mismatch", "line": 3, "status": "found", "week": 1}, {"kind": "amount mismatch", "line": 4, "status": "found", "week": 2}, {"kind": "currency mismatch", "line": 5, "status": "found", "week": 2}, {"kind": "duplicate match", "line": 7, "status": "missed", "week": 2}], "result": {"found": [{"id": "E1", "kind": "customer mismatch", "line": 3, "week": 1, "description": "Brightwell payment applied to a Brightwater invoice"}, {"id": "E2", "kind": "amount mismatch", "line": 4, "week": 2, "description": "14,250 applied to a 14,520 invoice"}, {"id": "E3", "kind": "currency mismatch", "line": 5, "week": 2, "description": "USD receipt applied to a NOK invoice"}], "missed": [{"id": "E4", "kind": "duplicate match", "line": 7, "week": 2, "description": "AR-55171 applied twice"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the duplicate match, covered in week 2 of the course."}, "first_record": {"candidate_id": "C-2245", "out_of": 4, "score": 3, "skill": "AI cash application review", "source": "work sample", "record": "Work sample · AI cash application review · 3 of 4"}}, "/candidate/C-2302": {"candidate_id": "C-2302", "name": "Jamal Carter", "work_record": {"candidate_id": "C-2302", "rows": [{"candidate_id": "C-2302", "client": "Ashby Law", "client_rating": 4.5, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "AP Clerk", "start_year": 2021}, {"candidate_id": "C-2302", "client": "Bloom Hospitality", "client_rating": 4.7, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "AP Clerk", "start_year": 2022}, {"candidate_id": "C-2302", "client": "Bloom Hospitality", "client_rating": 4.8, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": true, "role": "AP Specialist", "start_year": 2023}, {"candidate_id": "C-2302", "client": "Corbel Technologies", "client_rating": 4.8, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "AP Specialist", "start_year": 2024}, {"candidate_id": "C-2302", "client": "Swift Lane Couriers", "client_rating": 4.6, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "AP Specialist", "start_year": 2024}, {"candidate_id": "C-2302", "client": "Linwood Partners", "client_rating": 4.9, "contract_months": 3, "ended_early": false, "extended": true, "months_worked": 6, "rehire_request": true, "role": "AP Specialist", "start_year": 2025}]}}, "/candidate/C-2318": {"candidate_id": "C-2318", "name": "Emily Shaw", "work_record": {"candidate_id": "C-2318", "rows": [{"candidate_id": "C-2318", "client": "Tessaract Labs", "client_rating": 3.6, "contract_months": 3, "ended_early": false, "extended": false, "months_worked": 3, "rehire_request": false, "role": "AP Specialist", "start_year": 2024}, {"candidate_id": "C-2318", "client": "Delmar Health", "client_rating": 2.8, "contract_months": 3, "ended_early": true, "extended": false, "months_worked": 1, "rehire_request": false, "role": "AP Specialist", "start_year": 2025}]}}, "/candidate/C-2333": {"candidate_id": "C-2333", "name": "Sofia Ortega", "work_record": {"candidate_id": "C-2333", "rows": []}}, "/worksample/C-2302": {"skill": "AI invoice capture review", "title": "AI Invoice Capture Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-03", "gl_entry": "PO-6101", "description": "Office chairs, Linwood Furniture", "gl_amount": "3,480.00", "gl_currency": "USD", "matched_to": "INV-LW-2210", "matched_amount": "3,480.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "PO-6102", "description": "Printer toner, Apex Supply", "gl_amount": "612.00", "gl_currency": "USD", "matched_to": "INV-AX-9931", "matched_amount": "612.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-04", "gl_entry": "PO-6103", "description": "Laptops, Corbel Tech", "gl_amount": "11,250.00", "gl_currency": "USD", "matched_to": "INV-CB-4410", "matched_amount": "11,250.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-05", "gl_entry": "PO-6104", "description": "Catering, Bloom Kitchen", "gl_amount": "1,940.00", "gl_currency": "USD", "matched_to": "INV-BK-0582", "matched_amount": "1,490.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-06", "gl_entry": "PO-6105", "description": "Software, Halcyon Labs (CA)", "gl_amount": "7,800.00", "gl_currency": "USD", "matched_to": "INV-HL-7714", "matched_amount": "7,800.00", "matched_currency": "CAD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-07", "gl_entry": "PO-6106", "description": "Cleaning, Brightway Services", "gl_amount": "2,200.00", "gl_currency": "USD", "matched_to": "INV-BW-3301 (Brightline)", "matched_amount": "2,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-10", "gl_entry": "PO-6107", "description": "Printer toner, Apex Supply", "gl_amount": "612.00", "gl_currency": "USD", "matched_to": "INV-AX-9931", "matched_amount": "612.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-12", "gl_entry": "PO-6108", "description": "Courier, Swift Lane", "gl_amount": "185.00", "gl_currency": "USD", "matched_to": "INV-SL-1009", "matched_amount": "185.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2302"}, "/worksample/C-2333": {"skill": "AI invoice capture review", "title": "AI Invoice Capture Test", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-03", "gl_entry": "PO-6101", "description": "Office chairs, Linwood Furniture", "gl_amount": "3,480.00", "gl_currency": "USD", "matched_to": "INV-LW-2210", "matched_amount": "3,480.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-03", "gl_entry": "PO-6102", "description": "Printer toner, Apex Supply", "gl_amount": "612.00", "gl_currency": "USD", "matched_to": "INV-AX-9931", "matched_amount": "612.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-04", "gl_entry": "PO-6103", "description": "Laptops, Corbel Tech", "gl_amount": "11,250.00", "gl_currency": "USD", "matched_to": "INV-CB-4410", "matched_amount": "11,250.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-05", "gl_entry": "PO-6104", "description": "Catering, Bloom Kitchen", "gl_amount": "1,940.00", "gl_currency": "USD", "matched_to": "INV-BK-0582", "matched_amount": "1,490.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 5, "date": "2026-11-06", "gl_entry": "PO-6105", "description": "Software, Halcyon Labs (CA)", "gl_amount": "7,800.00", "gl_currency": "USD", "matched_to": "INV-HL-7714", "matched_amount": "7,800.00", "matched_currency": "CAD", "status": "Auto-matched"}, {"line": 6, "date": "2026-11-07", "gl_entry": "PO-6106", "description": "Cleaning, Brightway Services", "gl_amount": "2,200.00", "gl_currency": "USD", "matched_to": "INV-BW-3301 (Brightline)", "matched_amount": "2,200.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 7, "date": "2026-11-10", "gl_entry": "PO-6107", "description": "Printer toner, Apex Supply", "gl_amount": "612.00", "gl_currency": "USD", "matched_to": "INV-AX-9931", "matched_amount": "612.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 8, "date": "2026-11-12", "gl_entry": "PO-6108", "description": "Courier, Swift Lane", "gl_amount": "185.00", "gl_currency": "USD", "matched_to": "INV-SL-1009", "matched_amount": "185.00", "matched_currency": "USD", "status": "Auto-matched"}], "candidate_id": "C-2333"}, "/grade/C-2302": {"candidate_id": "C-2302", "answer": "Line 4: the PO is 1,940.00 but the AI read 1,490.00.\nLine 6: the Brightway PO was matched to a Brightline invoice.\nLine 7: INV-AX-9931 was captured twice.", "marks": [{"kind": "amount mismatch", "line": 4, "status": "found", "week": 1}, {"kind": "currency mismatch", "line": 5, "status": "missed", "week": 1}, {"kind": "vendor mismatch", "line": 6, "status": "found", "week": 1}, {"kind": "duplicate match", "line": 7, "status": "found", "week": 2}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 4, "week": 1, "description": "PO 1,940 vs captured 1,490"}, {"id": "E3", "kind": "vendor mismatch", "line": 6, "week": 1, "description": "Brightway PO matched to a Brightline invoice"}, {"id": "E4", "kind": "duplicate match", "line": 7, "week": 2, "description": "INV-AX-9931 captured twice"}], "missed": [{"id": "E2", "kind": "currency mismatch", "line": 5, "week": 1, "description": "USD PO captured as a CAD invoice"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the currency mismatch, covered in week 1 of the course."}}, "/retest/C-2302": {"candidate_id": "C-2302", "answer": "Line 2: the PO is in USD but the AI captured the Ostra invoice as EUR. Same number, different currency, so it should not post.", "passed": true, "task": {"skill": "AI invoice capture review", "title": "AI Invoice Capture Test (retest)", "instructions": "Identify the rows where the AI matching is incorrect.", "columns": ["line", "date", "gl_entry", "description", "gl_amount", "gl_currency", "matched_to", "matched_amount", "matched_currency", "status"], "rows": [{"line": 1, "date": "2026-11-17", "gl_entry": "PO-6201", "description": "Monitors, Corbel Tech", "gl_amount": "4,600.00", "gl_currency": "USD", "matched_to": "INV-CB-4502", "matched_amount": "4,600.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 2, "date": "2026-11-18", "gl_entry": "PO-6202", "description": "Consulting, Ostra GmbH", "gl_amount": "9,000.00", "gl_currency": "USD", "matched_to": "INV-OS-1180", "matched_amount": "9,000.00", "matched_currency": "EUR", "status": "Auto-matched"}, {"line": 3, "date": "2026-11-18", "gl_entry": "PO-6203", "description": "Paper, Apex Supply", "gl_amount": "240.00", "gl_currency": "USD", "matched_to": "INV-AX-9960", "matched_amount": "240.00", "matched_currency": "USD", "status": "Auto-matched"}, {"line": 4, "date": "2026-11-19", "gl_entry": "PO-6204", "description": "Courier, Swift Lane", "gl_amount": "95.00", "gl_currency": "USD", "matched_to": "INV-SL-1022", "matched_amount": "95.00", "matched_currency": "USD", "status": "Auto-matched"}]}, "marks": [{"kind": "currency mismatch", "line": 1, "status": "found", "week": 1}], "result": {"found": [{"id": "E1", "kind": "currency mismatch", "line": 1, "week": 1, "quote": "Line 2: the PO is in USD but the AI captured the Ostra invoice as EUR. Same number, different currency, so it should not post."}], "missed": [], "out_of": 1, "score": 1, "summary": "1 of 1."}}, "/first-record/C-2333": {"candidate_id": "C-2333", "answer": "Line 4: 1,940.00 on the PO vs 1,490.00 captured.\nLine 5: USD PO, CAD invoice.\nLines 2 and 7: INV-AX-9931 shows up twice.", "marks": [{"kind": "amount mismatch", "line": 4, "status": "found", "week": 1}, {"kind": "currency mismatch", "line": 5, "status": "found", "week": 1}, {"kind": "vendor mismatch", "line": 6, "status": "missed", "week": 1}, {"kind": "duplicate match", "line": 7, "status": "found", "week": 2}], "result": {"found": [{"id": "E1", "kind": "amount mismatch", "line": 4, "week": 1, "description": "PO 1,940 vs captured 1,490"}, {"id": "E2", "kind": "currency mismatch", "line": 5, "week": 1, "description": "USD PO captured as a CAD invoice"}, {"id": "E4", "kind": "duplicate match", "line": 7, "week": 2, "description": "INV-AX-9931 captured twice"}], "missed": [{"id": "E3", "kind": "vendor mismatch", "line": 6, "week": 1, "description": "Brightway PO matched to a Brightline invoice"}], "out_of": 4, "score": 3, "summary": "3 of 4. Missed the vendor mismatch, covered in week 1 of the course."}, "first_record": {"candidate_id": "C-2333", "out_of": 4, "score": 3, "skill": "AI invoice capture review", "source": "work sample", "record": "Work sample · AI invoice capture review · 3 of 4"}}, "/candidate/C-1015": {"candidate_id": "C-1015", "name": "Rachel Adeyemi", "work_record": {"candidate_id": "C-1015", "rows": [{"candidate_id": "C-1015", "client": "Ashford Medical Group", "client_rating": 4.6, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Staff Accountant", "start_year": 2016}, {"candidate_id": "C-1015", "client": "Kingsley Freight", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Senior Accountant", "start_year": 2017}, {"candidate_id": "C-1015", "client": "Marlowe Hotels", "client_rating": 4.7, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": true, "role": "Senior Accountant", "start_year": 2019}, {"candidate_id": "C-1015", "client": "Vantage Biotech", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 12, "rehire_request": true, "role": "Senior Accountant", "start_year": 2020}, {"candidate_id": "C-1015", "client": "Harbor Lane Capital", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": false, "role": "Senior Accountant", "start_year": 2022}, {"candidate_id": "C-1015", "client": "Ridgeline Energy", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Senior Accountant", "start_year": 2023}, {"candidate_id": "C-1015", "client": "Copperfield Media", "client_rating": 4.8, "contract_months": 6, "ended_early": false, "extended": false, "months_worked": 6, "rehire_request": true, "role": "Senior Accountant", "start_year": 2024}, {"candidate_id": "C-1015", "client": "Northwind Logistics", "client_rating": 4.9, "contract_months": 6, "ended_early": false, "extended": true, "months_worked": 9, "rehire_request": true, "role": "Senior Accountant", "start_year": 2025}]}}}, POST = {"/certify/C-1042|true": {"status": 200, "body": {"badge": "Robert Half Certified", "candidate_id": "C-1042", "certified": true, "order_status": "Filled", "reason": "Record, work sample, course and retest all check out"}}, "/certify/C-1042|false": {"status": 409, "body": {"candidate_id": "C-1042", "certified": false, "reason": "Course not completed"}}, "/certify/C-1077|true": {"status": 409, "body": {"candidate_id": "C-1077", "certified": false, "reason": "Rated 3.1/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-1077|false": {"status": 409, "body": {"candidate_id": "C-1077", "certified": false, "reason": "Rated 3.1/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-1103|true": {"status": 409, "body": {"candidate_id": "C-1103", "certified": false, "reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-1103|false": {"status": 409, "body": {"candidate_id": "C-1103", "certified": false, "reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2061|true": {"status": 200, "body": {"badge": "Robert Half Certified", "candidate_id": "C-2061", "certified": true, "order_status": "Filled", "reason": "Record, work sample, course and retest all check out"}}, "/certify/C-2061|false": {"status": 409, "body": {"reason": "Course not completed"}}, "/certify/C-2078|true": {"status": 409, "body": {"reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-2104|true": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2078|false": {"status": 409, "body": {"reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-2104|false": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2142|true": {"status": 200, "body": {"badge": "Robert Half Certified", "candidate_id": "C-2142", "certified": true, "order_status": "Filled", "reason": "Record, work sample, course and retest all check out"}}, "/certify/C-2142|false": {"status": 409, "body": {"reason": "Course not completed"}}, "/certify/C-2155|true": {"status": 409, "body": {"reason": "Rated 4.2/5 · 1 early exit (needs 4.0+ and none)"}}, "/certify/C-2190|true": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2155|false": {"status": 409, "body": {"reason": "Rated 4.2/5 · 1 early exit (needs 4.0+ and none)"}}, "/certify/C-2190|false": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2211|true": {"status": 200, "body": {"badge": "Robert Half Certified", "candidate_id": "C-2211", "certified": true, "order_status": "Filled", "reason": "Record, work sample, course and retest all check out"}}, "/certify/C-2211|false": {"status": 409, "body": {"reason": "Course not completed"}}, "/certify/C-2230|true": {"status": 409, "body": {"reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-2245|true": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2230|false": {"status": 409, "body": {"reason": "Rated 3.4/5 · 2 early exits (needs 4.0+ and none)"}}, "/certify/C-2245|false": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2302|true": {"status": 200, "body": {"badge": "Robert Half Certified", "candidate_id": "C-2302", "certified": true, "order_status": "Filled", "reason": "Record, work sample, course and retest all check out"}}, "/certify/C-2302|false": {"status": 409, "body": {"reason": "Course not completed"}}, "/certify/C-2318|true": {"status": 409, "body": {"reason": "Rated 3.2/5 · 1 early exit (needs 4.0+ and none)"}}, "/certify/C-2333|true": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}, "/certify/C-2318|false": {"status": 409, "body": {"reason": "Rated 3.2/5 · 1 early exit (needs 4.0+ and none)"}}, "/certify/C-2333|false": {"status": 409, "body": {"reason": "Not certifiable yet: needs a first Robert Half placement"}}};
+  const reply = (status, body) => Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(JSON.parse(JSON.stringify(body))) });
+  window.fetch = (url, opts = {}) => {
+    if ((opts.method || "GET").toUpperCase() === "POST") {
+      let cc = false; try { cc = Boolean(JSON.parse(opts.body || "{}").course_completed); } catch (e) {}
+      const r = POST[`${url}|${cc}`];
+      return r ? reply(r.status, r.body) : reply(404, { reason: "Not found" });
+    }
+    return url in GET ? reply(200, GET[url]) : reply(404, {});
+  };
+})();
+</script>
+<script>
+// One Skill Away — page logic. Everything shown comes from the server, which replays cached data.
+// A reload always starts from the beginning: nothing here is stored.
+// Layout: full-width bands stacked top to bottom: the order, the candidates, then one detail band.
+(() => {
+  const page = JSON.parse(document.getElementById("page-data").textContent);
+  const data = { orders: page.orders, skip_ahead_to: page.skip_ahead_to };
+  let job = null;                 // the open job's order id
+  const saved = {};               // order id -> that job's progress, kept when you switch jobs
+  const filled = new Set();       // jobs certified in this visit (the board counts them)
+  const searched = new Set();     // jobs where "Find the talent" has run (their proven matches show)
+  const STEPS = ["Test the gap", "Close the gap", "Certify"];
+  const CAPTION_MS = 1200;
+  const STAGGER_MS = 333;   // ending: badge, then the count, then the order filled
+  const ANSWER_MIN = 18;    // demo: how long her saved answer took
+  const STEP_MS = 650;      // each step of the analysis (~3 s in all)
+  const fresh = () => ({
+    view: "orders",      // orders (every open order) | order (this order's candidates)
+    orderQuery: "",      // the open-orders search box
+    shown: false,        // Danielle's flow is open in the detail band
+    ran: false,          // "Find who's one skill short" was clicked: the model has run
+    analyzing: false,    // the analysis plays in the detail band
+    candsOpen: false,    // with someone open below, the candidates fold to one line; this opens them
+    query: "",           // the candidates search box
+    resumeOf: null,      // candidate id whose submitted résumé is open on its own
+    peek: null,          // someone other than Danielle, open in the detail band beside her flow
+    look: "back",        // the open tab for a person: back | forward | ahead | resume
+    selected: null,      // the one-skill-away candidate whose flow is running
+    stage: "idle",       // idle | profile | sample | later | certified
+    graded: false,
+    courseCompleted: false,
+    certified: null,     // certify response
+    sent: {},            // candidate id -> work sample sent (this page only; nothing is stored)
+    firstRecord: {},     // candidate id -> their graded sample, shown after "skip ahead two weeks"
+    submitted: {},       // candidate id -> submitted to the client (this page only)
+    fetched: {},         // url -> json
+  });
+  const state = fresh();
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const get = async (url) => (state.fetched[url] ??= await (await fetch(url)).json());
+  const short = (kind) => String(kind).replace(/ mismatch$/, "");
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const money = (v) => `$${Math.round(v / 1000)}K`;
+  const people = () => [...data.proven, ...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
+  const isProven = (c) => data.proven.includes(c);
+  const byId = (id) => people().find((c) => c.candidate_id === id);
+  const resumeFor = (id) => data.resumes.find((r) => r.candidate_id === id);
+  const firstName = (c) => c.name.split(" ")[0];
+  const isCertified = (c) => state.certified?.candidate_id === c.candidate_id;
+  const inFlow = () => ["sample", "later", "certified"].includes(state.stage) && !state.peek && !state.resumeOf;
+  // The detail band shows only once someone is open: a résumé, a person, or Danielle's flow.
+  const panelOpen = () => Boolean(state.resumeOf || state.peek || (state.selected && state.shown));
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const day = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+
+  // Chips for labels and statuses. Grey = fact, amber = open item, green = passed.
+  const chip = (text, tone = "") => `<span class="chip ${tone}">${text}</span>`;
+
+  // ---------- Icons ----------
+  const ICON = {
+    check: (s = 18) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#DDEFE5"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#1F7A57" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    solid: (s = 22) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1F7A57"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    tick: (s = 14) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    warn: (s = 16) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M10 1.8L19 17.5H1z" fill="#B2402A" stroke="#B2402A" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.5v4.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="#fff"/></svg>`,
+    doc: (s = 19) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 2.5V6h3.5M7.7 9.5h4.8M7.7 12.2h4.8M7.7 14.9h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    x: (s = 16) =>
+      `<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    seal:
+      '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1F7A57"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1"/><path d="M13.5 20.5l4.5 4.5 8.5-9.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+
+  // ---------- The first screen: every open order ----------
+  // Proven matches per order are counted on the server with the same rule as the order screen.
+  function renderOrders() {
+    // Once she is certified here, this order has its proven match on the board too.
+    const proven = (o) => (searched.has(o.order_id) ? o.proven : 0) + (filled.has(o.order_id) ? 1 : 0);
+    const all = data.orders, none = all.filter((o) => proven(o) === 0).length;
+    $("#orders-status").innerHTML = `<b>${none}</b> of ${all.length} have no proven match`;
+    const band = $("#orders");
+    band.innerHTML = `<div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>ID</span><span>Title</span><span>Location</span>
+          <span>Opened</span><span class="num">Skills needed</span><span class="num">Proven matches</span><span></span></div>
+        ${all.map((o) => {
+        const cells = `<span class="o-id">${esc(o.order_id)}</span><span class="c-name">${esc(o.title)}</span>
+          <span class="c-text">${esc(o.location)}</span><span class="c-text">${day(o.opened)}</span>
+          <span class="c-text num">${o.must_know.length}</span>
+          <span class="num o-proven${proven(o) ? " some" : ""}">${proven(o)}</span>`;
+        const q = `data-q="${esc(o.must_know.join(" "))}"`;
+        return o.clickable
+          ? `<button class="crow orow open" data-order="${esc(o.order_id)}" ${q}>${cells}<span class="c-go">Open ›</span></button>`
+          : `<div class="crow orow" ${q}>${cells}<span class="c-go"></span></div>`;
+      }).join("")}
+        <p class="no-match" id="no-order" hidden>No jobs match.</p></div>`;
+    band.querySelectorAll("[data-order]").forEach((b) => b.addEventListener("click", () => openJob(b.dataset.order)));
+    filterOrders();
+  }
+
+  function filterOrders() {
+    const q = state.orderQuery.trim().toLowerCase();
+    let shown = 0;
+    $("#orders").querySelectorAll(".orow:not(.ohead)").forEach((r) => {
+      r.hidden = Boolean(q) && !`${r.textContent} ${r.dataset.q}`.toLowerCase().includes(q);
+      shown += !r.hidden;
+    });
+    $("#no-order").hidden = shown > 0;
+  }
+
+  // Open orders -> this order, and back. Nothing about the order resets on the way.
+  function setView(view) {
+    state.view = view;
+    const orders = view === "orders";
+    $("#orders-head").hidden = !orders;
+    $("#orders").hidden = !orders;
+    $("#order-head").hidden = orders;
+    $("#cands").hidden = orders;
+    // The app bar's breadcrumb: Open orders, then this order when it is open.
+    $("#crumb-order").hidden = orders;
+    $("#crumb-order").textContent = job ?? "";
+    if (orders) $("#back").setAttribute("aria-current", "page"); else $("#back").removeAttribute("aria-current");
+    if (orders) { runId++; if (state.analyzing) { state.analyzing = false; state.ran = false; } $("#panel").hidden = true; renderOrders(); return; }
+    renderOrder();
+    renderCands();
+    renderPanel();
+  }
+
+  // ---------- The order ----------
+  function renderOrder() {
+    const o = data.order;
+    $("#job-title").textContent = o.title;
+    $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate} bill rate`;
+    renderMust();
+    renderCount();
+    renderStatus();
+  }
+
+  // The must-know skills as one quiet line. With a one-skill-away contractor open, only her missing
+  // skill is marked (amber); once she is certified it turns green.
+  function renderMust() {
+    const o = data.order;
+    const c = state.selected && !state.peek && data.one_skill_away.find((x) => x.candidate_id === state.selected);
+    const done = c && isCertified(c);
+    $("#must").hidden = panelOpen();   // once someone is open, their gap shows in the detail band
+    $("#must").innerHTML = `<span class="must-k">Must know</span> ${o.must_know.map((s) => {
+      const cls = c && c.missing.includes(s) ? (done ? "closed" : "gap") : "";
+      return `<span${cls ? ` class="${cls}"` : ""} title="${esc(o.skill_notes?.[s] || "")}">${esc(s)}</span>`;
+    }).join(" · ")}`;
+  }
+
+  // The count beside the title, then (last, when she is certified) what the order is worth.
+  function renderCount() {
+    const found = state.ran && !state.analyzing ? data.proven.length : 0;
+    const n = found + (state.certified ? 1 : 0);
+    $("#proven-count").textContent = n;
+    $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
+  }
+
+  function renderStatus() {
+    const filled = Boolean(state.certified), ready = state.ran && !state.analyzing && data.proven.length > 0;
+    $("#status").dataset.state = filled || ready ? "filled" : "risk";
+    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : ready ? "ready to fill" : "at risk"}`;
+  }
+
+  // ---------- The candidates: one row each, the same facts for everyone ----------
+  function verdict(c) {
+    if (isProven(c)) return state.submitted[c.candidate_id] ? chip("Submitted to client", "green pop") : chip("Proven match", "green");
+    if (isCertified(c)) return chip("Certified", "green pop");
+    if (data.one_skill_away.includes(c)) return chip("One skill away", "amber");
+    if (data.not_proven.includes(c)) return chip("Not a proven match");
+    const first = state.firstRecord[c.candidate_id];
+    if (first) return chip(`First record: ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber");
+    return state.sent[c.candidate_id] ? chip("Sample sent", "amber") : chip("New to Robert Half");
+  }
+
+  const searchHTML = () =>
+    `<input class="search" id="find" type="search" placeholder="Search by name or skill" aria-label="Search candidates" autocomplete="off">`;
+
+  // Show only the rows that match the search box (name, verdict or reason).
+  function filterRows() {
+    const q = state.query.trim().toLowerCase();
+    let shown = 0;
+    $("#cands").querySelectorAll(".crow").forEach((r) => {
+      r.hidden = Boolean(q) && !`${r.textContent} ${r.dataset.q}`.toLowerCase().includes(q);
+      shown += !r.hidden;
+    });
+    const none = $("#no-match");
+    if (none) none.hidden = shown > 0;
+  }
+
+  // One plain reason per person, from their record (the numbers behind it are in Looks back).
+  function reason(c) {
+    const s = c.summary;
+    if (isProven(c)) return `Finished ${s.placements - s.early_exits} of ${s.placements} contracts · all ${c.of} skills`;
+    if (data.one_skill_away.includes(c)) {
+      const done = `Finished ${s.placements - s.early_exits} of ${s.placements} contracts`;
+      return isCertified(c) ? `${done} · all ${c.of} skills` : `${done} · missing ${esc(c.missing[0])}`;
+    }
+    if (s) return `Rated ${s.avg_rating}★ · left ${s.early_exits} of ${s.placements} contracts early`;
+    const first = state.firstRecord[c.candidate_id];
+    if (first) return `Work sample scored ${first.result.score} of ${first.result.out_of}`;
+    return state.sent[c.candidate_id] ? "Work sample sent" : "No Robert Half placements yet";
+  }
+
+  // Each row also searches on the skills its résumé names.
+  const skillsOf = (id) => esc(resumeFor(id).skills.join(" "));
+  const row = (attrs, name, mid, text, end = "") =>
+    `<button class="crow" ${attrs}><span class="c-name">${esc(name)}</span><span class="c-mid">${mid}</span>
+      <span class="c-text">${text}</span><span class="c-go" aria-hidden="true">${end}</span></button>`;
+
+  // Before matching (and while it runs): every résumé, each one click from the document.
+  // While matching runs, each person's status replaces what their résumé claims.
+  function resumesHTML() {
+    return `<div class="band-head"><h2>Candidates</h2>${searchHTML()}
+        ${panelOpen() && !state.analyzing ? `<button class="link" data-cands>Hide</button>` : ""}</div>
+      <div class="rows">${data.resumes.map((r) => row(
+        `data-resume="${r.candidate_id}" data-q="${skillsOf(r.candidate_id)}"${state.resumeOf === r.candidate_id ? ' aria-current="true"' : ""}`, r.name,
+        chip(`${r.skills.length} of ${r.of} skills on résumé`),
+        `<span class="c-status" id="st-${r.candidate_id}">${state.analyzing ? "Checking…" : ""}</span>`,
+        state.analyzing ? "" : "Résumé ›")).join("")}
+        <p class="no-match" id="no-match" hidden>No candidates match.</p>
+      </div>
+      ${state.ran ? "" : `<div class="run-bar"><button class="btn big" id="run">Find the talent</button></div>`}`;
+  }
+
+  // After matching: the same three people, each with a verdict and one reason.
+  function compareHTML() {
+    const on = state.peek || (state.resumeOf ? null : state.selected);
+    return `<div class="band-head"><h2>Candidates</h2>${searchHTML()}
+        ${panelOpen() ? `<button class="link" data-cands>Hide</button>` : ""}</div>
+      <div class="rows">${people().map((c) => row(
+        `data-person="${c.candidate_id}" data-q="${skillsOf(c.candidate_id)}"${on === c.candidate_id ? ' aria-current="true"' : ""}`, c.name,
+        verdict(c), reason(c), "›").replace('class="crow"',
+          !panelOpen() && isProven(c) ? 'class="crow pick-green"' : !panelOpen() && data.one_skill_away.includes(c) ? 'class="crow pick"' : 'class="crow"')).join("")}
+        <p class="no-match" id="no-match" hidden>No candidates match.</p>
+      </div>`;
+  }
+
+  // With someone open below, the candidates fold to one line of names; the open one is bold.
+  function foldedHTML() {
+    const on = state.peek || state.resumeOf || state.selected;
+    const pick = (attr, id, name) =>
+      `<button class="c-pick" ${attr}="${id}"${on === id ? ' aria-current="true"' : ""}>${esc(name)}</button>`;
+    return `<div class="cands-line"><h2>Candidates</h2>
+        ${state.ran
+          ? people().map((c) => pick("data-person", c.candidate_id, c.name)).join("")
+          : data.resumes.map((r) => pick("data-resume", r.candidate_id, r.name)).join("")}
+        <button class="link" data-cands>Show all</button></div>`;
+  }
+
+  function renderCands() {
+    const band = $("#cands");
+    const folded = !state.analyzing && panelOpen() && !state.candsOpen;
+    band.className = `band cands${folded ? " folded" : ""}`;
+    band.innerHTML = folded ? foldedHTML() : !state.ran || state.analyzing ? resumesHTML() : compareHTML();
+    $("#run", band)?.addEventListener("click", run);
+    band.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.person)));
+    band.querySelectorAll("[data-resume]").forEach((b) => b.addEventListener("click", () => openResume(b.dataset.resume)));
+    band.querySelectorAll("[data-cands]").forEach((b) => b.addEventListener("click", () => {
+      state.candsOpen = !state.candsOpen;
+      renderCands();
+    }));
+    const find = $("#find", band);
+    if (find) {
+      find.value = state.query;
+      find.addEventListener("input", () => { state.query = find.value; filterRows(); });
+      filterRows();
+    }
+    renderMust();
+  }
+
+  // Danielle (one skill away) opens her flow where it stands; anyone else opens beside it,
+  // without resetting her progress.
+  function choose(id) {
+    Object.assign(state, { resumeOf: null, look: "back", candsOpen: false });
+    if (data.one_skill_away.some((c) => c.candidate_id === id)) {
+      state.peek = null;
+      if (state.selected !== id) { select(id); return; }
+      state.shown = true;
+    } else {
+      state.peek = id;
+    }
+    renderCands();
+    renderPanel();
+  }
+
+  // ---------- The detail band ----------
+  // A person: verdict first, then one question per tab.
+  const LOOKS = [["back", "Looks back"], ["forward", "Looks forward"], ["ahead", "Looks ahead"]];
+
+  // The submitted résumé: one round icon beside the three Looks, not a step of its own.
+  // Close: a round × at the band's top right; the full candidate list comes back.
+  const closeBtn = () => `<button class="x-btn" data-close aria-label="Close" title="Close">${ICON.x()}</button>`;
+  const docBtn = (open, attr) =>
+    `<button class="doc-btn" ${attr} aria-pressed="${open}" aria-label="Résumé" title="Résumé">${ICON.doc()}</button>`;
+
+  function personHTML(c, rec, task) {
+    const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back");
+    const look = state.look === "resume" ? "resume" : tabs.some(([k]) => k === state.look) ? state.look : "back";
+    const body = look === "forward" ? forwardHTML(c)
+      : look === "ahead" ? aheadHTML(c, task)
+      : look === "resume" ? docHTML(resumeFor(c.candidate_id))
+      : backHTML(c, rec);
+    // With only Looks back to show (no record to predict from), there is nothing to switch between.
+    const switcher = tabs.length > 1
+      ? `<div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t]) =>
+          `<button role="tab" data-look="${k}" aria-selected="${k === look}">${t}</button>`).join("")}</div>` : "";
+    return `<div class="p-top${switcher ? "" : " solo"}"><div class="p-who"><span class="p-name">${esc(c.name)}</span>${verdict(c)}</div>
+        ${switcher}
+        ${docBtn(look === "resume", 'data-look="resume"')}
+        ${closeBtn()}</div>
+      <div class="look-body">${body}</div>`;
+  }
+
+  // Looks back: the record in one line, then each placement.
+  function outcome(r) {
+    if (r.ended_early) return `Left at month ${r.months_worked} of ${r.contract_months}`;
+    if (r.extended) return `Finished, extended to ${r.months_worked} months`;
+    return "Finished";
+  }
+
+  function backHTML(c, rec) {
+    const q = `<h2 class="q">Has ${esc(firstName(c))} done this work?</h2>`;
+    if (!c.summary) {
+      const first = state.firstRecord[c.candidate_id], sent = state.sent[c.candidate_id];
+      const action = first
+        ? chip(`First record: work sample ${first.result.score} of ${first.result.out_of}`, first.first_record ? "green pop" : "amber pop")
+        : sent ? chip("Work sample sent", "amber")
+        : c.path === "work_sample" ? `<button class="btn" id="send-sample">Send work sample</button>` : "";
+      return `${q}<p class="look-note">No Robert Half placements yet.</p><div class="actions">${action}</div>`;
+    }
+    const s = c.summary;
+    const n = (v, one, many) => `<b>${v}</b> ${v === 1 ? one : many}`;
+    return `${q}
+      <p class="look-sum"><b>${s.placements - s.early_exits} of ${s.placements}</b> contracts finished · <b>${s.avg_rating}★</b> average client rating ·
+        ${n(s.extensions, "extension", "extensions")} · ${n(s.rehire_requests, "rehire request", "rehire requests")}</p>
+      ${isProven(c) ? `<div class="actions">${state.submitted[c.candidate_id] ? chip("Submitted to client", "green pop")
+        : `<button class="btn" id="submit-client">Submit to client</button>`}<span class="hint">Has all ${c.of} must-know skills and a clean record: ready to go, no course needed.</span></div>` : ""}
+      <div class="table-wrap"><table class="rec">
+        <thead><tr><th>Year</th><th>Client</th><th>Role</th><th>Outcome</th><th class="num">Rating</th></tr></thead>
+        <tbody>${rec.work_record.rows.map((r) => `<tr class="${r.ended_early ? "early" : ""}"><td class="line">${r.start_year}</td>
+          <td>${esc(r.client)}</td><td>${esc(r.role)}</td><td>${outcome(r)}</td><td class="num">${r.client_rating}</td></tr>`).join("")}</tbody>
+      </table></div>`;
+  }
+
+  // Looks forward: each model output as a bar, with a line at the average for similar contractors.
+  function meter(what, p, label, good, total) {
+    const her = Math.round(p * 100), avg = Math.round((good / total) * 100), diff = her - avg;
+    return `<div class="meter">
+        <div class="meter-top"><span class="meter-what">${what}</span><span class="meter-num"><b>${her}%</b> ${esc(label.toLowerCase())}</span></div>
+        <div class="meter-bar" role="img" aria-label="${her}%, average ${avg}%"><i style="width:${her}%"></i><s style="left:${avg}%"></s></div>
+        <p class="meter-avg">Average for similar contractors: <b>${avg}%</b> (${good} of ${total})${diff
+          ? ` · ${Math.abs(diff)} points ${diff > 0 ? "above" : "below"}` : ""}</p>
+      </div>`;
+  }
+
+  function forwardHTML(c) {
+    const r = c.readiness, f = c.completion, ev = c.evidence, ce = c.completion_evidence;
+    return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
+      ${meter("Rated 4+ by the client after learning the new skill", r.p, r.label, ev.rated_4_plus, ev.total)}
+      ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
+      <p class="fine">Line = average for contractors rated ${ev.like_her.min_rating}+ · sample data · no name, age or address used</p>`;
+  }
+
+  // Looks ahead: the recommended next step, why it is worth it, and the plan.
+  function aheadHTML(c, task) {
+    const t = c.trend, d = c.demand, course = c.course;
+    const max = Math.max(t?.open_now || 0, t?.open_six_months_ago || 0, 1);
+    const bar = (label, n) => `<div class="dbar"><span>${label}</span><span class="dbar-track"><i style="width:${(n / max) * 100}%"></i></span><b>${n}</b></div>`;
+    return `<h2 class="q">What should ${esc(firstName(c))} learn next?</h2>
+      <div class="next">
+        <p class="next-k">Recommended next step</p>
+        <p class="next-title">${esc(course.course)} <span class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</span></p>
+        ${t ? `<div class="demand"><p class="next-why">Open jobs that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
+          ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}</div>` : ""}
+        ${d ? `<p class="next-gain">Once certified, ${c.pron || "she"} qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
+        <div class="next-act"><button class="btn" id="test-gap">${STEPS[0]}</button></div>
+      </div>`;
+  }
+
+  // ---------- The later beats: Test the gap, Close the gap, Certify ----------
+  function stepsHTML() {
+    const at = { profile: 0, sample: 0, later: 2, certified: 3 }[state.stage] ?? 0;
+    const done = (i) => i < at || (i === 0 && state.graded) || (i === 1 && state.courseCompleted);
+    return `<ol class="steps">${STEPS.map((s, i) =>
+      `<li class="${done(i) ? "done" : i === at ? "now" : ""}">${done(i) ? ICON.check(22) : `<span class="step-num">${i + 1}</span>`}${s}</li>`).join("")}</ol>`;
+  }
+
+  // The steps run across the top; her name sits under them, with an optional note and her two tabs.
+  function head(c, aside = "") {
+    return `${stepsHTML()}<div class="p-head"><div class="p-name">${esc(c.name)}</div><div class="p-aside">${aside}${tabsHTML("osa")}</div></div>`;
+  }
+
+  // During the later beats the same résumé icon opens her résumé; pressed again, it returns to the flow.
+  const tabsHTML = (on) => docBtn(on === "resume", `data-tab="${on === "resume" ? "osa" : "resume"}"`);
+
+  // Entry shows both sides of the match, so every planted error stays visible in 4 columns.
+  const COLS = [["line", "#"], ["description", "Description"], ["gl_amount", "Amount"], ["matched_amount", "AI match"]];
+  const num = (s) => Number(String(s).replace(/,/g, ""));
+
+  // What was wrong with a flagged row, in a few words, read from the row itself.
+  function why(kind, r) {
+    if (/amount/.test(kind)) return `Off by $${Math.abs(num(r.gl_amount) - num(r.matched_amount)).toLocaleString("en-US")}`;
+    if (/duplicate/.test(kind)) return "Duplicate invoice";
+    if (/vendor/.test(kind)) return "Wrong vendor";
+    if (/intercompany|currency/.test(kind)) return `${r.gl_currency} matched to ${r.matched_currency}`;
+    if (/customer/.test(kind)) return "Wrong customer";
+    return short(kind);
+  }
+
+  function tableHTML(task, marks) {
+    const byLine = Object.fromEntries((marks || []).map((m) => [m.line, m]));
+    const cls = { line: "line", gl_amount: "num", matched_amount: "num", description: "desc" };
+    const rows = task.rows.map((r) => {
+      const m = byLine[r.line];
+      const mark = !m ? "" : m.status === "found"
+        ? `<span class="pill found" title="Found">${ICON.tick(15)}${esc(why(m.kind, r))}</span>`
+        : `<span class="pill missed" title="Missed">${ICON.warn(15)}Missed: ${esc(why(m.kind, r))}</span>`;
+      // In a flagged row, the AI's value that differs from the ledger is marked.
+      const diffAmt = m && num(r.gl_amount) !== num(r.matched_amount);
+      const diffCur = m && r.gl_currency !== r.matched_currency;
+      const cell = (k) => {
+        if (k === "line") return esc(r.line);
+        if (k === "matched_amount") {
+          const amt = esc(String(r[k]).replace(/\.00$/, ""));
+          return `${diffAmt ? `<span class="diff">${amt}</span>` : amt} <span class="cur${diffCur ? " diff" : ""}">${esc(r.matched_currency)}</span>`;
+        }
+        const cur = { gl_amount: r.gl_currency, matched_amount: r.matched_currency }[k];
+        // whole-dollar amounts drop the .00 so every row stays on one line
+        return cur ? `${esc(String(r[k]).replace(/\.00$/, ""))} <span class="cur">${esc(cur)}</span>` : esc(r[k]);
+      };
+      return `<tr class="${m ? m.status : ""}" title="${esc(r.gl_entry)} → ${esc(r.matched_to)}">${COLS.map(([k]) => `<td class="${cls[k]}">${cell(k)}</td>`).join("")}<td class="mark">${mark}</td></tr>`;
+    }).join("");
+    return `<div class="table-wrap"><table>
+      <thead><tr>${COLS.map(([k, h]) => `<th class="${cls[k] === "num" ? "num" : ""}">${h}</th>`).join("")}<th>Status</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  function sampleHTML(c, task, grade) {
+    const result = grade && state.graded ? grade.result : null;
+    const missed = result?.missed?.[0];
+    const course = c.course;
+    return `${head(c, `<div class="sent">Sent to ${esc(firstName(c))} · completed in ${ANSWER_MIN} min</div>`)}
+      ${tableHTML(task, result ? grade.marks : null)}
+      ${result
+        ? `<div class="result">
+             <div class="result-num">${result.score} of ${result.out_of}</div>
+             <div><div class="result-line">${missed ? `Missed the ${esc(short(missed.kind))} error. Week ${missed.week} covers it.` : "Found every error."}</div>
+               <div class="course-meta">Next step: ${esc(course.course)} · ${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</div></div>
+             <button class="btn ghost" id="skip">Demo: skip ahead two weeks</button>
+             <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
+           </div>`
+        : `<p class="grading">Grading ${esc(firstName(c))}’s answer…</p>`}`;
+  }
+
+  function laterHTML(c, grade, retest) {
+    const r = grade.result;
+    const missed = r.missed?.[0];
+    const certified = state.certified;
+    return `${head(c)}
+      <div class="ticks">
+        <div class="tick">${ICON.solid()}<span><span class="tick-title">Work sample</span>
+          <span class="tick-sub">Scored ${r.score} of ${r.out_of}</span></span></div>
+        <div class="tick second">${ICON.solid()}<span><span class="tick-title">Course</span>
+          <span class="tick-sub">Finished the ${c.course.weeks}-week course</span></span></div>
+        <div class="tick third">${ICON.solid()}<span><span class="tick-title">Live retest with recruiter</span>
+          <span class="tick-sub">Passed${missed ? `: caught the ${esc(short(missed.kind))} error ${c.pron || "she"} missed` : ""}</span></span></div>
+      </div>
+      <div class="actions">${certified
+        ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
+             <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date(`${data.skip_ahead_to}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
+        : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
+      ${certified && c.demand ? demandHTML(c.demand) : ""}
+      ${certified ? "" : `<details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`}`;
+  }
+
+  // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
+  function demandHTML(d) {
+    return `<div class="strip"><p><b>${d.open_orders - 1}</b>more open jobs need this skill</p>
+        <p><b>${d.one_course_away - 1}</b>contractors one course away</p></div>`;
+  }
+
+  async function renderPanel() {
+    const panel = $("#panel");
+    if (state.analyzing) return;   // analyze() owns the band while it runs
+    panel.className = "band panel";
+    panel.hidden = state.view !== "order" || !panelOpen();
+    if (panel.hidden) return;
+    if (state.resumeOf) {
+      panel.innerHTML = resumeDocHTML(resumeFor(state.resumeOf));
+      return;
+    }
+    if (state.peek) {
+      const p = byId(state.peek);
+      const rec = p.summary ? await get(`/candidate/${p.candidate_id}`) : null;
+      panel.innerHTML = personHTML(p, rec, null);
+      $("#submit-client")?.addEventListener("click", () => { state.submitted[p.candidate_id] = true; renderPanel(); renderCands(); });
+      $("#send-sample")?.addEventListener("click", () => { state.sent[p.candidate_id] = true; renderPanel(); renderCands(); });
+      return;
+    }
+    const c = state.selected && byId(state.selected);
+    if (!c || state.stage === "idle") {
+      panel.innerHTML = `<p class="empty">Select a candidate.</p>`;
+      return;
+    }
+    if (state.stage === "profile") {
+      const [rec, task] = await Promise.all([get(`/candidate/${c.candidate_id}`), get(`/worksample/${c.candidate_id}`)]);
+      panel.innerHTML = personHTML(c, rec, task);
+      $("#test-gap")?.addEventListener("click", testGap);
+    } else if (state.stage === "sample") {
+      const [task, grade] = await Promise.all([get(`/worksample/${c.candidate_id}`), get(`/grade/${c.candidate_id}`)]);
+      panel.innerHTML = sampleHTML(c, task, grade);
+      $("#skip")?.addEventListener("click", skipAhead);
+    } else {
+      const [grade, retest] = await Promise.all([get(`/grade/${c.candidate_id}`), get(`/retest/${c.candidate_id}`)]);
+      panel.innerHTML = laterHTML(c, grade, retest);
+      $("#certify")?.addEventListener("click", certify);
+    }
+  }
+
+  // ---------- The analysis: what matching and the models do, step by step (~3 s) ----------
+  // Every count is read from the page data, which the server counts from the data files.
+  // Each candidate's status shows in their own row in the candidates band above.
+  let runId = 0;
+  function analysisPlan() {
+    const d = data.one_skill_away[0];
+    const record = (c) => c.completion ? c.completion.reason : "No Robert Half placements";
+    const verdictText = (c) => isProven(c) ? ["Proven match: all skills, clean record", "green"] : data.one_skill_away.includes(c) ? [`One skill short: ${c.missing[0]}`, "amber"]
+      : data.not_proven.includes(c) ? ["Not a proven match", ""] : ["New to Robert Half", ""];
+    const n = data.order.must_know.length;
+    return {
+      steps: [
+        { text: `Reading ${data.scan.contractors} résumés`, count: 0,
+          status: (c) => [`${resumeFor(c.candidate_id).skills.length} of ${n} skills on résumé`, ""] },
+        { text: "Checking Robert Half placement records", count: 1,
+          status: (c) => [record(c), ""] },
+        { text: "Finding who's one skill short",
+          status: verdictText },
+        { text: `Predicting who can learn it (from ${data.scan.skill_moves} contractors who learned a new skill)`, count: 2,
+          status: (c) => c === d ? [`${pct(d.readiness.p)} likely to be rated 4+`, "green"] : verdictText(c) },
+      ],
+      counters: [
+        [data.scan.contractors, "résumés read"],
+        [data.scan.placement_records, "past placements checked"],
+        [data.scan.skill_moves, "contractors who learned a new skill"],
+        [d ? d.evidence.total : 0, "similar contractors found"],
+      ],
+    };
+  }
+
+  function countUp(el, to, ms) {
+    const t0 = performance.now(), me = runId;
+    const tick = (t) => {
+      if (me !== runId) return;
+      const k = Math.min(1, (t - t0) / ms);
+      el.textContent = Math.round(to * (1 - (1 - k) ** 2)).toLocaleString("en-US");
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function run() {
+    Object.assign(state, { ran: true, resumeOf: null, peek: null, candsOpen: false });
+    analyze();
+  }
+
+  async function analyze() {
+    const me = ++runId;
+    const plan = analysisPlan();
+    state.analyzing = true;
+    renderCands();
+    const panel = $("#panel");
+    panel.hidden = false;
+    panel.className = "band panel analysis";
+    panel.innerHTML = `
+      <div class="an-head">
+        <h2 class="an-title">Checking ${data.scan.contractors} résumés against Robert Half's past placements</h2>
+      </div>
+      <div class="an-progress"><div class="an-bar"><i id="an-fill"></i></div></div>
+      <div class="an-counters">${plan.counters.map(([, label], i) =>
+        `<div class="an-counter"><b id="an-c${i}">0</b><span>${label}</span></div>`).join("")}</div>
+      <ol class="scan-steps">${plan.steps.map((s, i) => `<li id="an-s${i}"><span class="dot"></span>
+        <span class="st-t">${esc(s.text)}</span></li>`).join("")}</ol>`;
+    const fill = $("#an-fill");
+    for (let i = 0; i < plan.steps.length; i++) {
+      const step = plan.steps[i];
+      $(`#an-s${i}`).className = "on";
+      fill.style.transition = `width ${STEP_MS}ms linear`;
+      fill.style.width = `${((i + 1) / plan.steps.length) * 100}%`;
+      if (step.count === 0) countUp($("#an-c0"), plan.counters[0][0], STEP_MS);
+      if (step.count === 1) countUp($("#an-c1"), plan.counters[1][0], STEP_MS);
+      if (step.count === 2) { countUp($("#an-c2"), plan.counters[2][0], STEP_MS); countUp($("#an-c3"), plan.counters[3][0], STEP_MS); }
+      await wait(STEP_MS);
+      if (me !== runId) return;
+      const li = $(`#an-s${i}`);
+      li.className = "ok";
+      li.querySelector(".dot").outerHTML = ICON.solid(22);
+      for (const c of people()) {
+        const [text, tone] = step.status(c);
+        const el = $(`#st-${c.candidate_id}`);
+        if (!el) continue;
+        el.textContent = text;
+        el.className = `c-status ${tone}`;
+      }
+    }
+    await wait(700);
+    if (me === runId) finishAnalysis();
+  }
+
+  function finishAnalysis() {
+    runId++;
+    state.analyzing = false;
+    searched.add(job);
+    renderCount();
+    renderStatus();
+    renderCands();
+    renderPanel();
+  }
+
+  function select(id) {
+    if (state.selected === id) return;
+    Object.assign(state, { selected: id, shown: true, stage: "profile", look: "back", peek: null, graded: false, courseCompleted: false, certified: null, firstRecord: {} });
+    renderCount();
+    renderStatus();
+    renderCands();
+    renderPanel();
+  }
+
+  async function testGap() {
+    state.stage = "sample";
+    state.candsOpen = false;   // the candidates fold to one line; the work sample takes the room
+    renderCands();
+    await renderPanel();
+    await wait(1200);
+    state.graded = true;
+    renderPanel();
+  }
+
+  async function skipAhead() {
+    const c = byId(state.selected);
+    await Promise.all([get(`/grade/${c.candidate_id}`), get(`/retest/${c.candidate_id}`)]);  // ready behind the caption
+    const caption = $("#caption");
+    caption.hidden = false;
+    await wait(CAPTION_MS);         // "Two weeks later", full width, before the second tick
+    caption.hidden = true;
+    state.courseCompleted = true;   // demo control: the course is done two weeks later
+    state.stage = "later";
+    // Anyone new to Robert Half whose sample was sent has their graded result two weeks later.
+    for (const n of data.new_to_rh.filter((n) => state.sent[n.candidate_id])) {
+      state.firstRecord[n.candidate_id] = await get(`/first-record/${n.candidate_id}`);
+    }
+    renderPanel();
+    renderCands();
+  }
+
+  async function certify() {
+    const btn = $("#certify");
+    btn.disabled = true;
+    const res = await fetch(`/certify/${state.selected}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ course_completed: state.courseCompleted }),
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      $("#certify-note").textContent = body.reason;
+      btn.disabled = false;
+      return;
+    }
+    state.certified = body;
+    filled.add(job);
+    state.stage = "certified";
+    await renderPanel();      // the badge
+    await wait(STAGGER_MS);
+    renderCount();            // the count goes to 1, her verdict, the sixth chip
+    renderCands();
+    await wait(STAGGER_MS);
+    renderStatus();           // the order filled, last
+  }
+
+  // ---------- The submitted résumé ----------
+  // On its own (before matching, or beside the later beats) and as the Résumé tab of a person.
+  function resumeDocHTML(r) {
+    const mine = state.selected === r.candidate_id && state.stage !== "idle";  // her One Skill Away tab is beside it
+    return `<div class="p-head doc-head"><div><div class="p-name">${esc(r.name)}</div>
+          <p class="doc-meta">Submitted résumé · ${esc(r.title)} · ${r.years_experience} years</p></div>
+        <div class="p-aside">${mine ? tabsHTML("resume") : closeBtn()}</div></div>
+      ${docHTML(r)}`;
+  }
+
+  function docHTML(r) {
+    const shown = r.jobs.slice(0, 6);
+    return `<div class="doc">
+        <div class="doc-col">
+          <h3 class="doc-k">Summary</h3><p class="doc-summary">${esc(r.summary)}</p>
+          <h3 class="doc-k">Highlights</h3><ul class="doc-points">${r.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+          <h3 class="doc-k">Must-know skills on résumé · ${r.skills.length} of ${r.of}</h3>
+          <div class="chips">${r.skills.map((s) => chip(esc(s))).join("")}</div>
+        </div>
+        <div class="doc-col">
+          <h3 class="doc-k">Experience</h3>
+          <ul class="doc-jobs">${shown.map((j) => `<li><b>${esc(j.title)}</b><span>${esc(j.company)} · ${esc(j.years)}</span></li>`).join("")}</ul>
+          ${r.jobs.length > shown.length ? `<p class="doc-more">and ${r.jobs.length - shown.length} more</p>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function openResume(id) {
+    if (state.analyzing) return;
+    state.resumeOf = state.resumeOf === id ? null : id;
+    renderPanel();
+    renderCands();
+  }
+
+  $("#panel").addEventListener("click", (e) => {
+    const look = e.target.closest("[data-look]");
+    const tab = e.target.closest("[data-tab]");
+    if (look) {
+      const k = look.dataset.look;
+      if (k === "resume" && state.look === "resume") state.look = state.prevLook || "back";  // the icon toggles
+      else { if (k === "resume") state.prevLook = state.look; state.look = k; }
+      renderPanel();
+    } else if (tab) {
+      state.resumeOf = tab.dataset.tab === "resume" ? state.selected : null;
+      renderPanel();
+      renderCands();
+    } else if (e.target.closest("[data-close]")) {
+      Object.assign(state, { resumeOf: null, peek: null, shown: false, candsOpen: false });
+      renderPanel();
+      renderCands();
+    }
+  });
+  $("#back").addEventListener("click", () => setView("orders"));
+  $("#find-order").addEventListener("input", (e) => { state.orderQuery = e.target.value; filterOrders(); });
+  function openJob(id) {
+    if (id !== job) {
+      runId++;                                   // stop an analysis that is still playing
+      if (job) saved[job] = { ...state, analyzing: false };
+      for (const k of Object.keys(data)) if (k !== "orders" && k !== "skip_ahead_to") delete data[k];
+      Object.assign(data, page.jobs[id]);
+      for (const k of Object.keys(state)) delete state[k];
+      Object.assign(state, saved[id] || fresh());
+      job = id;
+    }
+    setView("order");
+  }
+  Object.assign(data, page.jobs[page.first_job]); job = page.first_job;
+  setView("orders");
+})();
+
+</script>
+</body>
+</html>

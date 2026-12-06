@@ -113,9 +113,10 @@ def test_endpoint_carries_both_averages(client):
 
 # --- Wording ----------------------------------------------------------------------------------
 
-def test_header_says_class_project_not_affiliated(client):
+# Requirement change: the header carries no class-project tag (the user asked for no meta text).
+def test_header_has_no_class_project_tag(client):
     page = client.get("/").get_data(as_text=True)
-    assert "Class project · not affiliated with Robert Half" in page
+    assert "Class project" not in page and "not affiliated" not in page
 
 
 def test_no_verified_wording_on_the_page():

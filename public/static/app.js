@@ -2,17 +2,22 @@
 // A reload always starts from the beginning: nothing here is stored.
 // Layout: full-width bands stacked top to bottom: the order, the candidates, then one detail band.
 (() => {
-  const data = JSON.parse(document.getElementById("page-data").textContent);
+  const page = JSON.parse(document.getElementById("page-data").textContent);
+  const data = { orders: page.orders, skip_ahead_to: page.skip_ahead_to };
+  let job = null;                 // the open job's order id
+  const saved = {};               // order id -> that job's progress, kept when you switch jobs
+  const filled = new Set();       // jobs a certification filled in this visit (the board counts them)
+  const searched = new Set();     // jobs where "Find the talent" has run (their proven matches show)
   const STEPS = ["Test the gap", "Close the gap", "Certify"];
   const CAPTION_MS = 1200;
   const STAGGER_MS = 333;   // ending: badge, then the count, then the order filled
   const ANSWER_MIN = 18;    // demo: how long her saved answer took
   const STEP_MS = 650;      // each step of the analysis (~3 s in all)
-  const state = {
+  const fresh = () => ({
     view: "orders",      // orders (every open order) | order (this order's candidates)
     orderQuery: "",      // the open-orders search box
     shown: false,        // Danielle's flow is open in the detail band
-    ran: false,          // "Find who's one skill short" was clicked: the model has run
+    ran: false,          // "Find the talent" was clicked: the model has run
     analyzing: false,    // the analysis plays in the detail band
     candsOpen: false,    // with someone open below, the candidates fold to one line; this opens them
     query: "",           // the candidates search box
@@ -26,8 +31,10 @@
     certified: null,     // certify response
     sent: {},            // candidate id -> work sample sent (this page only; nothing is stored)
     firstRecord: {},     // candidate id -> their graded sample, shown after "skip ahead two weeks"
+    submitted: {},       // candidate id -> submitted to the client (this page only)
     fetched: {},         // url -> json
-  };
+  });
+  const state = fresh();
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const esc = (s) =>
@@ -37,7 +44,8 @@
   const short = (kind) => String(kind).replace(/ mismatch$/, "");
   const pct = (x) => `${Math.round(x * 100)}%`;
   const money = (v) => `$${Math.round(v / 1000)}K`;
-  const people = () => [...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
+  const people = () => [...data.proven, ...data.one_skill_away, ...data.not_proven, ...data.new_to_rh];
+  const isProven = (c) => data.proven.includes(c);
   const byId = (id) => people().find((c) => c.candidate_id === id);
   const resumeFor = (id) => data.resumes.find((r) => r.candidate_id === id);
   const firstName = (c) => c.name.split(" ")[0];
@@ -73,7 +81,7 @@
   // Proven matches per order are counted on the server with the same rule as the order screen.
   function renderOrders() {
     // Once she is certified here, this order has its proven match on the board too.
-    const proven = (o) => o.proven + (o.demo && state.certified ? 1 : 0);
+    const proven = (o) => (searched.has(o.order_id) ? o.proven : 0) + (filled.has(o.order_id) ? 1 : 0);
     const all = data.orders, none = all.filter((o) => proven(o) === 0).length;
     $("#orders-status").innerHTML = `<b>${none}</b> of ${all.length} have no proven match`;
     const band = $("#orders");
@@ -85,12 +93,12 @@
           <span class="c-text num">${o.must_know.length}</span>
           <span class="num o-proven${proven(o) ? " some" : ""}">${proven(o)}</span>`;
         const q = `data-q="${esc(o.must_know.join(" "))}"`;
-        return o.demo
-          ? `<button class="crow orow open" data-order ${q}>${cells}<span class="c-go">Open ›</span></button>`
+        return o.clickable
+          ? `<button class="crow orow open" data-order="${esc(o.order_id)}" ${q}>${cells}<span class="c-go">Open ›</span></button>`
           : `<div class="crow orow" ${q}>${cells}<span class="c-go"></span></div>`;
       }).join("")}
         <p class="no-match" id="no-order" hidden>No jobs match.</p></div>`;
-    band.querySelector("[data-order]").addEventListener("click", () => setView("order"));
+    band.querySelectorAll("[data-order]").forEach((b) => b.addEventListener("click", () => openJob(b.dataset.order)));
     filterOrders();
   }
 
@@ -114,9 +122,9 @@
     $("#cands").hidden = orders;
     // The app bar's breadcrumb: Open orders, then this order when it is open.
     $("#crumb-order").hidden = orders;
-    $("#crumb-order").textContent = data.orders.find((o) => o.demo)?.order_id ?? "";
+    $("#crumb-order").textContent = job ?? "";
     if (orders) $("#back").setAttribute("aria-current", "page"); else $("#back").removeAttribute("aria-current");
-    if (orders) { $("#panel").hidden = true; renderOrders(); return; }
+    if (orders) { runId++; if (state.analyzing) { state.analyzing = false; state.ran = false; } $("#panel").hidden = true; renderOrders(); return; }
     renderOrder();
     renderCands();
     renderPanel();
@@ -146,20 +154,26 @@
   }
 
   // The count beside the title, then (last, when she is certified) what the order is worth.
+  // A certification fills the job only when it had no proven match (the server says which).
+  const certFilled = () => state.certified?.order_status === "Filled";
+  const submittedAny = () => data.proven.some((c) => state.submitted[c.candidate_id]);
+
   function renderCount() {
-    const n = data.proven.length + (state.certified ? 1 : 0);
+    const found = state.ran && !state.analyzing ? data.proven.length : 0;
+    const n = found + (certFilled() ? 1 : 0);
     $("#proven-count").textContent = n;
     $("#proven-label").textContent = n === 1 ? "proven match" : "proven matches";
   }
 
   function renderStatus() {
-    const filled = Boolean(state.certified);
-    $("#status").dataset.state = filled ? "filled" : "risk";
-    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : "at risk"}`;
+    const filled = certFilled() || submittedAny(), ready = state.ran && !state.analyzing && data.proven.length > 0;
+    $("#status").dataset.state = filled || ready ? "filled" : "risk";
+    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : ready ? "ready to fill" : "at risk"}`;
   }
 
   // ---------- The candidates: one row each, the same facts for everyone ----------
   function verdict(c) {
+    if (isProven(c)) return state.submitted[c.candidate_id] ? chip("Submitted to client", "green pop") : chip("Proven match", "green");
     if (isCertified(c)) return chip("Certified", "green pop");
     if (data.one_skill_away.includes(c)) return chip("One skill away", "amber");
     if (data.not_proven.includes(c)) return chip("Not a proven match");
@@ -186,6 +200,7 @@
   // One plain reason per person, from their record (the numbers behind it are in Looks back).
   function reason(c) {
     const s = c.summary;
+    if (isProven(c)) return `Finished ${s.placements - s.early_exits} of ${s.placements} contracts · all ${c.of} skills`;
     if (data.one_skill_away.includes(c)) {
       const done = `Finished ${s.placements - s.early_exits} of ${s.placements} contracts`;
       return isCertified(c) ? `${done} · all ${c.of} skills` : `${done} · missing ${esc(c.missing[0])}`;
@@ -214,7 +229,7 @@
         state.analyzing ? "" : "Résumé ›")).join("")}
         <p class="no-match" id="no-match" hidden>No candidates match.</p>
       </div>
-      ${state.ran ? "" : `<div class="run-bar"><button class="btn big" id="run">Find who's one skill short</button></div>`}`;
+      ${state.ran ? "" : `<div class="run-bar"><button class="btn big" id="run">Find the talent</button></div>`}`;
   }
 
   // After matching: the same three people, each with a verdict and one reason.
@@ -225,7 +240,7 @@
       <div class="rows">${people().map((c) => row(
         `data-person="${c.candidate_id}" data-q="${skillsOf(c.candidate_id)}"${on === c.candidate_id ? ' aria-current="true"' : ""}`, c.name,
         verdict(c), reason(c), "›").replace('class="crow"',
-          !panelOpen() && data.one_skill_away.includes(c) ? 'class="crow pick"' : 'class="crow"')).join("")}
+          !panelOpen() && isProven(c) ? 'class="crow pick-green"' : !panelOpen() && data.one_skill_away.includes(c) ? 'class="crow pick"' : 'class="crow"')).join("")}
         <p class="no-match" id="no-match" hidden>No candidates match.</p>
       </div>`;
   }
@@ -289,15 +304,19 @@
     `<button class="doc-btn" ${attr} aria-pressed="${open}" aria-label="Résumé" title="Résumé">${ICON.doc()}</button>`;
 
   function personHTML(c, rec, task) {
-    const tabs = data.one_skill_away.includes(c) ? LOOKS : LOOKS.filter(([k]) => k === "back");
+    // One skill away and proven matches get all three Looks; anyone else only their record.
+    const tabs = data.one_skill_away.includes(c) || isProven(c) ? LOOKS : LOOKS.filter(([k]) => k === "back");
     const look = state.look === "resume" ? "resume" : tabs.some(([k]) => k === state.look) ? state.look : "back";
-    const body = look === "forward" ? forwardHTML(c)
-      : look === "ahead" ? aheadHTML(c, task)
+    const body = look === "forward" ? (isProven(c) ? provenForwardHTML(c) : forwardHTML(c))
+      : look === "ahead" ? (isProven(c) ? prepHTML(c) : aheadHTML(c, task))
       : look === "resume" ? docHTML(resumeFor(c.candidate_id))
       : backHTML(c, rec);
-    return `<div class="p-top"><div class="p-who"><span class="p-name">${esc(c.name)}</span>${verdict(c)}</div>
-        <div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t]) =>
-          `<button role="tab" data-look="${k}" aria-selected="${k === look}">${t}</button>`).join("")}</div>
+    // With only Looks back to show (no record to predict from), there is nothing to switch between.
+    const switcher = tabs.length > 1
+      ? `<div class="look-tabs" role="tablist" style="--n:${tabs.length}">${tabs.map(([k, t]) =>
+          `<button role="tab" data-look="${k}" aria-selected="${k === look}">${t}</button>`).join("")}</div>` : "";
+    return `<div class="p-top${switcher ? "" : " solo"}"><div class="p-who"><span class="p-name">${esc(c.name)}</span>${verdict(c)}</div>
+        ${switcher}
         ${docBtn(look === "resume", 'data-look="resume"')}
         ${closeBtn()}</div>
       <div class="look-body">${body}</div>`;
@@ -325,6 +344,8 @@
     return `${q}
       <p class="look-sum"><b>${s.placements - s.early_exits} of ${s.placements}</b> contracts finished · <b>${s.avg_rating}★</b> average client rating ·
         ${n(s.extensions, "extension", "extensions")} · ${n(s.rehire_requests, "rehire request", "rehire requests")}</p>
+      ${isProven(c) ? `<div class="actions">${state.submitted[c.candidate_id] ? chip("Submitted to client", "green pop")
+        : `<button class="btn" id="submit-client">Submit to client</button>`}<span class="hint">Has all ${c.of} must-know skills and a clean record: ready to go, no course needed.</span></div>` : ""}
       <div class="table-wrap"><table class="rec">
         <thead><tr><th>Year</th><th>Client</th><th>Role</th><th>Outcome</th><th class="num">Rating</th></tr></thead>
         <tbody>${rec.work_record.rows.map((r) => `<tr class="${r.ended_early ? "early" : ""}"><td class="line">${r.start_year}</td>
@@ -351,6 +372,27 @@
       <p class="fine">Line = average for contractors rated ${ev.like_her.min_rating}+ · sample data · no name, age or address used</p>`;
   }
 
+  // A proven match has no skill to learn: Looks forward is only whether they finish the contract.
+  function provenForwardHTML(c) {
+    const f = c.completion, ce = c.completion_evidence;
+    return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
+      ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
+      <p class="fine">Line = average for contractors rated ${ce.min_rating}+ · sample data · no name, age or address used</p>`;
+  }
+
+  // Looks ahead for a proven match: no course needed, only optional prep for this client (courses.csv).
+  function prepHTML(c) {
+    const p = data.prep;
+    return `<h2 class="q">Does ${esc(firstName(c))} need a course?</h2>
+      <div class="next">
+        <p class="next-k">Optional prep for this job</p>
+        ${p ? `<p class="next-title">${esc(p.course)} <span class="next-meta">${p.days} day${p.days === 1 ? "" : "s"} · $${p.cost_usd}</span></p>
+          <p class="next-why">${esc(p.topics)}</p>
+          <div class="next-act">${chip("Start date unchanged", "green")}</div>`
+        : `<p class="next-title">None needed.</p>`}
+      </div>`;
+  }
+
   // Looks ahead: the recommended next step, why it is worth it, and the plan.
   function aheadHTML(c, task) {
     const t = c.trend, d = c.demand, course = c.course;
@@ -362,7 +404,7 @@
         <p class="next-title">${esc(course.course)} <span class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</span></p>
         ${t ? `<div class="demand"><p class="next-why">Open jobs that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
           ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}</div>` : ""}
-        ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
+        ${d ? `<p class="next-gain">Once certified, ${c.pron || "she"} qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
         <div class="next-act"><button class="btn" id="test-gap">${STEPS[0]}</button></div>
       </div>`;
   }
@@ -392,7 +434,8 @@
     if (/amount/.test(kind)) return `Off by $${Math.abs(num(r.gl_amount) - num(r.matched_amount)).toLocaleString("en-US")}`;
     if (/duplicate/.test(kind)) return "Duplicate invoice";
     if (/vendor/.test(kind)) return "Wrong vendor";
-    if (/intercompany/.test(kind)) return `${r.gl_currency} matched to ${r.matched_currency}`;
+    if (/intercompany|currency/.test(kind)) return `${r.gl_currency} matched to ${r.matched_currency}`;
+    if (/customer/.test(kind)) return "Wrong customer";
     return short(kind);
   }
 
@@ -438,7 +481,7 @@
              <button class="btn ghost" id="skip">Demo: skip ahead two weeks</button>
              <details class="answer"><summary>Show answer</summary><p>${esc(grade.answer)}</p></details>
            </div>`
-        : `<p class="grading">Grading…</p>`}`;
+        : `<p class="grading">Grading ${esc(firstName(c))}’s answer…</p>`}`;
   }
 
   function laterHTML(c, grade, retest) {
@@ -452,20 +495,21 @@
         <div class="tick second">${ICON.solid()}<span><span class="tick-title">Course</span>
           <span class="tick-sub">Finished the ${c.course.weeks}-week course</span></span></div>
         <div class="tick third">${ICON.solid()}<span><span class="tick-title">Live retest with recruiter</span>
-          <span class="tick-sub">Passed${missed ? `: caught the ${esc(short(missed.kind))} error she missed` : ""}</span></span></div>
+          <span class="tick-sub">Passed${missed ? `: caught the ${esc(short(missed.kind))} error ${c.pron || "she"} missed` : ""}</span></span></div>
       </div>
       <div class="actions">${certified
         ? `<div class="badge">${ICON.seal}<div><div class="badge-title">${esc(certified.badge)}</div>
              <div class="badge-sub">${esc(c.name)} · ${esc(c.course.skill)} · ${new Date(`${data.skip_ahead_to}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</div></div></div>`
         : `<button class="btn" id="certify">Certify</button><span class="hint" id="certify-note"></span>`}</div>
-      ${certified && c.demand ? demandHTML(c.demand) : ""}
+      ${certified && c.demand ? demandHTML(c, certified) : ""}
       ${certified ? "" : `<details class="retest"><summary>Show live retest</summary>${tableHTML(retest.task, retest.marks)}</details>`}`;
   }
 
-  // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
-  function demandHTML(d) {
-    return `<div class="strip"><p><b>${d.open_orders - 1}</b>more open jobs need this skill</p>
-        <p><b>${d.one_course_away - 1}</b>contractors one course away</p></div>`;
+  // After certification: every open job that needs the skill (from the server), and one fewer
+  // contractor one course away, since she no longer counts.
+  function demandHTML(c, certified) {
+    return `<div class="strip"><p>${esc(firstName(c))} now qualifies for <b>${certified.qualifies_for}</b>open jobs that need ${esc(certified.skill)}</p>
+        <p><b>${c.demand.one_course_away - 1}</b>contractors one course away</p></div>`;
   }
 
   async function renderPanel() {
@@ -482,6 +526,10 @@
       const p = byId(state.peek);
       const rec = p.summary ? await get(`/candidate/${p.candidate_id}`) : null;
       panel.innerHTML = personHTML(p, rec, null);
+      $("#submit-client")?.addEventListener("click", () => {
+        state.submitted[p.candidate_id] = true;   // this page only: the job is filled
+        renderPanel(); renderCands(); renderStatus();
+      });
       $("#send-sample")?.addEventListener("click", () => { state.sent[p.candidate_id] = true; renderPanel(); renderCands(); });
       return;
     }
@@ -512,7 +560,7 @@
   function analysisPlan() {
     const d = data.one_skill_away[0];
     const record = (c) => c.completion ? c.completion.reason : "No Robert Half placements";
-    const verdictText = (c) => data.one_skill_away.includes(c) ? [`One skill short: ${c.missing[0]}`, "amber"]
+    const verdictText = (c) => isProven(c) ? ["Proven match: all skills, clean record", "green"] : data.one_skill_away.includes(c) ? [`One skill short: ${c.missing[0]}`, "amber"]
       : data.not_proven.includes(c) ? ["Not a proven match", ""] : ["New to Robert Half", ""];
     const n = data.order.must_know.length;
     return {
@@ -597,6 +645,9 @@
   function finishAnalysis() {
     runId++;
     state.analyzing = false;
+    searched.add(job);
+    renderCount();
+    renderStatus();
     renderCands();
     renderPanel();
   }
@@ -651,13 +702,14 @@
       return;
     }
     state.certified = body;
+    if (certFilled()) filled.add(job);   // a job with a proven match is not filled by her badge
     state.stage = "certified";
     await renderPanel();      // the badge
     await wait(STAGGER_MS);
-    renderCount();            // the count goes to 1, her verdict, the sixth chip
+    renderCount();            // where it fills the job: the count goes to 1, her verdict, the sixth chip
     renderCands();
     await wait(STAGGER_MS);
-    renderStatus();           // the order filled, last
+    renderStatus();           // the job filled, last (unchanged where a proven match fills it)
   }
 
   // ---------- The submitted résumé ----------
@@ -714,5 +766,18 @@
   });
   $("#back").addEventListener("click", () => setView("orders"));
   $("#find-order").addEventListener("input", (e) => { state.orderQuery = e.target.value; filterOrders(); });
+  function openJob(id) {
+    if (id !== job) {
+      runId++;                                   // stop an analysis that is still playing
+      if (job) saved[job] = { ...state, analyzing: false };
+      for (const k of Object.keys(data)) if (k !== "orders" && k !== "skip_ahead_to") delete data[k];
+      Object.assign(data, page.jobs[id]);
+      for (const k of Object.keys(state)) delete state[k];
+      Object.assign(state, saved[id] || fresh());
+      job = id;
+    }
+    setView("order");
+  }
+  Object.assign(data, page.jobs[page.first_job]); job = page.first_job;
   setView("orders");
 })();

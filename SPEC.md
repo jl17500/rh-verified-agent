@@ -21,50 +21,62 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 ## 2. The 30-second video (4 beats)
 
 1. 0-6s. A thin app bar runs across the top of every screen: the product name "TalentNext" with
-   a small step mark, the breadcrumb ("Open jobs", then "/ O-001" inside the job) and, at the
-   right, "Class project · not affiliated with Robert Half". The page opens on "Open jobs"
+   a small step mark and the breadcrumb ("Open jobs", then "/ O-001" inside the job). No other
+   text: no class-project or disclaimer note on the page. The page opens on "Open jobs"
    (sentence case, like every label on the page; in the data and code these are open orders):
    the title, its pill and, at the right of the same row, a search box ("Search by title, city
-   or skill"); then one table of the 20 rows in open_orders.csv in file order, with column
-   headers (ID, Title, Location, Opened, Skills needed, Proven matches). The pill reads "19 of 20 have
-   no proven match". Proven matches per order are counted on the server with the same rule as
-   find() (every must-know skill of that order and the record bar). O-001 is the order this
-   demo opens (same title, location and must-know skills as job_order.json): its row is peach
-   with "Open ›"; the other rows are not clickable. After she is certified, going back shows
-   O-001 at 1 and the pill at 18 of 20.
+   or skill"); then one table of the 5 jobs in data/jobs.json, in file order (O-001, O-006,
+   O-009, O-012, O-015), with column headers (ID, Title, Location, Opened, Skills needed, Proven
+   matches); the opened date comes from the job's open_orders.csv row. Every row opens its job
+   ("Open ›"). Proven matches per job are counted on the server by find() on that job's
+   applicants (O-001: 1, Rachel; the others 0), and a job's count shows only once "Find the
+   talent" has run there, so the pill first reads "5 of 5 have no proven match". A job a
+   certification fills counts 1 on the board. Each job keeps its own progress while you switch
+   between jobs; a reload starts over.
    Clicking O-001 opens the job ("Open jobs" in the app bar goes back): "6-month contract · NYC hybrid · $55/hr
    bill rate", the title "Contract Senior Accountant". Must know: SAP, month-end close, account
    reconciliation, intercompany accounting, variance analysis, AI-assisted reconciliation
    (reviewing auto-matched output). Beside the title a pill reads "0 proven matches · $57K
-   at risk" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
-   server); at the end it turns green: "1 proven match · $57K job filled".
+   at risk" (bill rate × 40 h × 52 / 12 × months, from jobs.json; computed once on the
+   server); after "Find the talent" it reads "1 proven match · $57K ready to fill", and once
+   Rachel is submitted to the client it turns green: "1 proven match · $57K job filled".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
    skill is coloured (amber). The line shows only while nobody is open below: once a person or
    résumé is open, it hides so the detail band has the room.
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
    then the candidates band, then (only once someone is opened) one detail band. The candidates
-   band ("Candidates") lists the 3 résumés, one row each with "N of 6 skills on résumé", each one
+   band ("Candidates") lists the job's 4 résumés, one row each with "N of 6 skills on résumé", each one
    click from the submitted résumé. A search box ("Search by name or skill") sits on the band's
    title line and filters the rows by name, verdict, reason or a skill the résumé names ("No
-   candidates match." when none do). Under the rows, the one action as a full-width bar: "Find who's one skill
-   short".
+   candidates match." when none do). Under the rows, the one action as a full-width bar: "Find the
+   talent".
    Opening anyone (a résumé before matching, a person after) folds the candidates band to one
    line (names only, the open one in bold; "Show all") and the detail band opens below it; a round × at the
    detail band's top right (labelled "Close") hides it and the full list comes back.
-2. 6-16s. The recruiter clicks "Find who's one skill short". A detail band shows the analysis
+2. 6-16s. The recruiter clicks "Find the talent". A detail band shows the analysis
    for about 3 s: a progress bar (no step counter, no Skip), one strip of four counters (résumés read,
    past placements checked, contractors who learned a new skill, similar contractors found) and four
    steps, titles only; each candidate's status appears in their own row of the candidates band
    above: "Reading P résumés", "Checking Robert Half placement records", "Finding who's one
-   skill short", "Predicting who can learn it (from N contractors who learned a new skill)". P = résumé files
-   (3), N = transitions.csv rows (= model.json training_rows); the counters also show the
+   skill short", "Predicting who can learn it (from N contractors who learned a new skill)". P = the
+   job's applicants (4), N = transitions.csv rows (= model.json training_rows); the counters also show the
    placements.csv rows and her evidence total.
-   Then each row reads: name, verdict chip, one plain reason. Danielle: "One skill away ·
+   Then each row reads: name, verdict chip, one plain reason. Rachel: "Proven match · Finished
+   8 of 8 contracts · all 6 skills" (her row green). Danielle: "One skill away ·
    Finished 9 of 9 contracts · missing AI-assisted reconciliation". Jessica: "Not a proven match
    · Rated 3.1★ · left 2 of 2 contracts early". Marcus: "New to Robert Half · No Robert Half
    placements yet". The numbers behind each reason are in Looks back. The search box stays.
    The analysis band then closes; nobody is opened until clicked. Danielle's row turns peach
-   (the same "open this" colour as O-001 on the first screen). The recruiter clicks Danielle:
+   (the same "open this" colour as a job row on the first screen).
+   The recruiter clicks Rachel first: her three tabs are Looks back ("8 of 8 contracts finished
+   · 4.8★ · 4 extensions · 6 rehire requests", a "Submit to client" button with "Has all 6
+   must-know skills and a clean record: ready to go, no course needed.", then her eight
+   placements), Looks forward (only "Finishes the 6-month contract", 94% against 90%, 43 of 48)
+   and Looks ahead ("Does Rachel need a course?": "Optional prep for this job", the 1-day
+   "SAP S/4HANA refresher for this client's setup · $150" from the job's courses.csv row, its
+   topics and "Start date unchanged"). "Submit to client" turns her chip to "Submitted to
+   client" and the pill to "1 proven match · $57K job filled" (this page only; nothing stored).
+   Then the recruiter clicks Danielle:
    the list folds to one line and the detail band shows her name and verdict chip, three tabs
    beside them (Looks back, Looks forward, Looks ahead), then a round document icon for her
    résumé (labelled "Résumé"; dark while open, pressed again it returns to the tab she was on)
@@ -102,13 +114,21 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    reconciliation in SAP · 2 weeks · $450 · paid by Robert Half".
 4. 22-30s. Caption "Two weeks later". Three ticks: "Work sample / Scored 3 of 4", "Course /
    Finished the 2-week course" and "Live retest with recruiter / Passed: caught the intercompany
-   error she missed"; "Show live retest" opens it (gone once she is certified). Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
-   Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands); then the
-   count goes 0 to 1, her verdict to "Certified"; then the pill reads "· $57K job filled". Under the badge, one lime band:
-   N−1 "more open jobs need this skill" and K−1 "contractors one course away" (K from
-   bench.csv, which includes her, so both drop by one: 13 and 9). The badge and band are the
-   closing frame. The candidates band stays folded to one line (names only, "Show
+   error she missed"; "Show live retest" opens it (gone once she is certified). Recruiter clicks Certify. The badge "Robert Half
+   Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands), and her
+   verdict turns "Certified". Her badge does not fill O-001 (Rachel does), so the header stays
+   as it was. Under the badge, one lime band: "Danielle now qualifies for 14 open jobs that need
+   AI-assisted reconciliation" (N, returned by POST /certify from open_orders.csv) and K−1
+   "contractors one course away" (K from bench.csv, which includes her: 9). The badge and band
+   are the closing frame. The candidates band stays folded to one line (names only, "Show
    all") while she is open, so the work sample has the room.
+   In a job with no proven match (O-006, O-009, O-012, O-015), the same Certify fills the job:
+   the count goes 0 to 1 and, last, the pill reads "job filled"; the board counts it.
+
+The other four jobs work the same way, each with three applicants: one one skill away (Priya,
+Marco, Grace, Jamal), one not a proven match (Kevin, Lauren, Ryan, Emily) and one new to Robert
+Half (Aisha and Tomás are one skill short and get the work sample; Nadia and Sofia are two
+short, so by our rule they get no work sample and no first record).
 
 Not in the video: clicking Jessica or Marcus in the list opens them in the panel beside
 Danielle's flow, without resetting it (clicking Danielle returns to where her flow stands).
@@ -142,15 +162,23 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
 
 ## 4. Data (all synthetic; keep the files small and readable)
 
-- data/job_order.json: title, terms, location, rate, must_know list (6 skills above).
-- data/resumes/C-1042.txt (Danielle), C-1077.txt (Jessica), C-1103.txt (Marcus).
+- data/jobs.json: the 5 jobs by order id: title, role, terms, location, rate, must_know (6
+  skills), skill_notes, extract_note (what the AI skill means, for extraction) and applicants.
+  Each candidate applied to exactly one job. Jobs and candidates come from the teammate's
+  reference demo (reference/TalentNext-Demo.html, not deployed); every number is ours.
+- data/resumes/: C-1015 (Rachel), C-1042 (Danielle), C-1077 (Jessica), C-1103 (Marcus) for
+  O-001, and three per other job (C-2061..C-2333), written from the teammate's résumé cards.
+  Each résumé's dates give the years on its card, and each "via Robert Half" job is one of the
+  candidate's placement rows (tested).
+- data/candidates.csv: candidate_id, pronoun. For sentences only; never a model input.
   Danielle's résumé dates must agree with her placement rows (contract jobs via Robert Half
   marked as such; nine contracts from 2017 to 2026, the last ended in 2026, so she is available
   now). Jessica's claims
   all 6 skills. Marcus has 5 of 6 skills (missing AI-assisted reconciliation) and no Robert Half history.
 - data/placements.csv: keep the current schema (candidate_id, client, role,
   years_experience, start_year, contract_months, months_worked, client_rating, extended,
-  rehire_request). ended_early stays computed.
+  rehire_request). ended_early stays computed. 112 rows: the original 70 plus the teammate's
+  42 for nine of the new candidates. The average rating is rounded to one decimal.
 - data/transitions.csv (new, 400 rows, generated once by scripts/make_transitions.py with a
   fixed seed and committed; every outcome is drawn from one fixed rule, none set by hand): contractor_id, from_skill, added_skill, avg_rating_before,
   years_experience, had_adjacent_skill, weeks_to_learn, rated_4_plus_after (0/1).
@@ -158,14 +186,20 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
   14 rows by design; how many met the bar before and were rated 4.0+ afterwards is read from
   the file).
 - data/open_orders.csv: order_id, title, location, must_know (";"-separated), opened
-  (YYYY-MM-DD, synthetic, written by hand once). O-001 is the demo order. N = orders whose
-  must_know includes the missing skill (14). P = those of them opened on or before six months
-  before AS_OF (skills.py, a fixed 2026-12-01, never the clock): 3, in June.
+  (YYYY-MM-DD, synthetic, written by hand once), 59 rows: the wider market. The five jobs are
+  rows here too. N = orders whose must_know includes the missing skill. P = those of them
+  opened on or before six months before AS_OF (skills.py, a fixed 2026-12-01, never the
+  clock), in June. N / P: 14 / 3 (AI-assisted reconciliation), 11 / 2 (AI bank-feed matching),
+  9 / 2 (AI-assisted intercompany matching), 8 / 1 (AI cash application review), 12 / 3 (AI
+  invoice capture review).
 - data/bench.csv: contractor_id, avg_rating, early_exits, skills (";"-separated). K =
   contractors who meet the record bar, have the order's other 5 skills and lack the missing
-  one (10, Danielle included; her row matches her record). Tests recount N and K from the files.
-- data/courses.csv: skill, course, weeks, cost_usd, week_topics (week 1 covers
-  intercompany matching). One row for AI-assisted reconciliation: 2 weeks.
+  one: 10, 7, 6, 5, 8 for the five skills, each job's one-skill-away person included (their
+  row matches their record). Tests recount N and K from the files.
+- data/courses.csv: skill, course, weeks, cost_usd, week_topics, order_id, days. A row with an
+  order_id is optional prep for that one job (Rachel's 1-day SAP refresher for O-001) and never
+  closes a gap; the others are the 2-week courses, one per AI skill (for AI-assisted
+  reconciliation, week 1 covers intercompany matching).
 - data/placement_history.csv (new, 600 rows, generated once by
   scripts/make_placement_history.py with a fixed seed; every outcome is drawn from one fixed
   rule, none set by hand): contractor_id, avg_rating_before, early_exits_before,
@@ -186,7 +220,8 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
    and the evidence count from similar rows, which says it comes from the sample data.
    Never show an accuracy figure.
 1b. **Completion model (learned).** scripts/train_completion.py fits a logistic regression on
-   the 6-month rows of placement_history.csv (the order's length) with four features only:
+   the rows of placement_history.csv with the job's contract length (completion_model.json for
+   6 months, completion_model_3m.json for the 3-month jobs O-006 and O-015) with four features only:
    average rating, prior early exits, extensions, years of experience. It writes
    completion_model.json (coefficients, mean, std, row count, seed). The app scores it in
    plain Python with the same fixed thresholds as readiness (0.70 Likely, 0.40 Possible).
@@ -220,8 +255,9 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 ## 6. Endpoints (stateless: the server stores nothing between requests)
 
-- GET /order -> order, proven matches (empty), status.
-- GET /one-skill-away -> candidates one skill short (with missing skill, record summary,
+- GET /order?job=O-001 -> the job (default O-001), its proven matches, status ("Proven
+  matches: 1 · ready to fill", or "· order at risk" when there are none).
+- GET /one-skill-away?job= -> candidates one skill short (with missing skill, record summary,
   readiness label, evidence line, completion, demand and trend), not_proven (Jessica, with the
   reason and completion), new_to_rh (Marcus, no completion).
 - GET /candidate/<id> -> record rows, extracted skills with supporting lines, résumé text.
@@ -233,31 +269,35 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - GET /retest/<candidate_id> -> the cached retest and its grade.
 - POST /certify/<candidate_id> {course_completed: true} -> the server rechecks the record bar,
   the cached work-sample score, the course flag and the cached retest, and returns the badge
-  or the reason it refused. The page data carries skip_ahead_to (today + 14 days), which
+  or the reason it refused. On success it also returns order_status ("Filled" only when the
+  job has no proven match, else "Open"), the skill and qualifies_for (open jobs that need it,
+  from open_orders.csv). Every candidate endpoint works on the job that candidate applied to.
+  The page data carries skip_ahead_to (today + 14 days), which
   dates the badge. "Two weeks later" is a demo control on the page that sets course_completed; label
   it "Demo: skip ahead two weeks".
 - A page reload always starts from the beginning. Nothing is certified on load.
-- The page data also carries resumes (per candidate: name, title, years, summary paragraph,
-  first two bullets, must-know skills named on the résumé, jobs; all read from the résumé
-  files) and scan (résumé files, placements.csv rows, both models' training rows) for the
-  analysis and the Looks forward note. Looks back reads GET /candidate/<id>.
-- The page data also carries orders (matching.open_orders_board()): each open_orders.csv row with
-  its must-know skills, its proven-match count and whether it is the demo order.
+- The page data carries orders (matching.jobs_board(): each job with its opened date and
+  proven-match count), first_job (O-001) and jobs: per job, the order, its value, find()'s
+  groups (each entry with its pronoun), resumes (per applicant: name, title, years, summary
+  paragraph, first two bullets, must-know skills named on the résumé, jobs; all read from the
+  résumé files), scan (applicants, placements.csv rows, both models' training rows for that
+  contract length) and prep (the job's optional prep course, or null). Looks back reads
+  GET /candidate/<id>.
 
 ## 7. Page
 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
 - Bands stacked top to bottom, each the full width; never two boxes side by side.
-- App bar: "TalentNext", the breadcrumb, the class-project note; light, one hairline under it.
+- App bar: "TalentNext" and the breadcrumb only; light, one hairline under it.
 - First screen: "Open jobs", the pill and the search on one row, then one table band (headers,
-  20 rows). One click opens O-001; "Open jobs" in the app bar goes back without resetting
-  anything.
+  5 rows of 56px). One click opens a job; "Open jobs" in the app bar goes back without
+  resetting anything.
 - Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title with the
   proven-matches pill beside it, then one quiet "Must know" line (plain text; only the missing
   skill coloured).
 - Candidates band: a search box on its title line; one row per person (name, chip, one line),
-  the résumés before matching and name · verdict · reason after; "Find who's one skill short"
+  the résumés before matching and name · verdict · reason after; "Find the talent"
   under the rows until it runs; folded to one line whenever someone is open below.
 - Detail band (hidden until someone is opened): the analysis -> the selected
   person: name, verdict, three tabs (Looks back / Looks forward / Looks ahead), the round
@@ -281,9 +321,14 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 
 ## 8. Tests (pytest, one command, all pass, no network)
 
-- The proven-match finder returns 0 for the demo order.
-- Open orders: every open_orders.csv row in file order; each proven-match count equals what
-  find() returns for that order; exactly one demo order, O-001, with 0.
+- The proven-match finder returns Rachel for O-001 ("ready to fill") and nobody for the other jobs.
+- Jobs (tests/test_jobs.py): the board is the 5 jobs in file order, each matching its
+  open_orders.csv row, with find()'s proven count; every résumé applied to exactly one job and
+  each job searches only its applicants; each applicant lands in the teammate's group; every
+  record summary, order value, N / P, K, course name and price, not-proven reason and years of
+  experience is recounted from the files; the 3-month model refits from its rows; pronouns are
+  never a model feature; Rachel's prep comes from courses.csv; every extraction cache matches
+  its résumé.
 - One-skill-away returns Danielle; Jessica is in not_proven with the reason; Marcus is in
   new_to_rh and is never scored.
 - Swap test: swap Danielle's and Jessica's placement rows and the result follows the rows,
@@ -302,9 +347,9 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   first_record_entry() on his cached score, he misses a different error than Danielle, and
   certify still refuses him.
 - Each résumé card's summary, highlights, skills and jobs match the résumé file. The scan counts
-  equal the résumé files (3), placements.csv rows and transitions.csv rows (= model.json
+  equal O-001's applicants (4), placements.csv rows and transitions.csv rows (= model.json
   training_rows). Both averages are recounted from their CSVs: 27 of 43 and 43 of 48. The page
-  says "Class project · not affiliated with Robert Half" and never "verified". The page data's
+  has no class-project tag and never says "verified". The page data's
   past_contracts equals the 6-month rows in placement_history.csv. For Danielle and Jessica the
   list's Rating and Finished agree with their placements.csv rows and the Looks back rows;
   Marcus has neither.
@@ -314,7 +359,8 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
   the error's line or evidence, does not count; the score recomputed from the cached
   judgements equals the saved score; the retest passed.
 - Certify refuses: no course, score 2 of 4, retest not passed, Jessica, Marcus. Certify accepts Danielle with
-  the course done. A fresh GET never shows certified.
+  the course done and leaves O-001 open (Rachel fills it), with qualifies_for 14. A fresh GET
+  never shows certified.
 
 ## 9. Build order (stop after each step and report pytest output)
 
@@ -330,8 +376,8 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - Reuse existing code where it fits (skills.py, record.py, placements, predict.py's
   nearest-neighbour logic for the evidence count, the Certify flow, the style sheet).
   Delete what the new story doesn't use (keyword ranking, claims-vs-record, rank toggle).
-- Don't change pyproject.toml, .python-version, .vercelignore or requirements.txt except
-  to add nothing: the deployed app must still need only flask and pandas. scikit-learn
+- Don't change pyproject.toml, .python-version or requirements.txt, and .vercelignore only to
+  keep reference/ out of the deploy: the deployed app must still need only flask and pandas. scikit-learn
   goes in a dev requirements file used only by scripts/train.py.
 - No secrets in the repo. Commit locally if you like; never push.
 
