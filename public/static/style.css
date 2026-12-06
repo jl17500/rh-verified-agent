@@ -44,9 +44,19 @@ h1, h2, h3, p { margin: 0; }
 
 [hidden] { display: none !important; }
 
+/* ---------- App bar: product name, where you are, the class-project note ---------- */
+.appbar { display: flex; align-items: center; gap: 24px; height: 48px; margin: 0 40px; border-bottom: 1px solid var(--line-strong); color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.crumb { padding: 0; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.crumb:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.crumb[aria-current="page"] { color: var(--ink); cursor: default; text-decoration: none; }
+.crumb-here { color: var(--ink); font-weight: 500; }
+.crumb-here::before { content: "/"; margin-right: 8px; color: var(--ink-3); }
+.tag { margin-left: auto; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+
 /* ---------- Header: the order ---------- */
-.top { position: relative; display: flex; flex-direction: column; padding: 20px 40px 0; }
-.tag { position: absolute; top: 20px; right: 40px; font-size: 13px; color: var(--ink-3); }
+.top { display: flex; flex-direction: column; padding: 12px 40px 0; }
 
 /* ---------- The candidates band: one row per person, the same columns for everyone ---------- */
 .band { background: var(--surface); border-radius: 22px; padding: 12px 24px 12px; min-width: 0; }
@@ -99,8 +109,6 @@ h1, h2, h3, p { margin: 0; }
 .orow.open .c-name { font-weight: 600; }
 .orow.open .c-go { color: var(--ink); font-weight: 600; }
 .o-id { font-family: var(--mono); font-size: 14px; color: var(--ink-3); }
-.back { padding: 0; margin-right: 14px; border: 0; background: none; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.back:hover { color: var(--action-hover); }
 
 /* Before matching: the one action that runs the model, under the résumés */
 .run-bar { margin: 14px 12px 6px; }
@@ -369,7 +377,8 @@ details.answer p { margin-top: 6px; white-space: pre-line; font-size: 15px; }
 @media (max-width: 767px) {
   :root { --inset: 18px; }
   .top { padding: 14px 16px 0; }
-  .tag { position: static; order: -1; margin-bottom: 6px; }
+  .appbar { flex-wrap: wrap; gap: 4px 16px; height: auto; margin: 0 16px; padding: 10px 0; }
+  .tag { flex-basis: 100%; margin-left: 0; white-space: normal; }
   .job-title { font-size: 26px; }
   .must { margin-top: 10px; gap: 6px; }
   .must li { height: 30px; padding: 0 10px; font-size: 13px; }

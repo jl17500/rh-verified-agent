@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>One Skill Away</title>
+  <title>TalentNext · One Skill Away</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="top">
+  <nav class="appbar" aria-label="TalentNext">
+    <span class="brand"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="#173D35"/><path d="M5 14.5h3.5V11H12V7.5h3" fill="none" stroke="#DCE873" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>TalentNext</span>
+    <span class="crumbs"><button class="crumb" id="back">Open jobs</button><span class="crumb-here" id="crumb-order" hidden></span></span>
     <span class="tag">Class project · not affiliated with Robert Half</span>
+  </nav>
+  <header class="top">
     <div class="orders-head" id="orders-head">
       <div class="title-row">
-        <h1 class="job-title">Open orders</h1>
+        <h1 class="job-title">Open jobs</h1>
         <p class="status" id="orders-status"></p>
+        <input class="search" id="find-order" type="search" placeholder="Search by title, city or skill" aria-label="Search jobs" autocomplete="off">
       </div>
     </div>
     <div class="order-head" id="order-head" hidden>
-      <p class="order-facts"><button class="back" id="back">‹ Open orders</button><span id="order-facts"></span></p>
+      <p class="order-facts" id="order-facts"></p>
       <div class="title-row">
         <h1 class="job-title" id="job-title"></h1>
         <p class="status" id="status" data-state="risk" aria-live="polite"><b id="proven-count">0</b>
@@ -30,7 +35,7 @@
   </header>
 
   <main class="stack">
-    <section class="band orders" id="orders" aria-label="Open orders"></section>
+    <section class="band orders" id="orders" aria-label="Open jobs"></section>
     <section class="band cands" id="cands" aria-label="Candidates" hidden></section>
     <section class="band panel" id="panel" aria-live="polite" hidden></section>
   </main>

@@ -73,9 +73,7 @@
     const all = data.orders, none = all.filter((o) => proven(o) === 0).length;
     $("#orders-status").innerHTML = `<b>${none}</b> of ${all.length} have no proven match`;
     const band = $("#orders");
-    band.innerHTML = `<div class="band-head">
-        <input class="search" id="find-order" type="search" placeholder="Search by title, city or skill" aria-label="Search orders" autocomplete="off"></div>
-      <div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>Order</span><span>Title</span><span>Location</span>
+    band.innerHTML = `<div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>Job</span><span>Title</span><span>Location</span>
           <span>Opened</span><span class="num">Skills</span><span class="num">Proven matches</span><span></span></div>
         ${all.map((o) => {
         const cells = `<span class="o-id">${esc(o.order_id)}</span><span class="c-name">${esc(o.title)}</span>
@@ -87,11 +85,8 @@
           ? `<button class="crow orow open" data-order ${q}>${cells}<span class="c-go">Open ›</span></button>`
           : `<div class="crow orow" ${q}>${cells}<span class="c-go"></span></div>`;
       }).join("")}
-        <p class="no-match" id="no-order" hidden>No orders match.</p></div>`;
+        <p class="no-match" id="no-order" hidden>No jobs match.</p></div>`;
     band.querySelector("[data-order]").addEventListener("click", () => setView("order"));
-    const find = $("#find-order");
-    find.value = state.orderQuery;
-    find.addEventListener("input", () => { state.orderQuery = find.value; filterOrders(); });
     filterOrders();
   }
 
@@ -113,6 +108,10 @@
     $("#orders").hidden = !orders;
     $("#order-head").hidden = orders;
     $("#cands").hidden = orders;
+    // The app bar's breadcrumb: Open orders, then this order when it is open.
+    $("#crumb-order").hidden = orders;
+    $("#crumb-order").textContent = data.orders.find((o) => o.demo)?.order_id ?? "";
+    if (orders) $("#back").setAttribute("aria-current", "page"); else $("#back").removeAttribute("aria-current");
     if (orders) { $("#panel").hidden = true; renderOrders(); return; }
     renderOrder();
     renderCands();
@@ -151,7 +150,7 @@
   function renderStatus() {
     const filled = Boolean(state.certified);
     $("#status").dataset.state = filled ? "filled" : "risk";
-    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "order filled" : "waiting"}`;
+    $("#status-text").textContent = `· ${money(data.order_value)} ${filled ? "job filled" : "waiting"}`;
   }
 
   // ---------- The candidates: one row each, the same facts for everyone ----------
@@ -350,7 +349,7 @@
       <div class="next">
         <p class="next-k">Recommended next step</p>
         <p class="next-title">${esc(course.course)} <span class="next-meta">${course.weeks} weeks · $${course.cost_usd} · paid by Robert Half</span></p>
-        ${t ? `<div class="demand"><p class="next-why">Open orders that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
+        ${t ? `<div class="demand"><p class="next-why">Open jobs that need ${chip(esc(c.missing[0]), "amber dashed")}</p>
           ${bar(t.six_months_ago, t.open_six_months_ago)}${bar("Now", t.open_now)}</div>` : ""}
         ${d ? `<p class="next-gain">Once certified, she qualifies for all <b>${d.open_orders}</b>, this one included.</p>` : ""}
         <div class="next-act"><ol class="plan">${plan.map((x, i) => `<li><span class="step-num">${i + 1}</span>${x}</li>`).join("")}</ol>
@@ -457,7 +456,7 @@
 
   // After she is certified, she no longer counts: one order filled, one fewer contractor one course away.
   function demandHTML(d) {
-    return `<div class="strip"><p><b>${d.open_orders - 1}</b>more open orders need this skill</p>
+    return `<div class="strip"><p><b>${d.open_orders - 1}</b>more open jobs need this skill</p>
         <p><b>${d.one_course_away - 1}</b>contractors one course away</p></div>`;
   }
 
@@ -707,5 +706,6 @@
     }
   });
   $("#back").addEventListener("click", () => setView("orders"));
+  $("#find-order").addEventListener("input", (e) => { state.orderQuery = e.target.value; filterOrders(); });
   setView("orders");
 })();

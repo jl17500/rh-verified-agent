@@ -20,21 +20,24 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
 
 ## 2. The 30-second video (4 beats)
 
-1. 0-6s. The page opens on "Open orders": one table of the 20 rows in open_orders.csv in file
-   order, with column headers (Order, Title, Location, Opened, Skills, Proven matches) and a
-   search box ("Search by title, city or skill"). The pill beside the title reads "19 of 20 have
+1. 0-6s. A thin app bar runs across the top of every screen: the product name "TalentNext" with
+   a small step mark, the breadcrumb ("Open jobs", then "/ O-001" inside the job) and, at the
+   right, "Class project · not affiliated with Robert Half". The page opens on "Open jobs"
+   (sentence case, like every label on the page; in the data and code these are open orders):
+   the title, its pill and, at the right of the same row, a search box ("Search by title, city
+   or skill"); then one table of the 20 rows in open_orders.csv in file order, with column
+   headers (Job, Title, Location, Opened, Skills, Proven matches). The pill reads "19 of 20 have
    no proven match". Proven matches per order are counted on the server with the same rule as
    find() (every must-know skill of that order and the record bar). O-001 is the order this
    demo opens (same title, location and must-know skills as job_order.json): its row is peach
    with "Open ›"; the other rows are not clickable. After she is certified, going back shows
    O-001 at 1 and the pill at 18 of 20.
-   Clicking O-001 opens the order: "‹ Open orders" (back), "6-month contract · NYC hybrid · $55/hr
+   Clicking O-001 opens the job ("Open jobs" in the app bar goes back): "6-month contract · NYC hybrid · $55/hr
    bill rate", the title "Contract Senior Accountant". Must know: SAP, month-end close, account
    reconciliation, intercompany accounting, variance analysis, AI-assisted reconciliation
    (reviewing auto-matched output). Beside the title a pill reads "0 proven matches · $57K
    waiting" (bill rate × 40 h × 52 / 12 × months, from job_order.json; computed once on the
-   server); at the end it turns green: "1 proven match · $57K order filled". The header's top
-   right reads "Class project · not affiliated with Robert Half".
+   server); at the end it turns green: "1 proven match · $57K job filled".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
    skill is coloured (amber, green once she is certified).
    The page is full-width bands stacked top to bottom, never two boxes side by side: the order,
@@ -76,8 +79,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
      placement_history.csv 6-month rows with rating >= 4.5). One line of fine print: "Line =
      average for contractors rated 4.5+ · sample data · no name, age or address used".
    - Looks ahead, "What should Danielle learn next?": one peach band, "Recommended next step":
-     "AI-assisted reconciliation in SAP · 2 weeks · $450 · paid by Robert Half"; two bars, open
-     orders that need the skill in June (3) and now (14), counted from open_orders.csv by date
+     "AI-assisted reconciliation in SAP · 2 weeks · $450 · paid by Robert Half"; two bars, "Open jobs that need"
+     the skill, in June (3) and now (14), counted from open_orders.csv by date
      (no forecast); "Once certified, she qualifies for all 14, this one included."; the plan in
      one line (1 Test the gap: work sample, 8 lines; 2 Close the gap: the 2-week course; 3
      Certify: live retest with a recruiter) and the button "Test the gap".
@@ -101,8 +104,8 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    error she missed"; "Show live retest" opens it. Recruiter clicks Certify. A third of a second apart: the badge "Robert Half
    Certified" appears, dated two weeks after today (where "skip ahead two weeks" lands); then the
    count goes 0 to 1, her verdict to "Certified" and the missing skill in the must-know line
-   green; then the pill adds "· $57K order filled". Under the badge, one lime band:
-   N−1 "more open orders need this skill" and K−1 "contractors one course away" (K from
+   green; then the pill reads "· $57K job filled". Under the badge, one lime band:
+   N−1 "more open jobs need this skill" and K−1 "contractors one course away" (K from
    bench.csv, which includes her, so both drop by one: 13 and 9). The badge and band are the
    closing frame. The candidates band stays folded to one line (names and verdicts, "Show
    all") while she is open, so the work sample has the room.
@@ -246,9 +249,11 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - Same visual style as now: warm light base, SVG icons, no emoji, fits 1440x900 with no scroll
   during the 4 beats.
 - Bands stacked top to bottom, each the full width; never two boxes side by side.
-- First screen: "Open orders", the pill, then one table band (headers, 20 rows, search). One
-  click opens O-001; "‹ Open orders" goes back without resetting anything.
-- Top: "‹ Open orders", "6-month contract · NYC hybrid · $55/hr bill rate", the title with the
+- App bar: "TalentNext", the breadcrumb, the class-project note; light, one hairline under it.
+- First screen: "Open jobs", the pill and the search on one row, then one table band (headers,
+  20 rows). One click opens O-001; "Open jobs" in the app bar goes back without resetting
+  anything.
+- Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title with the
   proven-matches pill beside it, then one quiet "Must know" line (plain text; only the missing
   skill coloured).
 - Candidates band: a search box on its title line; one row per person (name, chip, one line),
