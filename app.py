@@ -25,8 +25,8 @@ from datetime import date, timedelta
 from flask import Flask, abort, jsonify, render_template, request
 
 from grading import CACHE_DIR, load_cached, task_file
-from matching import (DEMO_JOB, certify_rule, contract_months, demand, find, first_record_entry, job_of,
-                      jobs_board, load_candidates, load_jobs, load_order, load_pronouns, order_value,
+from matching import (DEMO_JOB, certify_rule, contract_months, demand, find, finish_label, first_record_entry, job_of,
+                      jobs_board, load_candidates, load_jobs, load_order, load_pronouns, order_facts, order_value,
                       prep_course, resume_card)
 from predict import load_completion_model, load_model
 from record import load_placements, work_record
@@ -103,6 +103,7 @@ def _job_data(order: dict, result: dict, candidates: list[dict], n_placements: i
     groups = {g: [{**e, "pron": pronouns.get(e["candidate_id"], "they")} for e in result[g]]
               for g in ("proven", "one_skill_away", "not_proven", "new_to_rh")}
     return {"order": order, "order_value": order_value(order),
+            "facts": order_facts(order), "finish_label": finish_label(order),
             "resumes": [resume_card(c, order["must_know"]) for c in applicants],
             "scan": scan, "status": result["status"], "prep": prep_course(order["order_id"]), **groups}
 

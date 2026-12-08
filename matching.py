@@ -51,8 +51,36 @@ def job_of(candidate_id: str, jobs: dict | None = None) -> str | None:
     return next((oid for oid, j in jobs.items() if candidate_id in j["applicants"]), None)
 
 
+JOB_TYPES = ("Contract", "Contract-to-hire", "Permanent")
+# Sample assumption, not a Robert Half figure: a permanent placement earns a fee of 25% of the
+# first-year salary.
+PERM_FEE_RATE = 0.25
+# A permanent job has no contract length. Its Looks forward bar, "Stays past the first 6 months",
+# reuses the 6-month completion model and its evidence (contractors who finished 6 months).
+PERM_MONTHS = 6
+
+
 def contract_months(order: dict) -> int:
+    """The months the completion model looks at: the contract (for contract-to-hire, the contract
+    before the hire), or PERM_MONTHS for a permanent job."""
+    if order["type"] == "Permanent":
+        return PERM_MONTHS
     return int(order["terms"].split()[0])
+
+
+def order_facts(order: dict) -> str:
+    """The line above the job title."""
+    if order["type"] == "Permanent":
+        return f"Permanent · {order['location']} · ${order['salary'] // 1000}K salary"
+    then = ", then permanent" if order["type"] == "Contract-to-hire" else ""
+    return f"{contract_months(order)}-month contract{then} · {order['location']} · {order['rate']} bill rate"
+
+
+def finish_label(order: dict) -> str:
+    """The Looks forward completion bar's label."""
+    if order["type"] == "Permanent":
+        return f"Stays past the first {PERM_MONTHS} months"
+    return f"Finishes the {contract_months(order)}-month contract"
 
 
 def load_pronouns(path=DATA_DIR / "candidates.csv") -> dict:
@@ -70,7 +98,10 @@ def load_open_orders(path=DATA_DIR / "open_orders.csv") -> pd.DataFrame:
 
 
 def order_value(order: dict) -> int:
-    """What the order bills the client: bill rate x 40 h x 52 weeks / 12 x months."""
+    """What the job earns. A contract or contract-to-hire job bills the client bill rate x 40 h x
+    52 weeks / 12 x months; a permanent placement earns its fee, salary x PERM_FEE_RATE."""
+    if order["type"] == "Permanent":
+        return round(order["salary"] * PERM_FEE_RATE)
     rate = float(order["rate"].replace("$", "").split("/")[0].replace(",", ""))
     return round(rate * 40 * 52 / 12 * contract_months(order))
 
@@ -344,7 +375,7 @@ def jobs_board(jobs: dict | None = None, results: dict | None = None,
     board = []
     for order_id, job in jobs.items():
         proven = (results[order_id] if results else find(order=job))["proven"]
-        board.append({"order_id": order_id, "title": job["title"], "location": job["location"],
+        board.append({"order_id": order_id, "title": job["title"], "type": job["type"], "location": job["location"],
                       "opened": opened[order_id], "must_know": job["must_know"],
                       "proven": len(proven), "clickable": True})
     return board

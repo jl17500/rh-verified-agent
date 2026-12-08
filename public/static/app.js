@@ -88,7 +88,7 @@
     band.innerHTML = `<div class="rows"><div class="crow orow ohead" aria-hidden="true"><span>ID</span><span>Title</span><span>Location</span>
           <span>Opened</span><span class="num">Skills needed</span><span class="num">Proven matches</span><span></span></div>
         ${all.map((o) => {
-        const cells = `<span class="o-id">${esc(o.order_id)}</span><span class="c-name">${esc(o.title)}</span>
+        const cells = `<span class="o-id">${esc(o.order_id)}</span><span class="c-name">${esc(o.title)}<span class="chip type">${esc(o.type)}</span></span>
           <span class="c-text">${esc(o.location)}</span><span class="c-text">${day(o.opened)}</span>
           <span class="c-text num">${o.must_know.length}</span>
           <span class="num o-proven${proven(o) ? " some" : ""}">${proven(o)}</span>`;
@@ -134,7 +134,8 @@
   function renderOrder() {
     const o = data.order;
     $("#job-title").textContent = o.title;
-    $("#order-facts").textContent = `${parseInt(o.terms, 10)}-month contract · ${o.location} · ${o.rate} bill rate`;
+    $("#job-type").textContent = o.type;
+    $("#order-facts").textContent = data.facts;   // by job type, from the server
     renderMust();
     renderCount();
     renderStatus();
@@ -368,7 +369,7 @@
     const r = c.readiness, f = c.completion, ev = c.evidence, ce = c.completion_evidence;
     return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
       ${meter("Rated 4+ by the client after learning the new skill", r.p, r.label, ev.rated_4_plus, ev.total)}
-      ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
+      ${meter(data.finish_label, f.p, f.label, ce.finished, ce.total)}
       <p class="fine">Line = average for contractors rated ${ev.like_her.min_rating}+ · sample data · no name, age or address used</p>`;
   }
 
@@ -376,7 +377,7 @@
   function provenForwardHTML(c) {
     const f = c.completion, ce = c.completion_evidence;
     return `<h2 class="q">Will ${esc(firstName(c))} do well here?</h2>
-      ${meter(`Finishes the ${ce.contract_months}-month contract`, f.p, f.label, ce.finished, ce.total)}
+      ${meter(data.finish_label, f.p, f.label, ce.finished, ce.total)}
       <p class="fine">Line = average for contractors rated ${ce.min_rating}+ · sample data · no name, age or address used</p>`;
   }
 

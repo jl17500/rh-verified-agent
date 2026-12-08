@@ -349,17 +349,17 @@ def _weeks_text(course: dict) -> str:
 
 def task_prompt(n_rows: int, n_errors: int, kind_rule: str, skill: str = SKILL) -> str:
     """The prompt for a work sample or retest: the order, the missing skill and its note, the
-    course weeks and the error rule. Its hash is the cache's input_sha256."""
+    course weeks and the error rule. Its hash is the cache's input_sha256. The order is the job's
+    prompt_order: the title and terms as they were when the tasks were generated, so retitling a
+    job or changing its type leaves the cached tasks valid."""
     if skill == SKILL:  # Danielle's original prompt, unchanged
         order = load_order()
         course = _course()
-        return TASK_USER.format(skill=SKILL, note=order["skill_notes"][SKILL],
-                                order=f"{order['title']}, {order['terms']}, {order['location']}",
+        return TASK_USER.format(skill=SKILL, note=order["skill_notes"][SKILL], order=order["prompt_order"],
                                 n_rows=n_rows, n_errors=n_errors, kind_rule=kind_rule,
                                 weeks=_weeks_text(course))
     order, spec = job_for_skill(skill), SKILL_SPECS[skill]
-    return TASK_USER_SKILL.format(skill=skill, note=order["skill_notes"][skill],
-                                  order=f"{order['title']}, {order['terms']}, {order['location']}",
+    return TASK_USER_SKILL.format(skill=skill, note=order["skill_notes"][skill], order=order["prompt_order"],
                                   scenario=spec["scenario"], names=spec["names"],
                                   n_rows=n_rows, n_errors=n_errors, kind_rule=kind_rule,
                                   weeks=_weeks_text(_course(skill)))

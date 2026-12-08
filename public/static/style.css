@@ -198,6 +198,8 @@ h1, h2, h3, p { margin: 0; }
 .chip.green { background: var(--green-bg); color: var(--green); font-weight: 600; }
 .chip.dashed { border: 1px dashed var(--amber); }
 .chip.pop { animation: pop .5s ease-out both; }
+/* The job type beside its title: a grey fact chip, smaller in the jobs list */
+.orow .chip.type { height: 24px; margin-left: 10px; padding: 0 9px; font-size: 13px; vertical-align: 1px; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 

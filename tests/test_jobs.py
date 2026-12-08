@@ -11,7 +11,7 @@ import pytest
 import app as server
 from conftest import DANIELLE, RACHEL
 from grading import load_cached, validate_extraction
-from matching import (find, job_of, jobs_board, load_candidates, load_courses, load_jobs, load_order,
+from matching import (JOB_TYPES, PERM_FEE_RATE, PERM_MONTHS, find, finish_label, job_of, jobs_board, load_candidates, load_courses, load_jobs, load_order,
                       load_pronouns, order_value, parse_resume, prep_course)
 from predict import load_completion_model, load_model
 from record import placement_rows, work_record
@@ -32,7 +32,16 @@ GROUPS = {
 DEMAND = {"O-001": ("AI-assisted reconciliation", 14, 3, 10), "O-006": ("AI bank-feed matching", 11, 2, 7),
           "O-009": ("AI-assisted intercompany matching", 9, 2, 6), "O-012": ("AI cash application review", 8, 1, 5),
           "O-015": ("AI invoice capture review", 12, 3, 8)}
-VALUES = {"O-001": 57200, "O-006": 21840, "O-009": 62400, "O-012": 60320, "O-015": 19760}
+# Contract and contract-to-hire: bill rate x hours x months. Permanent: salary x the 25% fee.
+VALUES = {"O-001": 57200, "O-006": 21840, "O-009": 26250, "O-012": 23750, "O-015": 19760}
+# Robert Half fills all three kinds of job, so the five are a mix (matched by role, not by ID).
+TYPES = {"O-001": "Contract", "O-006": "Contract-to-hire", "O-009": "Permanent", "O-012": "Permanent",
+         "O-015": "Contract"}
+FACTS = {"O-001": "6-month contract · NYC hybrid · $55/hr bill rate",
+         "O-006": "3-month contract, then permanent · Remote · $42/hr bill rate",
+         "O-009": "Permanent · NYC hybrid · $105K salary",
+         "O-012": "Permanent · NYC onsite · $95K salary",
+         "O-015": "3-month contract · NYC hybrid · $38/hr bill rate"}
 # The teammate's record summaries: rating, placements, early exits, extensions, rehire requests.
 RECORDS = {RACHEL: (4.8, 8, 0, 4, 6), DANIELLE: (4.8, 9, 0, 4, 4), "C-1077": (3.1, 2, 2, 0, 0),
            "C-2061": (4.8, 6, 0, 3, 4), "C-2078": (3.4, 3, 2, 0, 0), "C-2142": (4.7, 7, 0, 3, 5),
@@ -135,11 +144,57 @@ def test_page_data_carries_the_board_and_every_job(client, results):
 
 # --- Numbers recounted from the files ------------------------------------------------------------
 
-@pytest.mark.parametrize("oid", JOBS)
+# Requirement change (job types): a permanent job's value is its placement fee, not a bill rate.
+@pytest.mark.parametrize("oid", [o for o in JOBS if TYPES[o] != "Permanent"])
 def test_order_value_is_rate_times_hours_times_months(oid):
     job = load_order(oid)
     rate, months = float(job["rate"].strip("$/hr")), int(job["terms"].split()[0])
     assert order_value(job) == round(rate * 40 * 52 / 12 * months) == VALUES[oid]
+
+
+@pytest.mark.parametrize("oid", [o for o in JOBS if TYPES[o] == "Permanent"])
+def test_permanent_value_is_salary_times_the_fee_rate(oid):
+    job = load_order(oid)
+    assert PERM_FEE_RATE == 0.25 and "rate" not in job and "terms" not in job
+    assert order_value(job) == round(job["salary"] * PERM_FEE_RATE) == VALUES[oid]
+
+
+# --- Job types ---------------------------------------------------------------------------------
+
+def test_every_job_has_a_type_and_each_type_appears():
+    jobs = load_jobs()
+    assert {oid: j["type"] for oid, j in jobs.items()} == TYPES
+    assert all(j["type"] in JOB_TYPES for j in jobs.values())
+    assert {j["type"] for j in jobs.values()} == set(JOB_TYPES)
+
+
+def test_titles_are_the_role_without_contract():
+    for oid, job in load_jobs().items():
+        assert job["title"] == job["role"] and not job["title"].startswith("Contract"), oid
+    assert load_order("O-001")["title"] == "Senior Accountant"
+
+
+def test_board_and_page_carry_the_type_facts_line_and_bar_label(client):
+    data = _page(client)
+    assert {o["order_id"]: o["type"] for o in data["orders"]} == TYPES
+    for oid in JOBS:
+        job = data["jobs"][oid]
+        assert job["facts"] == FACTS[oid] and job["order_value"] == VALUES[oid]
+        assert job["finish_label"] == finish_label(load_order(oid))
+
+
+def test_completion_bar_label_by_type():
+    labels = {oid: finish_label(load_order(oid)) for oid in JOBS}
+    assert labels == {"O-001": "Finishes the 6-month contract", "O-006": "Finishes the 3-month contract",
+                      "O-009": "Stays past the first 6 months", "O-012": "Stays past the first 6 months",
+                      "O-015": "Finishes the 3-month contract"}
+
+
+def test_permanent_jobs_reuse_the_six_month_completion_model(results):
+    assert PERM_MONTHS == 6
+    for oid in ("O-009", "O-012"):
+        [person] = results[oid]["one_skill_away"]
+        assert person["completion_evidence"]["contract_months"] == load_completion_model(6)["contract_months"] == 6
 
 
 @pytest.mark.parametrize("cid", sorted(RECORDS))

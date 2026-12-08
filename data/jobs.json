@@ -1,10 +1,12 @@
 {
   "O-001": {
-    "title": "Contract Senior Accountant",
+    "title": "Senior Accountant",
     "role": "Senior Accountant",
+    "type": "Contract",
     "terms": "6 months",
     "location": "NYC hybrid",
     "rate": "$55/hr",
+    "prompt_order": "Contract Senior Accountant, 6 months, NYC hybrid",
     "must_know": [
       "SAP",
       "month-end close",
@@ -20,11 +22,13 @@
     "applicants": ["C-1015", "C-1042", "C-1077", "C-1103"]
   },
   "O-006": {
-    "title": "Contract Reconciliation Specialist",
+    "title": "Reconciliation Specialist",
     "role": "Reconciliation Specialist",
+    "type": "Contract-to-hire",
     "terms": "3 months",
     "location": "Remote",
     "rate": "$42/hr",
+    "prompt_order": "Contract Reconciliation Specialist, 3 months, Remote",
     "must_know": [
       "NetSuite",
       "bank reconciliation",
@@ -40,11 +44,12 @@
     "applicants": ["C-2061", "C-2078", "C-2104"]
   },
   "O-009": {
-    "title": "Contract Intercompany Accountant",
+    "title": "Intercompany Accountant",
     "role": "Intercompany Accountant",
-    "terms": "6 months",
+    "type": "Permanent",
     "location": "NYC hybrid",
-    "rate": "$60/hr",
+    "salary": 105000,
+    "prompt_order": "Contract Intercompany Accountant, 6 months, NYC hybrid",
     "must_know": [
       "SAP",
       "intercompany accounting",
@@ -60,11 +65,12 @@
     "applicants": ["C-2142", "C-2155", "C-2190"]
   },
   "O-012": {
-    "title": "Contract Treasury Analyst",
+    "title": "Treasury Analyst",
     "role": "Treasury Analyst",
-    "terms": "6 months",
+    "type": "Permanent",
     "location": "NYC onsite",
-    "rate": "$58/hr",
+    "salary": 95000,
+    "prompt_order": "Contract Treasury Analyst, 6 months, NYC onsite",
     "must_know": [
       "cash forecasting",
       "bank portals",
@@ -80,11 +86,13 @@
     "applicants": ["C-2211", "C-2230", "C-2245"]
   },
   "O-015": {
-    "title": "Contract AP Specialist",
+    "title": "AP Specialist",
     "role": "AP Specialist",
+    "type": "Contract",
     "terms": "3 months",
     "location": "NYC hybrid",
     "rate": "$38/hr",
+    "prompt_order": "Contract AP Specialist, 3 months, NYC hybrid",
     "must_know": [
       "accounts payable",
       "3-way match",

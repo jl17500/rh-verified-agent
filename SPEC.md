@@ -27,18 +27,24 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    the title, its pill and, at the right of the same row, a search box ("Search by title, city
    or skill"); then one table of the 5 jobs in data/jobs.json, in file order (O-001, O-006,
    O-009, O-012, O-015), with column headers (ID, Title, Location, Opened, Skills needed, Proven
-   matches); the opened date comes from the job's open_orders.csv row. Every row opens its job
+   matches); the opened date comes from the job's open_orders.csv row. Robert Half fills
+   contract, contract-to-hire and permanent jobs, so each title is just the role, with a grey
+   type chip beside it (here and in the job header): O-001 Senior Accountant, Contract (6
+   months, $55/hr); O-006 Reconciliation Specialist, Contract-to-hire (3 months, then
+   permanent, $42/hr); O-009 Intercompany Accountant, Permanent ($105K); O-012 Treasury
+   Analyst, Permanent ($95K); O-015 AP Specialist, Contract (3 months, $38/hr). Every row opens its job
    ("Open ›"). Proven matches per job are counted on the server by find() on that job's
    applicants (O-001: 1, Rachel; the others 0), and a job's count shows only once "Find the
    talent" has run there, so the pill first reads "5 of 5 have no proven match". A job a
    certification fills counts 1 on the board. Each job keeps its own progress while you switch
    between jobs; a reload starts over.
    Clicking O-001 opens the job ("Open jobs" in the app bar goes back): "6-month contract · NYC hybrid · $55/hr
-   bill rate", the title "Contract Senior Accountant". Must know: SAP, month-end close, account
+   bill rate", the title "Senior Accountant" and its "Contract" chip. Must know: SAP, month-end close, account
    reconciliation, intercompany accounting, variance analysis, AI-assisted reconciliation
    (reviewing auto-matched output). Beside the title a pill reads "0 proven matches · $57K
    at risk" (bill rate × 40 h × 52 / 12 × months, from jobs.json; computed once on the
-   server); after "Find the talent" it reads "1 proven match · $57K ready to fill", and once
+   server; a permanent job's value is its fee, salary × PERM_FEE_RATE = 0.25, a sample
+   assumption in matching.py); after "Find the talent" it reads "1 proven match · $57K ready to fill", and once
    Rachel is submitted to the client it turns green: "1 proven match · $57K job filled".
    Under the title, one quiet line: "Must know" and the 6 skills as plain text; only the missing
    skill is coloured (amber). The line shows only while nobody is open below: once a person or
@@ -71,7 +77,9 @@ Users: a Robert Half recruiter (main screen), and the contractor (the work sampl
    The recruiter clicks Rachel first: her three tabs are Looks back ("8 of 8 contracts finished
    · 4.8★ · 4 extensions · 6 rehire requests", a "Submit to client" button with "Has all 6
    must-know skills and a clean record: ready to go, no course needed.", then her eight
-   placements), Looks forward (only "Finishes the 6-month contract", 94% against 90%, 43 of 48)
+   placements), Looks forward (only "Finishes the 6-month contract", 94% against 90%, 43 of 48;
+   in a permanent job the bar reads "Stays past the first 6 months" and reuses the 6-month
+   completion model and its evidence)
    and Looks ahead ("Does Rachel need a course?": "Optional prep for this job", the 1-day
    "SAP S/4HANA refresher for this client's setup · $150" from the job's courses.csv row, its
    topics and "Start date unchanged"). "Submit to client" turns her chip to "Submitted to
@@ -162,8 +170,11 @@ tested), green = passed (Certified, 9 of 9 completed, Closed, Retest passed).
 
 ## 4. Data (all synthetic; keep the files small and readable)
 
-- data/jobs.json: the 5 jobs by order id: title, role, terms, location, rate, must_know (6
-  skills), skill_notes, extract_note (what the AI skill means, for extraction) and applicants.
+- data/jobs.json: the 5 jobs by order id: title (the role), role, type (Contract,
+  Contract-to-hire or Permanent), terms and rate (contract and contract-to-hire) or salary
+  (permanent), location, prompt_order (the job as the cached work-sample prompts saw it,
+  "Contract Senior Accountant, 6 months, NYC hybrid", kept so retitling never stales the
+  cache), must_know (6 skills), skill_notes, extract_note (what the AI skill means, for extraction) and applicants.
   Each candidate applied to exactly one job. Jobs and candidates come from the teammate's
   reference demo (reference/TalentNext-Demo.html, not deployed); every number is ours.
 - data/resumes/: C-1015 (Rachel), C-1042 (Danielle), C-1077 (Jessica), C-1103 (Marcus) for
@@ -304,8 +315,9 @@ LLM rules (the demo is a 30-second recording, so the LLM runs once and the site 
 - First screen: "Open jobs", the pill and the search on one row, then one table band (headers,
   5 rows of 56px). One click opens a job; "Open jobs" in the app bar goes back without
   resetting anything.
-- Top: "6-month contract · NYC hybrid · $55/hr bill rate", the title with the
-  proven-matches pill beside it, then one quiet "Must know" line (plain text; only the missing
+- Top: the facts line by job type ("6-month contract · NYC hybrid · $55/hr bill rate";
+  "3-month contract, then permanent · Remote · $42/hr bill rate"; "Permanent · NYC hybrid ·
+  $105K salary"), the title with its type chip and the proven-matches pill beside it, then one quiet "Must know" line (plain text; only the missing
   skill coloured).
 - Candidates band: a search box on its title line; one row per person (name, chip, one line),
   the résumés before matching and name · verdict · reason after; "Find the talent"
